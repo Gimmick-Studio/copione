@@ -288,9 +288,57 @@ const WID={sh:61,ac:61,ch:38,pa:25,di:35,tr:61,sht:61,no:61,ct:61,ly:35};
 function lineCount(p){let n=0;p.blocks.forEach((b,i)=>{if(b.t==='no')return;const w=WID[b.t]||61;const ls=(b.x||' ').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/w)),0);const gap=i===0||['pa','di','ly'].includes(b.t)?0:(b.t==='sh'?2:1);n+=ls+gap});return n}
 const pages=p=>Math.max(1,Math.round(lineCount(p)/54*10)/10);
 
+
+/* ---------- sincronizzazione con un repository GitHub privato ---------- */
+const Sync={
+ st:(()=>{try{return JSON.parse(localStorage.getItem('cp_sync')||'{}')}catch(e){return{}}})(),
+ busy:false,last:0,err:'',
+ save(){try{localStorage.setItem('cp_sync',JSON.stringify(this.st))}catch(e){}},
+ on(){return !!(this.st.repo&&this.st.token)},
+ files(){return this.st.files||(this.st.files={})},
+ async api(path,opt={}){const r=await fetch(`https://api.github.com/repos/${this.st.repo}/${path}`,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+this.st.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(r.status===404&&opt.ok404)return null;
+  if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw new Error(r.status===401?'Token non valido o scaduto':r.status===403?'Il token non ha i permessi di scrittura su questo repository':r.status===404?'Repository non trovato (controlla nome e permessi del token)':`GitHub ${r.status} ${m}`)}
+  return r.status===204?null:r.json()},
+ enc(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)},
+ dec(b64){const bin=atob(b64.replace(/\n/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u)},
+ async remoteList(){const d=await this.api('contents/projects',{ok404:true});const m={};(d||[]).forEach(f=>{const x=f.name.match(/^(.+)\.json$/);if(x)m[x[1]]=f.sha});return m},
+ async download(sha){const d=await this.api('git/blobs/'+sha);return fixProject(JSON.parse(this.dec(d.content)))},
+ async upload(p,sha){const body={message:`${p.deleted?'Cestino':'Salva'}: ${p.title}`,content:this.enc(JSON.stringify(p))};if(sha)body.sha=sha;const r=await this.api(`contents/projects/${p.id}.json`,{method:'PUT',body:JSON.stringify(body)});this.files()[p.id]={sha:r.content.sha,updated:p.updated};this.save()},
+ async remove(id){if(!this.on())return;const f=this.files()[id];const pend=new Set(this.st.pendingDel||[]);pend.add(id);this.st.pendingDel=[...pend];delete this.files()[id];this.save();this.run()},
+ async run(quiet=true){if(!this.on()||this.busy||!navigator.onLine)return;this.busy=true;this.err='';this.badge();let changed=false;
+  try{if(cur&&view==='project'&&tab==='script'&&$('#ed'))syncFromDOM();if(cur)await DB.put(cur);
+   const remote=await this.remoteList();const F=this.files();
+   for(const id of this.st.pendingDel||[]){if(remote[id]){await this.api(`contents/projects/${id}.json`,{method:'DELETE',body:JSON.stringify({message:'Elimina progetto',sha:remote[id]})}).catch(()=>{});delete remote[id]}}
+   this.st.pendingDel=[];this.save();
+   const local=new Map((await DB.all()).map(p=>[p.id,p]));
+   const ids=new Set([...local.keys(),...Object.keys(remote)]);
+   for(const id of ids){const L=local.get(id),R=remote[id],f=F[id];
+    if(L&&!R){if(f){if(!(cur&&cur.id===id)){await DB.del(id);changed=true}delete F[id]}else await this.upload(L);continue}
+    if(!L&&R){await DB.put(await this.download(R));F[id]={sha:R,updated:0};const p=await DB.get(id);F[id].updated=p.updated;changed=true;continue}
+    const localChanged=!f||L.updated>f.updated, remoteChanged=!f||f.sha!==R;
+    if(remoteChanged&&!localChanged){const P=await this.download(R);await DB.put(P);F[id]={sha:R,updated:P.updated};if(cur&&cur.id===id){cur=P;changed=true}changed=true}
+    else if(localChanged&&!remoteChanged){await this.upload(L,R)}
+    else if(localChanged&&remoteChanged){const P=await this.download(R);
+     if(P.updated>L.updated){await DB.addBackup({pid:id,date:Date.now(),pages:pages(fixProject(L)),manual:true,data:JSON.stringify(L)});await DB.put(P);F[id]={sha:R,updated:P.updated};if(cur&&cur.id===id)cur=P;changed=true}
+     else{await DB.addBackup({pid:id,date:Date.now(),pages:pages(P),manual:true,data:JSON.stringify(P)});await this.upload(L,R)}}
+   }
+   this.save();this.last=Date.now();this.st.lastOk=this.last;this.save();
+  }catch(e){this.err=e.message||String(e);if(!quiet)toast('Sincronizzazione: '+this.err)}
+  finally{this.busy=false;this.badge()}
+  if(changed&&(view==='home'||view==='trash'||(view==='project'&&tab!=='script')))render();
+  else if(changed&&view==='project'&&tab==='script'){const caret=curBlock();const id=caret?.dataset.id;ed.innerHTML=cur.blocks.map(blockHTML).join('');const el=id&&ed.querySelector(`[data-id="${id}"]`);if(el&&document.activeElement===ed)focusBlock(el)}
+  if(!quiet&&!this.err)toast('Sincronizzato');return !this.err},
+ schedule:null,
+ badge(){const b=$('#syncB');if(!b)return;b.hidden=!this.on();b.title=this.busy?'Sincronizzazione…':this.err?'Errore: '+this.err:'Sincronizzato '+(this.st.lastOk?fmtDate(this.st.lastOk):'mai');b.style.color=this.err?'#d33':this.busy?'var(--accent)':'var(--muted)'}
+};
+Sync.schedule=debounce(()=>Sync.run(),20000);
+window.addEventListener('online',()=>Sync.run());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)Sync.on()&&Sync.run();else if(Date.now()-Sync.last>60e3)Sync.run()});
+
 /* ---------- stato ---------- */
 let projects=[],cur=null,view='home',tab='script',subId=null;
-const saveNow=async()=>{if(!cur)return;cur.updated=Date.now();await DB.put(cur);autoBackup()};
+const saveNow=async()=>{if(!cur)return;cur.updated=Date.now();await DB.put(cur);autoBackup();Sync.schedule()};
 const save=debounce(saveNow,700);
 let lastBk={};
 async function autoBackup(force){if(!cur)return;const t=Date.now();if(!force&&lastBk[cur.id]&&t-lastBk[cur.id]<10*60e3)return;
@@ -310,7 +358,7 @@ history.replaceState({},'');history.pushState({},'');
 async function loadProjects(){projects=(await DB.all()).map(fixProject).sort((a,b)=>b.updated-a.updated)}
 async function renderHome(){await loadProjects();const list=projects.filter(p=>!p.deleted);
  app.innerHTML=`<header class="top"><h1>Copione <small>sceneggiature</small></h1>
- <button class="ib" id="hImp" title="Importa">${ic('imp')}</button><button class="ib" id="hMenu" title="Menu">${ic('dots')}</button></header>
+ <button class="ib" id="syncB" hidden title="Sincronizza"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 01-14 5.3M4 12a8 8 0 0114-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button><button class="ib" id="hImp" title="Importa">${ic('imp')}</button><button class="ib" id="hMenu" title="Menu">${ic('dots')}</button></header>
  <main><div class="wrap">
  <div class="row" style="margin-bottom:14px"><button class="btn pri" id="hNew">+ Nuova sceneggiatura</button><span class="grow"></span><span class="muted small">${list.length} progett${list.length===1?'o':'i'}</span></div>
  ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t">${esc(p.title||'Senza titolo')}</div>
@@ -320,25 +368,25 @@ async function renderHome(){await loadProjects();const list=projects.filter(p=>!
  <p class="muted small" style="margin-top:30px">I dati restano solo su questo dispositivo. Esporta un backup ogni tanto dal menu ⋮.</p>
  </div></main>`;
  $('#hNew').onclick=async()=>{const t=await ask('Nuova sceneggiatura','','Titolo');if(t===null)return;const p=newProject(t.trim()||'Senza titolo');await DB.put(p);openProject(p.id)};
- $('#hImp').onclick=importFile;
+ $('#hImp').onclick=importFile;Sync.badge();$('#syncB').onclick=()=>Sync.run(false);
  $('#hMenu').onclick=e=>popMenu(e.currentTarget,[{label:'Impostazioni',fn:()=>go('settings')},{label:'Cestino',fn:()=>go('trash')},{label:'Esporta backup completo (.json)',fn:exportAll},{label:'Importa file o backup',fn:importFile},{label:'Guida rapida',fn:help}]);
  $$('.proj').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-m]'))return;openProject(c.dataset.id)});
  $$('[data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=projects.find(x=>x.id===b.dataset.m);popMenu(b,[
   {label:'Apri',fn:()=>openProject(p.id)},
-  {label:'Rinomina',fn:async()=>{const t=await ask('Rinomina',p.title);if(t){p.title=t;p.tp.title=p.tp.title||t;p.updated=Date.now();await DB.put(p);render()}}},
-  {label:'Duplica',fn:async()=>{const c=JSON.parse(JSON.stringify(p));c.id=uid();c.title+=' (copia)';c.created=c.updated=Date.now();await DB.put(c);render()}},
+  {label:'Rinomina',fn:async()=>{const t=await ask('Rinomina',p.title);if(t){p.title=t;p.tp.title=p.tp.title||t;p.updated=Date.now();await DB.put(p);Sync.schedule();render()}}},
+  {label:'Duplica',fn:async()=>{const c=JSON.parse(JSON.stringify(p));c.id=uid();c.title+=' (copia)';c.created=c.updated=Date.now();await DB.put(c);Sync.schedule();render()}},
   {label:'Esporta Fountain',fn:()=>download(safeName(p.title)+'.fountain',toFountain(p))},
   {label:'Esporta backup progetto (.json)',fn:()=>download(safeName(p.title)+'.copione.json',JSON.stringify({app:'copione',v:1,projects:[p]}),'application/json')},
-  {label:'Sposta nel cestino',dan:1,fn:async()=>{p.deleted=Date.now();await DB.put(p);toast('Spostato nel cestino');render()}}])});
+  {label:'Sposta nel cestino',dan:1,fn:async()=>{p.deleted=p.updated=Date.now();await DB.put(p);Sync.schedule();toast('Spostato nel cestino');render()}}])});
 }
 async function openProject(id){const p=await DB.get(id);if(!p)return;cur=fixProject(p);view='project';tab='script';undoS=[];redoS=[];render()}
 async function renderTrash(){await loadProjects();const list=projects.filter(p=>p.deleted);
  app.innerHTML=`<header class="top"><button class="ib" id="bk">${ic('back')}</button><h1>Cestino</h1>${list.length?'<button class="btn dan" id="empt">Svuota</button>':''}</header><main><div class="wrap">
  ${list.length?list.map(p=>`<div class="card row" style="margin-bottom:8px"><div class="grow"><b>${esc(p.title)}</b><div class="muted small">Eliminato ${fmtDate(p.deleted)}</div></div><button class="btn" data-r="${p.id}">Ripristina</button><button class="btn dan" data-d="${p.id}">Elimina</button></div>`).join(''):'<div class="empty">Il cestino è vuoto.</div>'}</div></main>`;
  $('#bk').onclick=()=>go('home');
- $$('[data-r]').forEach(b=>b.onclick=async()=>{const p=projects.find(x=>x.id===b.dataset.r);p.deleted=false;await DB.put(p);render()});
- $$('[data-d]').forEach(b=>b.onclick=async()=>{if(await confirmBox('Eliminare definitivamente?','Il progetto e i suoi backup verranno cancellati per sempre.','Elimina')){await DB.del(b.dataset.d);render()}});
- const e=$('#empt');if(e)e.onclick=async()=>{if(await confirmBox('Svuotare il cestino?','Tutti i progetti nel cestino verranno cancellati per sempre.','Svuota')){for(const p of list)await DB.del(p.id);render()}};
+ $$('[data-r]').forEach(b=>b.onclick=async()=>{const p=projects.find(x=>x.id===b.dataset.r);p.deleted=false;p.updated=Date.now();await DB.put(p);Sync.schedule();render()});
+ $$('[data-d]').forEach(b=>b.onclick=async()=>{if(await confirmBox('Eliminare definitivamente?','Il progetto e i suoi backup verranno cancellati per sempre.','Elimina')){await DB.del(b.dataset.d);Sync.remove(b.dataset.d);render()}});
+ const e=$('#empt');if(e)e.onclick=async()=>{if(await confirmBox('Svuotare il cestino?','Tutti i progetti nel cestino verranno cancellati per sempre.','Svuota')){for(const p of list){await DB.del(p.id);Sync.remove(p.id)}render()}};
 }
 function renderSettings(){
  app.innerHTML=`<header class="top"><button class="ib" id="bk">${ic('back')}</button><h1>Impostazioni</h1></header><main><div class="wrap" style="max-width:560px">
@@ -352,12 +400,21 @@ function renderSettings(){
  <label class="row f"><input type="checkbox" id="sTitle"> Frontespizio nel PDF</label>
  <label class="row f"><input type="checkbox" id="sNotes"> Includi le note nel PDF</label>
  </div>
+ <h3>Sincronizzazione tra dispositivi</h3><div class="card"><p class="small muted" style="margin-top:0">I progetti vengono salvati come file in un <b>tuo repository GitHub privato</b>, così li ritrovi su telefono e computer. Il token resta solo su questo dispositivo.</p>
+ <label class="f"><span>Repository (utente/nome)</span><input class="i" id="gRepo" placeholder="Gimmick-Studio/copione-dati" autocapitalize="off" spellcheck="false"></label>
+ <label class="f"><span>Token di accesso GitHub</span><input class="i" id="gTok" type="password" placeholder="github_pat_…" autocapitalize="off" spellcheck="false"></label>
+ <div class="row"><button class="btn pri" id="gSave">Collega e sincronizza</button><button class="btn" id="gOff">Scollega</button></div><p class="small muted" id="gInfo"></p></div>
  <h3>Dati</h3><div class="card"><p class="small muted" style="margin-top:0">Tutto è salvato nel browser di questo dispositivo. Per spostare i progetti su un altro dispositivo esporta un backup completo e importalo lì.</p>
  <div class="row"><button class="btn" id="sExp">Esporta backup completo</button><button class="btn" id="sImp">Importa backup</button></div><p class="small muted" id="sQuota"></p></div>
  </div></main>`;
  $('#bk').onclick=()=>go('home');
  const bind=(id,k,num)=>{const e=$(id);if(e.type==='checkbox'){e.checked=!!S[k];e.onchange=()=>{S[k]=e.checked;saveS()}}else{e.value=String(S[k]);e.onchange=()=>{S[k]=num?+e.value:e.value;saveS()}}};
  bind('#sTheme','theme');bind('#sFs','fontSize',1);bind('#sPage','page');bind('#sNum','sceneNums');bind('#sNumR','numRight');bind('#sBold','boldHeads');bind('#sTitle','titleInPdf');bind('#sNotes','printNotes');
+ $('#gRepo').value=Sync.st.repo||'';$('#gTok').value=Sync.st.token||'';
+ const gi=()=>{$('#gInfo').textContent=Sync.on()?(Sync.err?'Errore: '+Sync.err:Sync.busy?'Sincronizzazione in corso…':'Collegato. Ultima sincronizzazione: '+(Sync.st.lastOk?fmtDate(Sync.st.lastOk):'mai')):'Non collegato.'};gi();
+ $('#gSave').onclick=async()=>{const r=$('#gRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,''),t=$('#gTok').value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(r)||!t)return toast('Inserisci repository e token');
+  if(Sync.st.repo!==r){Sync.st.files={};Sync.st.pendingDel=[]}Sync.st.repo=r;Sync.st.token=t;Sync.save();$('#gInfo').textContent='Sincronizzazione in corso…';await Sync.run(false);gi()};
+ $('#gOff').onclick=()=>{Sync.st={};Sync.save();$('#gRepo').value='';$('#gTok').value='';gi();toast('Scollegato')};
  $('#sExp').onclick=exportAll;$('#sImp').onclick=importFile;
  navigator.storage?.estimate?.().then(e=>{$('#sQuota').textContent=`Spazio usato: ${(e.usage/1048576).toFixed(1)} MB`}).catch(()=>{});
 }
@@ -760,7 +817,7 @@ async function importFile(){const f=await pickFile('.fountain,.spmd,.txt,.fdx,.j
  catch(e){console.error(e);toast('File non valido')}}
 
 /* ---------- avvio ---------- */
-(async()=>{await DB.open();render();
+(async()=>{await DB.open();render();Sync.run();
  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 window.__cp={get cur(){return cur},parseFountain,toFountain,toFDX,parseFDX,pages,scriptCharacters};
