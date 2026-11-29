@@ -36,6 +36,8 @@ main{flex:1;overflow:auto;position:relative}
 .btn{border:1px solid var(--line);background:var(--panel);padding:9px 14px;border-radius:10px;font-weight:500;min-height:42px}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.dan{color:#d33}
+.btn.pri.dan,.btn.pri{color:var(--accent-ink)}
+.btn.pri.dan{color:#fff}
 .btn:disabled{opacity:.5}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .grow{flex:1}
@@ -428,15 +430,13 @@ async function renderHome(){await loadProjects();const list=projects.filter(p=>!
  app.innerHTML=`<header class="top"><h1>Copione <small>sceneggiature</small></h1>
  <button class="ib" id="syncB" hidden title="Il tuo spazio"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/></svg></button><button class="ib" id="hImp" title="Importa">${ic('imp')}</button><button class="ib" id="hMenu" title="Menu">${ic('dots')}</button></header>
  <main><div class="wrap">
- <div class="row" style="margin-bottom:14px"><button class="btn pri" id="hNew">+ Nuova sceneggiatura</button><span class="grow"></span><span class="muted small">${list.length} progett${list.length===1?'o':'i'}</span></div>
+ <div style="display:flex;justify-content:center;margin:6px 0 18px"><button class="btn pri" id="hNew">+ Nuovo progetto</button></div>
  ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t">${esc(p.title||'Senza titolo')}</div>${p.share?'<div><span class="chip" style="background:var(--sel)">Condiviso</span></div>':''}
  <div class="muted small">${pages(p)} pag. · ${sc} scen${sc===1?'a':'e'} · ${p.characters.length||scriptCharacters(p).length} personaggi</div><div class="muted small">Modificato ${fmtDate(p.updated)}</div>
  <button class="ib m" data-m="${p.id}">${ic('dots')}</button></div>`}).join('')}</div>`
- :`<div class="empty"><p style="font-family:'Courier Prime',monospace;font-size:20px;color:var(--ink)">DISSOLVENZA IN APERTURA:</p><p>Nessuna sceneggiatura. Creane una o importa un file Fountain, Final Draft (.fdx) o un backup.</p></div>`}
- <p class="muted small" style="margin-top:30px" id="homeNote"></p>
+ :`<div class="empty"><p style="font-family:'Courier Prime',monospace;font-size:20px;color:var(--ink)">DISSOLVENZA IN APERTURA:</p></div>`}
  </div></main>`;
- $('#hNew').onclick=async()=>{const t=await ask('Nuova sceneggiatura','','Titolo');if(t===null)return;const p=newProject(t.trim()||'Senza titolo');await DB.put(p);openProject(p.id)};
- $('#homeNote').textContent=Sync.on()?'Spazio online attivo: i copioni si sincronizzano sui dispositivi collegati (icona ☁).':Sync.ready()?'I copioni sono solo su questo dispositivo. Tocca ☁ per creare il tuo spazio online e collegare altri dispositivi.':'I dati restano su questo dispositivo. Esporta un backup ogni tanto dal menu ⋮.';
+ $('#hNew').onclick=async()=>{const t=await ask('Nuovo progetto','','Titolo');if(t===null)return;const p=newProject(t.trim()||'Senza titolo');await DB.put(p);openProject(p.id)};
  $('#hImp').onclick=importFile;Sync.badge();$('#syncB').onclick=spacePanel;
  $('#hMenu').onclick=e=>popMenu(e.currentTarget,[{label:'Il tuo spazio online',fn:spacePanel},{label:'Impostazioni',fn:()=>go('settings')},{label:'Cestino',fn:()=>go('trash')},{label:'Esporta backup completo (.json)',fn:exportAll},{label:'Importa file o backup',fn:importFile},{label:'Guida rapida',fn:help}]);
  $$('.proj').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-m]'))return;openProject(c.dataset.id)});
