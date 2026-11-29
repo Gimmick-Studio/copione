@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "spaces": {
+      "$sid": {
+        ".read": "$sid.length === 64",
+        ".write": "$sid.length === 64"
+      }
+    }
+  }
+}

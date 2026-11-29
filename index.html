@@ -289,8 +289,8 @@ function lineCount(p){let n=0;p.blocks.forEach((b,i)=>{if(b.t==='no')return;cons
 const pages=p=>Math.max(1,Math.round(lineCount(p)/54*10)/10);
 
 
-/* ---------- spazio online cifrato (Firebase Firestore, senza account) ---------- */
-const CLOUD={apiKey:'',projectId:''};
+/* ---------- spazio online cifrato (Firebase Realtime Database, senza account) ---------- */
+const CLOUD={db:''};
 const ALPH='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const normCode=c=>(c||'').toUpperCase().replace(/[^23456789A-HJ-NP-Z]/g,'');
 const fmtCode=c=>normCode(c).match(/.{1,5}/g)?.join('-')||'';
@@ -302,7 +302,7 @@ const Sync={
  st:(()=>{try{return JSON.parse(localStorage.getItem('cp_space')||'{}')}catch(e){return{}}})(),
  busy:false,last:0,err:'',key:null,sid:null,
  save(){try{localStorage.setItem('cp_space',JSON.stringify(this.st))}catch(e){}},
- ready(){return !!(CLOUD.apiKey&&CLOUD.projectId)},
+ ready(){return !!CLOUD.db},
  on(){return this.ready()&&!!this.st.code},
  files(){return this.st.files||(this.st.files={})},
  async prep(){if(this.key&&this.sid)return;const c=this.st.code;const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('copione-spazio:'+c));this.sid=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -311,12 +311,12 @@ const Sync={
  async seal(obj){let u=new TextEncoder().encode(JSON.stringify(obj));let z=false;if(window.CompressionStream){u=await streamBytes(u,new CompressionStream('gzip'));z=true}
   const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},this.key,u));const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return{d:b64(out),z}},
  async open(d,z){const u=unb64(d);let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},this.key,u.slice(12)));if(z)pt=await streamBytes(pt,new DecompressionStream('gzip'));return JSON.parse(new TextDecoder().decode(pt))},
- url(path=''){return`https://firestore.googleapis.com/v1/projects/${CLOUD.projectId}/databases/(default)/documents/spaces/${this.sid}/p${path}`},
- async req(url,opt={}){const r=await fetch(url+(url.includes('?')?'&':'?')+'key='+CLOUD.apiKey,{...opt,cache:'no-store',headers:opt.body?{'Content-Type':'application/json'}:{}});
-  if(r.status===404&&opt.ok404)return null;if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error(r.status===403?'Accesso negato dal server (regole del database)':`Server ${r.status} ${m}`)}return r.status===204?null:r.json()},
- async remoteList(){const m={};let tok='';do{const d=await this.req(this.url('?pageSize=300&mask.fieldPaths=u'+(tok?'&pageToken='+encodeURIComponent(tok):'')),{ok404:true});(d?.documents||[]).forEach(x=>{m[x.name.split('/').pop()]=x.updateTime});tok=d?.nextPageToken||''}while(tok);return m},
- async download(id){const d=await this.req(this.url('/'+id));return{p:fixProject(await this.open(d.fields.d.stringValue,d.fields.z?.booleanValue)),rev:d.updateTime}},
- async upload(p){const {d,z}=await this.seal(p);const r=await this.req(this.url('/'+p.id),{method:'PATCH',body:JSON.stringify({fields:{u:{integerValue:String(p.updated)},d:{stringValue:d},z:{booleanValue:z}}})});this.files()[p.id]={rev:r.updateTime,updated:p.updated};this.save()},
+ url(path){return`${CLOUD.db.replace(/\/$/,'')}/spaces/${this.sid}/${path}.json`},
+ async req(url,opt={}){const r=await fetch(url,{...opt,cache:'no-store',headers:opt.body?{'Content-Type':'application/json'}:{}});
+  if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw new Error(r.status===401||r.status===403?'Accesso negato dal server (regole del database)':`Server ${r.status} ${m||''}`)}const t=await r.text();return t?JSON.parse(t):null},
+ async remoteList(){const d=await this.req(this.url('m'))||{};const m={};for(const[k,v]of Object.entries(d))if(v&&v.r)m[k]=v.r;return m},
+ async download(id){const d=await this.req(this.url('p/'+id));const meta=await this.req(this.url('m/'+id));if(!d)throw new Error('Progetto mancante sul server');return{p:fixProject(await this.open(d.d,d.z)),rev:meta?.r}},
+ async upload(p){const {d,z}=await this.seal(p);await this.req(this.url('p/'+p.id),{method:'PUT',body:JSON.stringify({d,z})});const rev=uid();await this.req(this.url('m/'+p.id),{method:'PUT',body:JSON.stringify({u:p.updated,r:rev})});this.files()[p.id]={rev,updated:p.updated};this.save()},
  remove(id){if(!this.on())return;const pend=new Set(this.st.pendingDel||[]);pend.add(id);this.st.pendingDel=[...pend];delete this.files()[id];this.save();this.run()},
  async link(code,{merge=true}={}){code=normCode(code);if(code.length!==20)throw new Error('Il codice deve avere 20 caratteri');
   this.st={code,files:{},pendingDel:[]};if(!merge){for(const p of await DB.all())await DB.del(p.id)}this.key=this.sid=null;this.save();return this.run(false)},
@@ -324,7 +324,7 @@ const Sync={
  async run(quiet=true){if(!this.on()||this.busy||!navigator.onLine)return;this.busy=true;this.err='';this.badge();let changed=false;
   try{await this.prep();if(cur&&view==='project'&&tab==='script'&&$('#ed'))syncFromDOM();if(cur)await DB.put(cur);
    const remote=await this.remoteList();const F=this.files();
-   for(const id of this.st.pendingDel||[]){if(remote[id]){await this.req(this.url('/'+id),{method:'DELETE'}).catch(()=>{});delete remote[id]}}
+   for(const id of this.st.pendingDel||[]){if(remote[id]){await this.req(this.url('m/'+id),{method:'DELETE'}).catch(()=>{});await this.req(this.url('p/'+id),{method:'DELETE'}).catch(()=>{});delete remote[id]}}
    this.st.pendingDel=[];this.save();
    const local=new Map((await DB.all()).map(p=>[p.id,p]));const ids=new Set([...local.keys(),...Object.keys(remote)]);
    for(const id of ids){const L=local.get(id),R=remote[id],f=F[id];
