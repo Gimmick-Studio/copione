@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f1ec;--panel:#ffffff;--panel2:#ebe8e1;--line:#d9d5cc;--ink:#1d1d1f;--muted:#76736c;--accent:#c2410c;--accent-ink:#fff;--paper:#ffffff;--pink:#1a1a1a;--notebg:#fff4c2;--noteink:#5b4a00;--sel:#fde3d3;color-scheme:light}
 :root.dark{--bg:#121317;--panel:#1b1d23;--panel2:#24272f;--line:#30333c;--ink:#e9e7e2;--muted:#8d8b86;--accent:#ff7a45;--accent-ink:#1a0d06;--paper:#1b1d23;--pink:#e9e7e2;--notebg:#3b3410;--noteink:#f3e39a;--sel:#4a2a1c;color-scheme:dark}
@@ -81,6 +81,38 @@ input.i:focus,textarea.i:focus,select.i:focus{outline:2px solid var(--accent);ou
 .b[data-t=no]{margin-top:1em;background:var(--notebg);color:var(--noteink);font-family:Inter,system-ui,sans-serif;font-size:.85em;padding:4px 8px;border-radius:6px}
 .b[data-t=ct]{text-align:center;margin-top:1em}
 .b[data-t=ly]{margin-left:17%;margin-right:15%;font-style:italic}
+.paper.k-stage .b[data-t=at]{text-align:center;font-weight:700;text-transform:uppercase;text-decoration:underline;margin-top:2.2em}
+.paper.k-stage .b[data-t=sc]{text-align:center;text-transform:uppercase;margin-top:1.6em}
+.paper.k-stage .b[data-t=dd]{font-style:italic;margin:1em 6% 0 14%}
+.paper.k-stage .b[data-t=dd]::before{content:"("}.paper.k-stage .b[data-t=dd]::after{content:")"}
+.paper.k-stage .b[data-t=ch]{text-align:center;margin-left:0;margin-top:1.1em}
+.paper.k-stage .b[data-t=pa]{text-align:center;font-style:italic;margin:0}
+.paper.k-stage .b[data-t=pa]::before{position:static}
+.paper.k-stage .b[data-t=di]{margin:0}
+.paper.k-book,.paper.k-thesis{font-family:Literata,Georgia,"Times New Roman",serif;line-height:1.6;font-size:calc(var(--fs,16px) + 1px)}
+.paper.k-thesis{font-family:Tinos,"Times New Roman",serif;counter-reset:cap par sub ssub}
+.paper.k-book .b[data-t=h1],.paper.k-thesis .b[data-t=h1],.paper.k-thesis .b[data-t=hu]{text-align:center;font-size:1.45em;line-height:1.25;margin:2em 0 1.1em}
+.paper.k-book .b[data-t=h1]{font-weight:600}
+.paper.k-thesis .b[data-t=h1],.paper.k-thesis .b[data-t=hu]{font-variant:small-caps;font-size:1.35em}
+.paper.k-thesis .b[data-t=h1]{counter-increment:cap;counter-reset:par}
+.paper.k-thesis .b[data-t=h1]::before{content:"Capitolo " counter(cap);display:block;font-size:.75em;color:var(--muted)}
+.paper.k-book .b[data-t=h2]{font-weight:700;font-size:1.1em;margin:1.3em 0 .4em}
+.paper.k-thesis .b[data-t=h2],.paper.k-thesis .b[data-t=h3],.paper.k-thesis .b[data-t=h4]{margin:1.3em 0 .5em;padding-left:2.4em;text-indent:-2.4em}
+.paper.k-thesis .b[data-t=h2]{font-weight:700;counter-increment:par;counter-reset:sub}
+.paper.k-thesis .b[data-t=h3]{font-style:italic;counter-increment:sub;counter-reset:ssub}
+.paper.k-thesis .b[data-t=h4]{counter-increment:ssub}
+.paper.k-thesis .b[data-t=h2]::before{content:counter(cap) "." counter(par) "\2002"}
+.paper.k-thesis .b[data-t=h3]::before{content:counter(cap) "." counter(par) "." counter(sub) "\2002"}
+.paper.k-thesis .b[data-t=h4]::before{content:counter(cap) "." counter(par) "." counter(sub) "." counter(ssub) "\2002"}
+.paper.k-book .b[data-t=p],.paper.k-thesis .b[data-t=p]{text-indent:1.2em;text-align:justify}
+.paper.k-thesis .b[data-t=p]{line-height:1.75}
+.paper.k-book .b[data-t=q],.paper.k-thesis .b[data-t=q]{margin:.6em 7%;font-size:.92em}
+.paper.k-book .b[data-t=q]{font-style:italic}
+.paper.k-book .b[data-t=sep]{text-align:center;margin:1em 0;letter-spacing:.3em}
+.paper.k-thesis .b[data-t=bib]{padding-left:1.4em;text-indent:-1.4em;margin-top:.4em}
+.paper.k-thesis .b[data-t=sig]{padding-left:4em;text-indent:-4em;margin-top:.3em}
+.paper.k-book .b[data-t=no],.paper.k-thesis .b[data-t=no]{margin-top:.6em}
+.paper.k-book .b[data-t=sep]:has(br:only-child)::before{content:"* * *"}
 .b:first-child{margin-top:0}
 .b[data-c]{box-shadow:-10px 0 0 -6px var(--col)}
 .b.cur{background:linear-gradient(to right,transparent,transparent)}
@@ -183,6 +215,41 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
   #print .brk{break-before:page}
   #print .wm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-38deg);white-space:nowrap;font-family:Inter,Arial,sans-serif;font-weight:700;letter-spacing:.05em;z-index:5;pointer-events:none;text-transform:uppercase}
   #print table.rep{width:100%;border-collapse:collapse;font-size:10pt;font-family:Inter,Arial,sans-serif}#print table.rep td,#print table.rep th{border-bottom:.5pt solid #999;padding:3pt 4pt;text-align:left;vertical-align:top}#print table.rep tr{break-inside:avoid}
+  #print.st,#print.bk,#print.th{padding:0}
+  #print.st .p.at{text-align:center;font-weight:700;text-transform:uppercase;text-decoration:underline;margin-top:0}
+  #print.st .p.at.nb{break-before:page}
+  #print.st .p.sc{text-align:center;text-transform:uppercase;margin-top:24pt;break-after:avoid}
+  #print.st .p.dd{font-style:italic;margin-left:.8in;margin-right:.4in}
+  #print.st .p.ch{text-align:center;margin-left:0;margin-top:14pt;break-after:avoid}
+  #print.st .p.pa{text-align:center;margin-left:0;margin-right:0;font-style:italic;text-indent:0}
+  #print.st .p.di{margin-left:0;margin-right:0}
+  #print.st .plist{break-after:page;padding-top:1in}#print.st .plist .pl{margin:0 0 9pt}
+  #print.bk{font-family:Literata,Georgia,"Times New Roman",serif;font-size:12pt;line-height:1.5;color:#000}
+  #print.bk .tpage{text-align:center}#print.bk .tpage .tt{margin-top:2.6in;font-size:26pt;line-height:1.15;text-transform:none;text-decoration:none;font-weight:600}
+  #print.bk h1{break-before:page;text-align:center;font-size:20pt;font-weight:600;margin:2cm 0 1.2cm;line-height:1.2}
+  #print.bk h2{font-size:13pt;font-weight:700;margin:18pt 0 6pt;break-after:avoid;line-height:1.3}
+  #print.bk .tx{margin:0;text-indent:1.2em;text-align:justify;hyphens:auto;white-space:pre-wrap}
+  #print.bk h1+.tx,#print.bk h2+.tx,#print.bk .sep+.tx,#print.bk .q+.tx{text-indent:0}
+  #print.bk .q{margin:8pt 1.2cm;font-size:11pt;font-style:italic;white-space:pre-wrap}
+  #print.bk .sep{text-align:center;margin:12pt 0}
+  #print .notes{margin-top:18pt;padding-top:0;font-size:10pt;line-height:1.25;break-inside:auto}#print .notes::before{content:"";display:block;width:5cm;border-top:.5pt solid #000;margin-bottom:6pt}#print .notes p{margin:0 0 3pt;text-indent:0;text-align:justify;white-space:pre-wrap}
+  #print sup.fn{font-size:.65em;line-height:0;vertical-align:super}
+  #print.th{font-family:"Times New Roman",Tinos,serif;font-size:12pt;line-height:1.5;color:#000}
+  #print.th .tpage{height:23.6cm;text-align:center;font-variant:small-caps;line-height:1.2}
+  #print.th .tp-inst,#print.th .tp-sede,#print.th .tp-year{font-size:14pt}
+  #print.th .tp-title{font-size:24pt;margin-top:5cm}#print.th .tp-sub{font-size:22pt;margin-top:8pt}#print.th .tp-kind{font-size:16pt;font-variant:normal;margin-top:24pt}
+  #print.th .tp-people{display:flex;justify-content:space-between;margin-top:auto;font-size:14pt;text-align:left}#print.th .tp-people .r{text-align:right}#print.th .tp-people span{font-variant:normal}
+  #print.th .tp-year{margin-top:40pt}
+  #print.th .eserg{break-before:page;break-after:page;text-align:right;font-size:11pt;line-height:1.2;padding-top:204pt;white-space:pre-wrap}
+  #print.th .h1{break-before:page;text-align:center;font-size:16pt;font-weight:400;font-variant:small-caps;letter-spacing:.02em;line-height:1.15;margin:0 0 96pt}
+  #print.th .h1 .lab{display:block;margin-bottom:8pt}
+  #print.th .h2,#print.th .h3,#print.th .h4{font-size:12pt;line-height:1.15;padding-left:.5cm;text-indent:-.5cm;break-after:avoid;break-inside:avoid}
+  #print.th .h2{font-weight:700;margin:24pt 0 12pt}#print.th .h3{font-weight:400;font-style:italic;margin:12pt 0 12pt}#print.th .h4{font-weight:400;margin:12pt 0 6pt}
+  #print.th .tx{margin:0;text-indent:.5cm;text-align:justify;white-space:pre-wrap;hyphens:auto}
+  #print.th .q{font-size:11pt;line-height:1.15;margin:6pt .5cm 12pt;text-align:justify;white-space:pre-wrap}
+  #print.th .bib{padding-left:.5cm;text-indent:-.5cm;margin:0 0 6pt;text-align:justify;break-inside:avoid;white-space:pre-wrap}
+  #print.th .sig{padding-left:2cm;text-indent:-2cm;margin:0 0 6pt;break-inside:avoid}#print.th .sig .sg{display:inline-block;width:2cm;text-indent:0}
+  #print.th .toc p{margin:0;line-height:1.35;text-indent:0;text-align:left}#print.th .toc .l1{margin-top:8pt}#print.th .toc .l2{padding-left:.7cm}#print.th .toc .l3{padding-left:1.4cm}#print.th .toc .l4{padding-left:2.1cm}
   @page title{@top-right{content:none}}
   @page :first{@top-right{content:none}}
   @page{@top-right{content:counter(page) ".";font-family:"Courier Prime",monospace;font-size:12pt;vertical-align:bottom;padding-bottom:.25in;padding-right:.5in}}
@@ -271,30 +338,50 @@ const SH_RE=/^(INT\.?\/EST|EST\.?\/INT|INT\.?\/EXT|EXT\.?\/INT|I\/E|E\/I|INT|EST
 const TIMES=['GIORNO','NOTTE','MATTINA','POMERIGGIO','SERA','ALBA','TRAMONTO','CONTINUO','PIÙ TARDI','STESSO MOMENTO'];
 const TRANS=['STACCO A:','STACCO NETTO A:','DISSOLVENZA A:','DISSOLVENZA IN APERTURA:','DISSOLVENZA IN CHIUSURA.','DISSOLVENZA AL NERO.','TAGLIO SU:','FINE'];
 const EXT_SUF=['(V.F.C.)','(F.C.)','(CONT.)','(AL TELEFONO)','(SUSSURRANDO)'];
+const KINDS={
+ screenplay:{label:'Sceneggiatura cinematografica',short:'Sceneggiatura',types:TYPES,next:NEXT,empty:EMPTY_ENTER,tab:TAB,heads:['sh'],scene:['sh'],nav:['sh'],body:'ac',
+  tabs:['script','outline','story','chars','locs','title','stats','report','export'],textTab:'Copione',outlineTab:'Scaletta',unit:'scena',units:'scene',newHead:'INT. ',ph:'INT. LUOGO - GIORNO'},
+ stage:{label:'Copione teatrale',short:'Teatro',types:[['at','Atto'],['sc','Scena'],['dd','Didascalia'],['ch','Personaggio'],['pa','Indicazione'],['di','Battuta'],['ct','Centrato'],['no','Nota']],
+  next:{at:'sc',sc:'dd',dd:'ch',ch:'di',pa:'di',di:'ch',ct:'dd',no:'dd'},empty:{at:'sc',sc:'dd',dd:'ch',ch:'dd',pa:'di',di:'dd',ct:'dd',no:'dd'},tab:{dd:'ch',ch:'sc',sc:'at',at:'ct',ct:'dd',di:'pa',pa:'di',no:'dd'},
+  heads:['at','sc'],scene:['sc'],nav:['at','sc'],body:'dd',tabs:['script','outline','story','chars','locs','title','stats','report','export'],textTab:'Copione',outlineTab:'Scaletta',unit:'scena',units:'scene',newHead:'SCENA ',ph:'SCENA 1'},
+ book:{label:'Scrittura libera (libro)',short:'Libro',types:[['h1','Capitolo'],['h2','Sezione'],['p','Paragrafo'],['q','Citazione'],['sep','Separatore'],['no','Nota']],
+  next:{h1:'p',h2:'p',p:'p',q:'p',sep:'p',no:'p'},empty:{p:'p',h1:'p',h2:'p',q:'p',sep:'p',no:'p'},tab:{p:'h1',h1:'h2',h2:'q',q:'sep',sep:'no',no:'p'},
+  heads:['h1'],scene:['h1'],nav:['h1','h2'],body:'p',tabs:['script','outline','story','chars','locs','title','stats','export'],textTab:'Testo',outlineTab:'Capitoli',unit:'capitolo',units:'capitoli',newHead:'',ph:'Titolo del capitolo',cpp:2000},
+ thesis:{label:'Tesi',short:'Tesi',types:[['h1','Capitolo'],['hu','Titolo senza numero'],['h2','Paragrafo'],['h3','Sottoparagrafo'],['h4','Sotto-sottoparagrafo'],['p','Testo'],['q','Citazione'],['bib','Bibliografia'],['sig','Sigla'],['no','Nota']],
+  next:{h1:'p',hu:'p',h2:'p',h3:'p',h4:'p',p:'p',q:'p',bib:'bib',sig:'sig',no:'p'},empty:{h1:'p',hu:'p',h2:'p',h3:'p',h4:'p',p:'p',q:'p',bib:'p',sig:'p',no:'p'},tab:{p:'h2',h2:'h3',h3:'h4',h4:'h1',h1:'hu',hu:'q',q:'bib',bib:'sig',sig:'no',no:'p'},
+  heads:['h1','hu'],scene:['h1','hu'],nav:['h1','hu','h2','h3','h4'],body:'p',tabs:['script','outline','title','stats','export'],textTab:'Testo',outlineTab:'Struttura',unit:'capitolo',units:'capitoli',newHead:'',ph:'Titolo del capitolo',cpp:2300}
+};
+const KI=p=>KINDS[p?.type]||KINDS.screenplay;
+const K=()=>KI(cur);
+const isHead=(p,t)=>KI(p).heads.includes(t);
 
-function newProject(title='Senza titolo'){const now=Date.now();return{id:uid(),v:1,title,type:'screenplay',created:now,updated:now,deleted:false,
- blocks:[{id:uid(),t:'sh',x:''}],
- tp:{title,credit:'Scritto da',author:'',source:'',contact:'',draft:'',date:''},
+const B=(t,x='')=>({id:uid(),t,x});
+const START={screenplay:()=>[B('sh')],stage:()=>[B('at','ATTO PRIMO'),B('sc','SCENA 1'),B('dd')],book:()=>[B('h1','Capitolo 1'),B('p')],
+ thesis:()=>[B('hu','Introduzione'),B('p'),B('h1','Titolo del capitolo'),B('p'),B('h2','Titolo del paragrafo'),B('p'),B('hu','Conclusioni'),B('p'),B('hu','Bibliografia'),B('bib')]};
+function newProject(title='Senza titolo',type='screenplay'){const now=Date.now();if(!KINDS[type])type='screenplay';return{id:uid(),v:1,title,type,created:now,updated:now,deleted:false,
+ blocks:START[type](),
+ tp:{title,credit:{screenplay:'Scritto da',stage:'di',book:'di',thesis:''}[type],author:'',source:'',contact:'',draft:'',date:'',inst:'',sede:'',subtitle:'',kindLabel:type==='thesis'?'Tesi di laurea':'',student:'',advisor:'',year:'',epigraph:''},
  logline:'',synopsisShort:'',synopsis:'',treatment:'',research:'',
  characters:[],locations:[]}}
-function fixProject(p){const d=newProject(p.title);for(const k in d)if(p[k]===undefined)p[k]=d[k];p.tp={...d.tp,...p.tp};p.blocks=(p.blocks||[]).map(b=>({...b,id:b.id||uid(),t:TNAME[b.t]?b.t:'ac',x:String(b.x??'')}));if(!p.blocks.length)p.blocks=[{id:uid(),t:'sh',x:''}];return p}
+function fixProject(p){const d=newProject(p.title,p.type);for(const k in d)if(p[k]===undefined)p[k]=d[k];p.tp={...d.tp,...p.tp};const k=KI(p);const ok=new Set(k.types.map(x=>x[0]));p.blocks=(p.blocks||[]).map(b=>({...b,id:b.id||uid(),t:ok.has(b.t)?b.t:k.body,x:String(b.x??'')}));if(!p.blocks.length)p.blocks=START[p.type]();return p}
 const charName=x=>x.replace(/\(.*?\)/g,'').replace(/\^$/,'').trim().toUpperCase();
 function parseHeading(x){const s=x.trim().toUpperCase();const m=s.match(/^((?:INT\.?\/EST|EST\.?\/INT|INT\.?\/EXT|EXT\.?\/INT|I\/E|E\/I|INT|EST|EXT|INTERNO|ESTERNO)\.?)\s*(.*)$/);let pre='',rest=s;if(m){pre=m[1];rest=m[2]}
  let loc=rest,time='';const i=rest.lastIndexOf(' - ');if(i>=0){loc=rest.slice(0,i).trim();time=rest.slice(i+3).trim()}
  const ie=/^(INT\.?\/|EST\.?\/|EXT\.?\/|I\/|E\/)/.test(pre)?'INT/EST':/^INT/.test(pre)?'INT':pre?'EST':'';
  return{pre,loc:loc.replace(/\s*#\d+#$/,''),time,ie}}
-function scenes(p){const out=[];let cur=null;p.blocks.forEach((b,i)=>{if(b.t==='sh'){cur={i,b,blocks:[b]};out.push(cur)}else if(cur)cur.blocks.push(b)});return out}
-function chunks(p){const res=[];let cur={head:null,blocks:[]};res.push(cur);for(const b of p.blocks){if(b.t==='sh'){cur={head:b,blocks:[b]};res.push(cur)}else cur.blocks.push(b)}return res}
-function scriptCharacters(p){const m=new Map();let sceneIdx=0,lastCh=null;
- for(const b of p.blocks){if(b.t==='sh'){sceneIdx++;lastCh=null;continue}
+function scenes(p){const out=[];let cur=null;const H=KI(p).scene;p.blocks.forEach((b,i)=>{if(H.includes(b.t)){cur={i,b,blocks:[b]};out.push(cur)}else if(cur)cur.blocks.push(b)});return out}
+function chunks(p){const res=[];let cur={head:null,blocks:[]};res.push(cur);const H=KI(p).heads;for(const b of p.blocks){if(H.includes(b.t)){cur={head:b,blocks:[b]};res.push(cur)}else cur.blocks.push(b)}return res}
+function scriptCharacters(p){const m=new Map();let sceneIdx=0,lastCh=null;const H=KI(p).scene;
+ for(const b of p.blocks){if(H.includes(b.t)){sceneIdx++;lastCh=null;continue}
   if(b.t==='ch'){const n=charName(b.x);if(!n){lastCh=null;continue}if(!m.has(n))m.set(n,{name:n,lines:0,words:0,scenes:new Set(),first:sceneIdx});const o=m.get(n);o.lines++;o.scenes.add(sceneIdx);lastCh=o}
   else if(b.t==='di'&&lastCh){lastCh.words+=wc(b.x)}else if(b.t!=='pa'&&b.t!=='ly')lastCh=null}
  return [...m.values()].sort((a,b)=>b.lines-a.lines)}
-function scriptLocations(p){const m=new Map();scenes(p).forEach((s,i)=>{const h=parseHeading(s.b.x);if(!h.loc)return;if(!m.has(h.loc))m.set(h.loc,{name:h.loc,scenes:[],ie:new Set()});const o=m.get(h.loc);o.scenes.push(i+1);h.ie&&o.ie.add(h.ie)});return [...m.values()]}
+function scriptLocations(p){const m=new Map();if(p.type&&p.type!=='screenplay')return[];scenes(p).forEach((s,i)=>{const h=parseHeading(s.b.x);if(!h.loc)return;if(!m.has(h.loc))m.set(h.loc,{name:h.loc,scenes:[],ie:new Set()});const o=m.get(h.loc);o.scenes.push(i+1);h.ie&&o.ie.add(h.ie)});return [...m.values()]}
 const wc=s=>(s.match(/[\p{L}\p{N}’']+/gu)||[]).length;
 const WID={sh:61,ac:61,ch:38,pa:25,di:35,tr:61,sht:61,no:61,ct:61,ly:35};
 function lineCount(p){let n=0;p.blocks.forEach((b,i)=>{if(b.t==='no')return;const w=WID[b.t]||61;const ls=(b.x||' ').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/w)),0);const gap=i===0||['pa','di','ly'].includes(b.t)?0:(b.t==='sh'?2:1);n+=ls+gap});return n}
-const pages=p=>Math.max(1,Math.round(lineCount(p)/54*10)/10);
+const textOf=p=>p.blocks.filter(b=>b.t!=='no').map(b=>b.x).join('\n');
+const pages=p=>{const k=KI(p);if(k.cpp)return Math.max(1,Math.round(textOf(p).length/k.cpp*10)/10);return Math.max(1,Math.round(lineCount(p)/54*10)/10)};
 
 
 /* ---------- spazio online cifrato (Firebase Realtime Database, senza account) ---------- */
@@ -437,15 +524,15 @@ async function renderHome(){await loadProjects();const list=projects.filter(p=>!
  <button class="ib" id="syncB" hidden title="Il tuo spazio" style="position:relative"><span class="sbadge" id="syncS"></span><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/></svg></button><button class="ib" id="hMenu" title="Menu">${ic('dots')}</button></header>
  <main><div class="wrap">
  <div style="text-align:center;padding:${list.length?'14px 0 22px':'50px 0 30px'}"><p style="font-family:'Courier Prime',monospace;font-size:20px;margin:0 0 18px">FADE IN:</p><button class="btn pri" id="hNew">+ Nuovo progetto</button></div>
- ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t">${esc(p.title||'Senza titolo')}</div>${p.share?'<div><span class="chip" style="background:var(--sel)">Condiviso</span></div>':''}
- <div class="muted small">${pages(p)} pag. · ${sc} scen${sc===1?'a':'e'} · ${p.characters.length||scriptCharacters(p).length} personaggi</div><div class="muted small">Modificato ${fmtDate(p.updated)}</div>
+ ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t" style="${p.type==='book'||p.type==='thesis'?'text-transform:none;font-family:Literata,Georgia,serif':''}">${esc(p.title||'Senza titolo')}</div><div><span class="chip">${KI(p).short}</span>${p.share?'<span class="chip" style="background:var(--sel)">Condiviso</span>':''}</div>
+ <div class="muted small">${pages(p)} pag. · ${sc} ${sc===1?KI(p).unit:KI(p).units}${p.type==='book'||p.type==='thesis'?' · '+wc(textOf(p)).toLocaleString('it')+' parole':' · '+(p.characters.length||scriptCharacters(p).length)+' personaggi'}</div><div class="muted small">Modificato ${fmtDate(p.updated)}</div>
  <button class="ib m" data-m="${p.id}">${ic('dots')}</button></div>`}).join('')}</div>`
  :''}
  </div></main>`;
- $('#hNew').onclick=async()=>{const r=await modal('Nuovo progetto',`<input class="i" id="npT" placeholder="Titolo"><p class="small muted" style="margin:14px 0 6px">Oppure importa un copione esistente: Fountain (.fountain, .txt), Final Draft (.fdx) o un backup (.json).</p><button class="btn" id="npI" style="width:100%">Importa file…</button>`,[{label:'Annulla',value:null},{label:'Crea',cls:'pri',value:m=>({t:$('#npT',m).value})}]);
-  if(!r)return;const p=newProject(r.t.trim()||'Senza titolo');await DB.put(p);Sync.schedule();openProject(p.id)};
+ $('#hNew').onclick=async()=>{const r=await modal('Nuovo progetto',`<label class="f" style="margin-top:0"><span>Tipo di progetto</span><select class="i" id="npK">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${k===(S.lastKind||'screenplay')?'selected':''}>${v.label}</option>`).join('')}</select></label><label class="f"><span>Titolo</span><input class="i" id="npT" placeholder="Titolo"></label><p class="small muted" style="margin:14px 0 6px">Oppure importa un copione esistente: Fountain (.fountain, .txt), Final Draft (.fdx) o un backup (.json).</p><button class="btn" id="npI" style="width:100%">Importa file…</button>`,[{label:'Annulla',value:null},{label:'Crea',cls:'pri',value:m=>({t:$('#npT',m).value,k:$('#npK',m).value})}]);
+  if(!r)return;S.lastKind=r.k;saveS();const p=newProject(r.t.trim()||'Senza titolo',r.k);p.tp.title=r.t.trim();await DB.put(p);Sync.schedule();openProject(p.id)};
  Sync.badge();$('#syncB').onclick=spacePanel;
- $('#hMenu').onclick=e=>popMenu(e.currentTarget,[{label:'Il tuo spazio online',fn:spacePanel},{label:'Impostazioni',fn:()=>go('settings')},{label:'Cestino',fn:()=>go('trash')},{label:'Esporta backup completo (.json)',fn:exportAll},{label:'Importa file o backup',fn:importFile},{label:'Guida rapida',fn:help}]);
+ $('#hMenu').onclick=e=>popMenu(e.currentTarget,[{label:'Impostazioni',fn:()=>go('settings')},{label:'Cestino',fn:()=>go('trash')},{label:'Esporta backup completo (.json)',fn:exportAll},{label:'Importa file o backup',fn:importFile},{label:'Guida rapida',fn:help}]);
  $$('.proj').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-m]'))return;openProject(c.dataset.id)});
  $$('[data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=projects.find(x=>x.id===b.dataset.m);popMenu(b,[
   {label:'Apri',fn:()=>openProject(p.id)},
@@ -494,18 +581,19 @@ function help(){modal('Guida rapida',`<div class="small">
 <p>Scrivi <b>INT.</b> o <b>EST.</b> all'inizio di un'azione e diventa intestazione di scena. Scrivi <b>(</b> in un dialogo per una parentetica.</p>
 <p>Suggerimenti automatici per nomi dei personaggi, luoghi, momenti del giorno e transizioni.</p>
 <p><b>Ctrl+Z / Ctrl+Y</b> annulla e ripeti, <b>Ctrl+F</b> cerca e sostituisci.</p>
-<p>Per installarla: menu del browser → <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</p></div>`,[{label:'Chiudi',cls:'pri'}])}
+<p><b>Libro e tesi</b>: scrivi <b>((testo))</b> per una nota a piè di pagina, <b>*corsivo*</b> e <b>**grassetto**</b>. Nella tesi i titoli si numerano da soli (Capitolo 1, 1.1, 1.1.1) e l’indice si crea nel PDF e nel file Word.</p><p><b>Teatro</b>: Atto → Scena → Didascalia → Personaggio → Battuta. Scrivi <b>(</b> sotto il nome per un’indicazione di tono.</p><p>Per installarla: menu del browser → <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</p></div>`,[{label:'Chiudi',cls:'pri'}])}
 
 /* ---------- progetto ---------- */
 const TABS=[['script','Copione'],['outline','Scaletta'],['story','Soggetto'],['chars','Personaggi'],['locs','Luoghi'],['title','Frontespizio'],['stats','Statistiche'],['report','Riepilogo'],['export','Esporta']];
-function renderProject(){
+function tabsFor(p){const k=KI(p);const T=Object.fromEntries(TABS);T.script=k.textTab;T.outline=k.outlineTab;if(p.type==='stage')T.locs='Ambienti';return k.tabs.map(t=>[t,T[t]])}
+function renderProject(){if(!KI(cur).tabs.includes(tab))tab='script';
  app.innerHTML=`<header class="top"><button class="ib" id="bk" title="Progetti">${ic('back')}</button><h1 id="ptitle">${esc(cur.title)}</h1><span id="hx" class="row" style="gap:0"></span><button class="ib" id="pMenu" title="Opzioni progetto">${ic('dots')}</button></header>
- <nav class="tabs">${TABS.map(([k,l])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</nav><main id="main"></main>`;
+ <nav class="tabs">${tabsFor(cur).map(([k,l])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</nav><main id="main"></main>`;
  $('#bk').onclick=()=>{if(subId){subId=null;return render()}if(tab==='script'&&$('#ed'))syncFromDOM();const sv=saveNow();cur=null;go('home');sv.then(()=>Sync.run())};
  $('#ptitle').onclick=async()=>{const t=await ask('Titolo del progetto',cur.title);if(t){if(!cur.tp.title||cur.tp.title===cur.title)cur.tp.title=t;cur.title=t;save();$('#ptitle').textContent=t}};
  $$('[data-tab]').forEach(b=>b.onclick=()=>{if(tab==='script'&&$('#ed'))syncFromDOM();tab=b.dataset.tab;subId=null;save();render()});
  const v={script:viewScript,outline:viewOutline,story:viewStory,chars:viewChars,locs:viewLocs,title:viewTitle,stats:viewStats,report:viewReport,export:viewExport}[tab];v($('#main'));
- $('#pMenu').onclick=e=>popMenu(e.currentTarget,[{label:cur.share?'Condivisione (attiva)':'Condividi progetto',fn:sharePanel},{label:'Filigrana PDF…',fn:wmPanel},{label:'Riepilogo scene, personaggi, luoghi',fn:()=>{if(tab==='script'&&$('#ed'))syncFromDOM();tab='report';subId=null;render()}},{label:'Esporta PDF copione',fn:()=>printScript(cur)},{label:'Rinomina',fn:()=>$('#ptitle').click()}]);
+ $('#pMenu').onclick=e=>popMenu(e.currentTarget,[{label:cur.share?'Condivisione (attiva)':'Condividi progetto',fn:sharePanel},{label:'Filigrana PDF…',fn:wmPanel},...(KI(cur).tabs.includes('report')?[{label:'Riepilogo scene, personaggi, luoghi',fn:()=>{if(tab==='script'&&$('#ed'))syncFromDOM();tab='report';subId=null;render()}}]:[]),{label:'Esporta PDF',fn:()=>printProject(cur)},...(cur.type==='thesis'||cur.type==='book'||cur.type==='stage'?[{label:'Esporta Word (.docx)',fn:()=>exportDoc(cur)}]:[]),{label:'Rinomina',fn:()=>$('#ptitle').click()}]);
  $('.tabs .on')?.scrollIntoView({inline:'nearest',block:'nearest'});
 }
 
@@ -513,8 +601,8 @@ function renderProject(){
 let ed=null,undoS=[],redoS=[],lastSnap=0;
 function blockHTML(b){return`<div class="b" data-t="${b.t}" data-id="${b.id}"${b.c?` data-c="${b.c}" style="--col:${b.c}"`:''}>${b.x?esc(b.x):'<br>'}</div>`}
 function viewScript(main){
- main.innerHTML=`<div class="edwrap"><div class="paper ${S.sceneNums?'sn':''} ${S.boldHeads?'bold':''}" id="ed" contenteditable="true" spellcheck="true" autocapitalize="sentences"></div></div>
- <div class="tb"><div class="ac" id="acb"></div><div class="types">${TYPES.map(([k,l])=>`<button data-ty="${k}">${l}</button>`).join('')}<span class="sep"></span><button data-act="tab" title="Cambia tipo (Tab)">⇥</button><button data-act="undo">${'Annulla'}</button><button data-act="redo">Ripeti</button></div></div>`;
+ main.innerHTML=`<div class="edwrap"><div class="paper k-${cur.type||'screenplay'} ${S.sceneNums?'sn':''} ${S.boldHeads?'bold':''}" id="ed" contenteditable="true" spellcheck="true" autocapitalize="sentences"></div></div>
+ <div class="tb"><div class="ac" id="acb"></div><div class="types">${K().types.map(([k,l])=>`<button data-ty="${k}">${l}</button>`).join('')}<span class="sep"></span><button data-act="tab" title="Cambia tipo (Tab)">⇥</button><button data-act="undo">${'Annulla'}</button><button data-act="redo">Ripeti</button></div></div>`;
  $('#hx').innerHTML=`<button class="ib" id="eSearch" title="Cerca">${ic('search')}</button><button class="ib" id="eNav" title="Scene">${ic('list')}</button>`;
  ed=$('#ed');ed.innerHTML=cur.blocks.map(blockHTML).join('');
  ed.addEventListener('beforeinput',onBeforeInput);
@@ -525,7 +613,7 @@ function viewScript(main){
  document.onselectionchange=()=>{if(ed&&document.contains(ed))refreshUI()};
  $$('.tb button').forEach(b=>b.addEventListener('pointerdown',e=>e.preventDefault()));
  $$('[data-ty]').forEach(b=>b.onclick=()=>{const blk=curBlock()||ed.lastElementChild;if(!blk)return;pushUndo(true);setType(blk,b.dataset.ty);});
- $('[data-act=tab]').onclick=()=>{const blk=curBlock();if(blk){pushUndo(true);setType(blk,TAB[blk.dataset.t])}};
+ $('[data-act=tab]').onclick=()=>{const blk=curBlock();if(blk){pushUndo(true);setType(blk,K().tab[blk.dataset.t]||K().body)}};
  $('[data-act=undo]').onclick=undo;$('[data-act=redo]').onclick=redo;
  $('#eNav').onclick=sceneDrawer;$('#eSearch').onclick=searchBar;
  if(subId){const el=ed.querySelector(`[data-id="${subId}"]`);subId=null;if(el){setTimeout(()=>{el.scrollIntoView({block:'center'});focusBlock(el,0)},30)}}
@@ -542,7 +630,7 @@ function setText(blk,x){if(x)blk.textContent=x;else blk.innerHTML='<br>'}
 function mkBlock(t,x){const d=document.createElement('div');d.className='b';d.dataset.t=t;d.dataset.id=uid();setText(d,x);return d}
 function setType(blk,t){const old=blk.dataset.t;if(old===t)return;let off=caretOff(blk);blk.dataset.t=t;
  if(t==='pa'){const x=blk.textContent;const nx=x.replace(/^\(/,'').replace(/\)$/,'');if(nx!==x){setText(blk,nx);off=Math.max(0,off-1)}}
- if(t!=='sh'){blk.removeAttribute('data-c');blk.style.removeProperty('--col')}
+ if(!isHead(cur,t)){blk.removeAttribute('data-c');blk.style.removeProperty('--col')}
  focusBlock(blk,off);afterChange()}
 function normalize(){let fixed=false;const s=getSelection();const cb=curBlock();const off=cb?caretOff(cb):0;
  for(const n of [...ed.childNodes]){
@@ -554,11 +642,11 @@ function normalize(){let fixed=false;const s=getSelection();const cb=curBlock();
   else if(!n.firstChild){n.innerHTML='<br>'}
  }
  const ids=new Set();for(const n of ed.children){if(!n.dataset.id||ids.has(n.dataset.id))n.dataset.id=uid();ids.add(n.dataset.id);if(!n.dataset.t)n.dataset.t='ac'}
- if(!ed.children.length){ed.appendChild(mkBlock('sh',''));fixed=true}
+ if(!ed.children.length){ed.appendChild(mkBlock(K().heads[0],''));fixed=true}
  if(fixed&&cb&&document.contains(cb))focusBlock(cb,off);
 }
 function syncFromDOM(){if(!ed||!document.contains(ed))return;normalize();const old=new Map(cur.blocks.map(b=>[b.id,b]));
- cur.blocks=[...ed.children].map(n=>{const o=old.get(n.dataset.id)||{};const b={...o,id:n.dataset.id,t:n.dataset.t,x:n.textContent.replace(/ /g,' ')};if(n.dataset.c)b.c=n.dataset.c;else delete b.c;if(b.t!=='sh'){delete b.c;delete b.s}return b})}
+ cur.blocks=[...ed.children].map(n=>{const o=old.get(n.dataset.id)||{};const b={...o,id:n.dataset.id,t:n.dataset.t,x:n.textContent.replace(/ /g,' ')};if(n.dataset.c)b.c=n.dataset.c;else delete b.c;if(!isHead(cur,b.t)){delete b.c;delete b.s}return b})}
 const afterChange=debounce(()=>{syncFromDOM();save()},400);
 function snapshot(){syncFromDOM();const cb=curBlock();return{blocks:JSON.stringify(cur.blocks),id:cb?.dataset.id,off:cb?caretOff(cb):0}}
 function pushUndo(force){const t=Date.now();if(!force&&t-lastSnap<1200)return;lastSnap=t;const s=snapshot();if(undoS.length&&undoS[undoS.length-1].blocks===s.blocks)return;undoS.push(s);if(undoS.length>200)undoS.shift();redoS=[]}
@@ -567,11 +655,12 @@ function undo(){if(!undoS.length)return toast('Niente da annullare');const now=s
 function redo(){if(!redoS.length)return;const now=snapshot();undoS.push(now);restore(redoS.pop());lastSnap=0}
 function deleteSelection(){const s=getSelection();if(s.rangeCount&&!s.isCollapsed){document.execCommand('delete');normalize()}}
 function splitAtCaret(){deleteSelection();const blk=curBlock();if(!blk)return;const x=blk.textContent.replace(/ /g,' ');const off=caretOff(blk);const t=blk.dataset.t;
- if(!x.trim()){const nt=EMPTY_ENTER[t];if(nt!==t){setType(blk,nt);return}}
- if(off===0&&x){const nb=mkBlock(t==='sh'?'sh':t,'');blk.before(nb);if(t==='sh'){nb.dataset.t='ac'}focusBlock(blk,0);afterChange();return}
+ if(t==='sep'){const nb=mkBlock(K().body,'');blk.after(nb);focusBlock(nb,0);afterChange();return}
+ if(!x.trim()){const nt=K().empty[t]||K().body;if(nt!==t){setType(blk,nt);return}}
+ if(off===0&&x){const nb=mkBlock(isHead(cur,t)?K().body:t,'');blk.before(nb);focusBlock(blk,0);afterChange();return}
  const a=x.slice(0,off),b=x.slice(off);
  setText(blk,t==='pa'?a.replace(/\)\s*$/,''):a);
- let nt=NEXT[t];if(t==='ch'&&!a.trim())nt='ch';
+ let nt=K().next[t]||K().body;if(t==='ch'&&!a.trim())nt='ch';
  const nb=mkBlock(nt,b);blk.after(nb);focusBlock(nb,0);nb.scrollIntoView({block:'nearest'});afterChange()}
 function onBeforeInput(e){const it=e.inputType;
  if(it==='historyUndo'){e.preventDefault();return undo()}
@@ -581,22 +670,22 @@ function onBeforeInput(e){const it=e.inputType;
   splitAtCaret();return}
  pushUndo(/delete|Paste|Drop/.test(it));
  const blk=curBlock();if(!blk)return;const t=blk.dataset.t,x=blk.textContent;
- if(it==='insertText'&&e.data==='('&&!x.trim()&&(t==='di'||t==='ch'||(t==='ac'&&['ch','di','pa'].includes(blk.previousElementSibling?.dataset.t)))){e.preventDefault();if(t==='ch'){const nb=mkBlock('pa','');blk.after(nb);focusBlock(nb,0)}else setType(blk,'pa');afterChange();return}
+ if(it==='insertText'&&e.data==='('&&!x.trim()&&['screenplay','stage'].includes(cur.type)&&(t==='di'||t==='ch'||(t==='ac'&&['ch','di','pa'].includes(blk.previousElementSibling?.dataset.t)))){e.preventDefault();if(t==='ch'){const nb=mkBlock('pa','');blk.after(nb);focusBlock(nb,0)}else setType(blk,'pa');afterChange();return}
  if(it==='insertText'&&e.data===')'&&t==='pa'&&caretOff(blk)===x.length){e.preventDefault();const nb=mkBlock('di','');blk.after(nb);focusBlock(nb,0);afterChange();return}
 }
 function onInput(){const blk=curBlock();normalize();
  if(blk&&document.contains(blk)){const t=blk.dataset.t,x=blk.textContent;
-  if((t==='ac')&&SH_RE.test(x)&&!blk.previousElementSibling?.dataset.t?.match(/^(ch|pa)$/)){const o=caretOff(blk);blk.dataset.t='sh';focusBlock(blk,o)}
-  else if(t==='ac'&&/^(STACCO|DISSOLVENZA|CUT TO|FADE)\b.*[:.]$/.test(x)&&x===x.toUpperCase()&&x.length<40){const o=caretOff(blk);blk.dataset.t='tr';focusBlock(blk,o)}
+  if(cur.type==='screenplay'&&(t==='ac')&&SH_RE.test(x)&&!blk.previousElementSibling?.dataset.t?.match(/^(ch|pa)$/)){const o=caretOff(blk);blk.dataset.t='sh';focusBlock(blk,o)}
+  else if(cur.type==='screenplay'&&t==='ac'&&/^(STACCO|DISSOLVENZA|CUT TO|FADE)\b.*[:.]$/.test(x)&&x===x.toUpperCase()&&x.length<40){const o=caretOff(blk);blk.dataset.t='tr';focusBlock(blk,o)}
  }
  afterChange();refreshUI()}
 function onKey(e){
- if(e.key==='Tab'){e.preventDefault();const blk=curBlock();if(!blk)return;pushUndo(true);if(e.shiftKey){const rev=Object.entries(TAB).find(([k,v])=>v===blk.dataset.t);setType(blk,rev?rev[0]:'ac')}else setType(blk,TAB[blk.dataset.t]);return}
+ if(e.key==='Tab'){e.preventDefault();const blk=curBlock();if(!blk)return;pushUndo(true);if(e.shiftKey){const rev=Object.entries(K().tab).find(([k,v])=>v===blk.dataset.t);setType(blk,rev?rev[0]:K().body)}else setType(blk,K().tab[blk.dataset.t]||K().body);return}
  const mod=e.ctrlKey||e.metaKey;
  if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
  if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
  if(mod&&e.key.toLowerCase()==='f'){e.preventDefault();searchBar();return}
- if(mod&&/^[1-9]$/.test(e.key)){e.preventDefault();const blk=curBlock();if(blk){pushUndo(true);setType(blk,TYPES[+e.key-1][0])}return}
+ if(mod&&/^[1-9]$/.test(e.key)){e.preventDefault();const blk=curBlock();const ty=K().types[+e.key-1];if(blk&&ty){pushUndo(true);setType(blk,ty[0])}return}
  if(mod&&e.key==='0'){e.preventDefault();const blk=curBlock();if(blk){pushUndo(true);setType(blk,'no')}return}
  if(e.key==='Backspace'&&!mod){const blk=curBlock();const s=getSelection();if(blk&&s.isCollapsed&&caretOff(blk)===0){const prev=blk.previousElementSibling;
   if(!prev&&!blk.textContent){e.preventDefault();return}
@@ -630,21 +719,28 @@ function refreshUI(){const blk=curBlock();$$('.b.cur',ed).forEach(b=>b!==blk&&b.
    const base=charName(x);if(x.includes('(')&&!x.includes(')')){acList=EXT_SUF.map(s=>base+' '+s)}
    else{acList=[...names].filter(n=>n&&n.startsWith(X.trim())&&n!==X.trim()).slice(0,8);if(base&&names.has(base)&&!x.includes('('))acList.push(...EXT_SUF.slice(0,2).map(s=>base+' '+s))}
    // suggerisci chi ha parlato prima nella scena
-   if(!x.trim()){const recent=[];let n=blk.previousElementSibling;while(n&&n.dataset.t!=='sh'){if(n.dataset.t==='ch'){const c=charName(n.textContent);if(c&&!recent.includes(c))recent.push(c)}n=n.previousElementSibling}acList=[...new Set([...recent.slice(0,3),...acList])].slice(0,8)}}
-  else if(t==='sh'){const h=parseHeading(x);
+   if(!x.trim()){const recent=[];let n=blk.previousElementSibling;while(n&&!K().scene.includes(n.dataset.t)){if(n.dataset.t==='ch'){const c=charName(n.textContent);if(c&&!recent.includes(c))recent.push(c)}n=n.previousElementSibling}acList=[...new Set([...recent.slice(0,3),...acList])].slice(0,8)}}
+  else if(t==='at'){acList=['ATTO PRIMO','ATTO SECONDO','ATTO TERZO','ATTO QUARTO','ATTO UNICO','PROLOGO','EPILOGO'].filter(a=>a.startsWith(X.trim())&&a!==X.trim())}
+  else if(t==='sc'){let k=0,n=blk.previousElementSibling;while(n&&n.dataset.t!=='at'){if(n.dataset.t==='sc')k++;n=n.previousElementSibling}const v='SCENA '+(k+1);acList=v.startsWith(X.trim())&&v!==X.trim()?[v]:[]}
+  else if(t==='sh'&&cur.type==='screenplay'){const h=parseHeading(x);
    if(!SH_RE.test(x+' ')&&!/^(INT|EST|EXT|I\/E)/i.test(X)){acList=['INT. ','EST. ','INT./EST. '].filter(s=>s.startsWith(X)||!X)}
    else if(!X.includes(' - ')){const locs=new Set([...cur.locations.map(l=>l.name.toUpperCase()),...scriptLocations(cur).map(l=>l.name)]);const q=h.loc;
     acList=[...locs].filter(l=>l&&l.startsWith(q)&&l!==q).slice(0,8).map(l=>h.pre+' '+l+' - ');if(q&&!/\s$/.test(x)&&acList.length<8)acList.push(x.trim()+' - ')}
    else{const q=X.slice(X.lastIndexOf(' - ')+3);acList=TIMES.filter(s=>s.startsWith(q)&&s!==q).map(s=>X.slice(0,X.lastIndexOf(' - ')+3)+s)}}
-  else if(t==='tr'){acList=TRANS.filter(s=>s.startsWith(X)&&s!==X)}
+  else if(t==='tr'&&cur.type==='screenplay'){acList=TRANS.filter(s=>s.startsWith(X)&&s!==X)}
  }
  acb.innerHTML=acList.map((s,i)=>`<button data-ac="${i}">${esc(t==='sh'&&s.length>28?'…'+s.slice(-26):s)}</button>`).join('');
  $$('[data-ac]',acb).forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>{const blk=curBlock();if(!blk)return;pushUndo(true);const v=acList[+b.dataset.ac];setText(blk,v);focusBlock(blk,v.length);afterChange();refreshUI()}})}
 
 /* pannello scene */
-function sceneDrawer(){syncFromDOM();const sc=scenes(cur);const d=document.createElement('div');d.className='drawer';
- d.innerHTML=`<div class="sh"></div><div class="pn"><div class="row"><h2 class="grow" style="margin:0">Scene</h2><button class="ib" data-x>✕</button></div>
- ${sc.length?sc.map((s,i)=>`<div class="scl" data-id="${s.b.id}"><span class="n">${i+1}</span><span class="dot" style="background:${s.b.c||'transparent'}"></span><div class="grow"><div class="h">${esc(s.b.x||'(senza intestazione)')}</div>${s.b.s?`<div class="small muted">${esc(s.b.s.slice(0,120))}</div>`:''}</div></div>`).join(''):'<p class="muted">Nessuna scena. Inizia un blocco con INT. o EST.</p>'}</div>`;
+function headNums(p){const m=new Map();let c=0,a=0,b=0,d=0,sc=0,act=0,scn=0;
+ for(const x of p.blocks){if(p.type==='thesis'){if(x.t==='h1'){c++;a=b=d=0;m.set(x.id,'Capitolo '+c)}else if(x.t==='h2'&&c){a++;b=d=0;m.set(x.id,`${c}.${a}`)}else if(x.t==='h3'&&c){b++;d=0;m.set(x.id,`${c}.${a}.${b}`)}else if(x.t==='h4'&&c){d++;m.set(x.id,`${c}.${a}.${b}.${d}`)}}
+  else if(p.type==='stage'){if(x.t==='at'){act++;m.set(x.id,'')}else if(x.t==='sc'){scn++;m.set(x.id,String(scn))}}
+  else if(KI(p).scene.includes(x.t)){sc++;m.set(x.id,String(sc))}}return m}
+function sceneDrawer(){syncFromDOM();const k=K();const nums=headNums(cur);const list=cur.blocks.filter(b=>k.nav.includes(b.t));const d=document.createElement('div');d.className='drawer';
+ const lvl=t=>({h2:1,sc:1,h3:2,h4:3}[t]||0);
+ d.innerHTML=`<div class="sh"></div><div class="pn"><div class="row"><h2 class="grow" style="margin:0">${cur.type==='screenplay'||cur.type==='stage'?'Scene':'Indice'}</h2><button class="ib" data-x>✕</button></div>
+ ${list.length?list.map(b=>`<div class="scl" data-id="${b.id}" style="padding-left:${8+lvl(b.t)*16}px"><span class="n" style="width:auto;min-width:1.5em">${esc(nums.get(b.id)||'')}</span><span class="dot" style="background:${b.c||'transparent'}"></span><div class="grow"><div class="h" style="${cur.type==='book'||cur.type==='thesis'?'font-family:inherit;text-transform:none':''};font-weight:${lvl(b.t)?500:700}">${esc(b.x||'(senza titolo)')}</div>${b.s?`<div class="small muted">${esc(b.s.slice(0,120))}</div>`:''}</div></div>`).join(''):`<p class="muted">Ancora niente da mostrare. ${cur.type==='screenplay'?'Inizia un blocco con INT. o EST.':'Aggiungi un titolo dalla barra in basso.'}</p>`}</div>`;
  document.body.appendChild(d);d.querySelector('.sh').onclick=()=>d.remove();d.querySelector('[data-x]').onclick=()=>d.remove();
  $$('.scl',d).forEach(r=>r.onclick=()=>{d.remove();const el=ed.querySelector(`[data-id="${r.dataset.id}"]`);if(el){el.scrollIntoView({block:'start'});focusBlock(el,el.textContent.length)}})}
 
@@ -667,23 +763,23 @@ function searchBar(){if($('.search'))return $('.search input').focus();syncFromD
  $('#qx').onclick=()=>bar.remove()}
 
 /* ---------- SCALETTA ---------- */
-function viewOutline(main){$('#hx').innerHTML='';const ch=chunks(cur);const sc=ch.filter(c=>c.head);
- main.innerHTML=`<div class="wrap"><div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Scaletta · ${sc.length} scene</h2><button class="btn pri" id="oAdd">+ Scena</button></div>
- ${sc.length?`<div style="display:flex;flex-direction:column;gap:10px">${sc.map((c,i)=>{const b=c.head;const prev=c.blocks.filter(x=>x.t==='ac').map(x=>x.x).join(' ').slice(0,160);const who=[...new Set(c.blocks.filter(x=>x.t==='ch').map(x=>charName(x.x)).filter(Boolean))];
- return`<div class="card scard" style="--col:${b.c||'var(--line)'}" data-id="${b.id}"><div class="row"><span class="muted" style="font-variant-numeric:tabular-nums">${i+1}</span><input class="i h grow" data-f="x" value="${esc(b.x)}" placeholder="INT. LUOGO - GIORNO" style="text-transform:uppercase;padding:6px 8px"></div>
- <textarea class="i" data-f="s" placeholder="Cosa succede in questa scena…" style="margin-top:8px">${esc(b.s||'')}</textarea>
+function viewOutline(main){$('#hx').innerHTML='';const k=K();const ch=chunks(cur);const sc=ch.filter(c=>c.head);const nums=headNums(cur);const caps=cur.type==='screenplay'||cur.type==='stage';const U=k.unit[0].toUpperCase()+k.unit.slice(1);
+ main.innerHTML=`<div class="wrap"><div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">${k.outlineTab} · ${sc.length}</h2><button class="btn pri" id="oAdd">+ ${U}</button></div>
+ ${sc.length?`<div style="display:flex;flex-direction:column;gap:10px">${sc.map((c,i)=>{const b=c.head;const prev=c.blocks.filter(x=>x.t===k.body||x.t==='p').map(x=>x.x).join(' ').slice(0,160);const who=[...new Set(c.blocks.filter(x=>x.t==='ch').map(x=>charName(x.x)).filter(Boolean))];
+ return`<div class="card scard" style="--col:${b.c||'var(--line)'}" data-id="${b.id}"><div class="row"><span class="muted small" style="font-variant-numeric:tabular-nums;white-space:nowrap">${b.t==='at'?'Atto':esc(nums.get(b.id)||'')}</span><input class="i h grow" data-f="x" value="${esc(b.x)}" placeholder="${esc(k.ph)}" style="${caps?'text-transform:uppercase;':'font-family:inherit;'}padding:6px 8px"></div>
+ <textarea class="i" data-f="s" placeholder="${cur.type==='thesis'?'Appunti: argomento, fonti, cosa dimostrare…':caps?'Cosa succede in questa scena…':'Cosa succede in questo capitolo…'}" style="margin-top:8px">${esc(b.s||'')}</textarea>
  ${prev?`<div class="small muted" style="margin-top:6px">${esc(prev)}${prev.length>=160?'…':''}</div>`:''}
  ${who.length?`<div style="margin-top:6px">${who.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}
  <div class="row" style="margin-top:8px"><div class="colors grow">${COLORS.map(col=>`<button data-col="${col}" class="${(b.c||'')===col?'on':''}" style="background:${col||'transparent'}" title="Colore">${col?'':'∅'}</button>`).join('')}</div>
  <button class="ib" data-mv="-1" title="Sposta su">${ic('up')}</button><button class="ib" data-mv="1" title="Sposta giù">${ic('down')}</button><button class="ib" data-open title="Apri nel copione">${ic('go')}</button><button class="ib" data-del title="Elimina scena">${ic('trash')}</button></div></div>`}).join('')}</div>`
- :'<div class="empty">Nessuna scena ancora. Aggiungine una qui o scrivi INT./EST. nel copione.</div>'}</div>`;
- $('#oAdd').onclick=async()=>{const x=await ask('Nuova scena','INT. ','INT. LUOGO - GIORNO');if(x===null)return;cur.blocks.push({id:uid(),t:'sh',x:x.toUpperCase()},{id:uid(),t:'ac',x:''});save();render()};
+ :`<div class="empty">Ancora vuoto. Aggiungi ${k.unit==='scena'?'una scena':'un capitolo'} qui o nel testo.</div>`}</div>`;
+ $('#oAdd').onclick=async()=>{const ht=cur.type==='stage'?'sc':k.heads[0];let def=k.newHead;if(cur.type==='stage')def='SCENA '+(cur.blocks.filter(b=>b.t==='sc').length+1);const x=await ask('Nuovo: '+k.unit,def,k.ph);if(x===null)return;cur.blocks.push({id:uid(),t:ht,x:caps?x.toUpperCase():x},{id:uid(),t:k.body,x:''});save();render()};
  $$('.scard').forEach(card=>{const b=cur.blocks.find(x=>x.id===card.dataset.id);
-  $$('[data-f]',card).forEach(inp=>inp.oninput=()=>{b[inp.dataset.f]=inp.dataset.f==='x'?inp.value.toUpperCase():inp.value;save()});
+  $$('[data-f]',card).forEach(inp=>inp.oninput=()=>{b[inp.dataset.f]=inp.dataset.f==='x'&&caps?inp.value.toUpperCase():inp.value;save()});
   $$('[data-col]',card).forEach(btn=>btn.onclick=()=>{if(btn.dataset.col)b.c=btn.dataset.col;else delete b.c;card.style.setProperty('--col',b.c||'var(--line)');$$('[data-col]',card).forEach(x=>x.classList.toggle('on',x===btn));save()});
   $$('[data-mv]',card).forEach(btn=>btn.onclick=()=>{const all=chunks(cur);const i=all.findIndex(c=>c.head&&c.head.id===b.id);const j=i+ +btn.dataset.mv;if(j<1||j>=all.length)return;[all[i],all[j]]=[all[j],all[i]];cur.blocks=all.flatMap(c=>c.blocks);save();render();setTimeout(()=>$(`.scard[data-id="${b.id}"]`)?.scrollIntoView({block:'center'}),10)});
   $('[data-open]',card).onclick=()=>{tab='script';render();subId=null;const el=ed.querySelector(`[data-id="${b.id}"]`);if(el){el.scrollIntoView({block:'start'});focusBlock(el,el.textContent.length)}};
-  $('[data-del]',card).onclick=async()=>{if(!await confirmBox('Eliminare la scena?','La scena e tutto il suo contenuto verranno rimossi dal copione.','Elimina'))return;const all=chunks(cur);cur.blocks=all.filter(c=>!(c.head&&c.head.id===b.id)).flatMap(c=>c.blocks);if(!cur.blocks.length)cur.blocks=[{id:uid(),t:'sh',x:''}];save();render()};
+  $('[data-del]',card).onclick=async()=>{if(!await confirmBox('Eliminare?','Il titolo e tutto il testo che contiene verranno rimossi.','Elimina'))return;const all=chunks(cur);cur.blocks=all.filter(c=>!(c.head&&c.head.id===b.id)).flatMap(c=>c.blocks);if(!cur.blocks.length)cur.blocks=START[cur.type||'screenplay']();save();render()};
  })}
 
 /* ---------- SOGGETTO ---------- */
@@ -697,7 +793,7 @@ function viewStory(main){$('#hx').innerHTML='';const f=[['logline','Logline','In
  $('#tPdf').onclick=()=>printDoc(storyDoc())}
 
 /* ---------- PERSONAGGI ---------- */
-const CFIELDS=[['Informazioni di base',[['role','Ruolo','sel'],['age','Età'],['gender','Genere'],['job','Professione'],['origin','Provenienza'],['quote','Frase tipica']]],
+const CFIELDS=[['Informazioni di base',[['role','Ruolo','sel'],['short','Descrizione breve (per l’elenco dei personaggi)'],['age','Età'],['gender','Genere'],['job','Professione'],['origin','Provenienza'],['quote','Frase tipica']]],
  ['Aspetto',[['look','Aspetto fisico','ta'],['eyes','Occhi'],['hair','Capelli'],['height','Altezza e corporatura'],['style','Abbigliamento e stile','ta'],['marks','Tratti distintivi']]],
  ['Biografia',[['bio','Storia personale','ta'],['family','Famiglia e relazioni','ta'],['past','Evento importante del passato','ta']]],
  ['Psicologia',[['want','Obiettivo (cosa vuole)','ta'],['need','Bisogno (cosa gli serve davvero)','ta'],['fear','Paura più grande'],['flaw','Difetto'],['strength','Punto di forza'],['values','Valori e convinzioni','ta'],['arc','Arco di trasformazione','ta']]],
@@ -750,16 +846,31 @@ function viewLocs(main){$('#hx').innerHTML='';const sl=new Map(scriptLocations(c
  $$('.ccard').forEach(c=>c.onclick=()=>{subId=c.dataset.id;render()})}
 
 /* ---------- FRONTESPIZIO ---------- */
-function viewTitle(main){$('#hx').innerHTML='';const tp=cur.tp;
- const F=[['title','Titolo'],['credit','Dicitura (es. Scritto da, Soggetto e sceneggiatura di)'],['author','Autori'],['source','Tratto da (opzionale)'],['contact','Contatti (in basso a sinistra)','ta'],['draft','Versione / stesura (in basso a destra)'],['date','Data']];
- main.innerHTML=`<div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:start"><div>${F.map(([k,l,ta])=>ta?`<label class="f"><span>${l}</span><textarea class="i" data-k="${k}" style="min-height:80px">${esc(tp[k])}</textarea></label>`:`<label class="f"><span>${l}</span><input class="i" data-k="${k}" value="${esc(tp[k])}"></label>`).join('')}</div><div id="tpv"></div></div>`;
- const pv=()=>{$('#tpv').innerHTML=`<div class="tp"><div class="c t">${esc(tp.title||cur.title)}</div><div class="c" style="margin-top:2em">${esc(tp.credit)}</div><div class="c" style="margin-top:1em;white-space:pre-wrap">${esc(tp.author)}</div>${tp.source?`<div class="c" style="margin-top:2em;white-space:pre-wrap">${esc(tp.source)}</div>`:''}<div class="bt"><span>${esc(tp.contact)}</span><span style="text-align:right">${esc([tp.draft,tp.date].filter(Boolean).join('\n'))}</span></div></div>`};pv();
+function viewTitle(main){$('#hx').innerHTML='';const tp=cur.tp;const th=cur.type==='thesis';
+ const F=th?[['inst','Intestazione completa (Università / Istituto)'],['sede','Sede (Facoltà, Dipartimento, città)'],['title','Titolo dell’elaborato'],['subtitle','Sottotitolo'],['kindLabel','Tipologia (es. Tesi di laurea magistrale)'],['student','Studente (Nome Cognome)'],['advisor','Docente / Relatore (Prof. Nome Cognome)'],['year','Anno accademico (es. 2025-2026)'],['epigraph','Esergo: citazione in apertura (opzionale)','ta']]
+  :[['title','Titolo'],...(cur.type==='book'?[['subtitle','Sottotitolo']]:[]),['credit',cur.type==='screenplay'?'Dicitura (es. Scritto da, Soggetto e sceneggiatura di)':'Dicitura (es. di, Commedia in due atti di)'],['author','Autori'],['source','Tratto da (opzionale)'],['contact','Contatti (in basso a sinistra)','ta'],['draft','Versione / stesura (in basso a destra)'],['date','Data']];
+ main.innerHTML=`<div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:start"><div>${F.map(([k,l,ta])=>ta?`<label class="f"><span>${l}</span><textarea class="i" data-k="${k}" style="min-height:80px">${esc(tp[k])}</textarea></label>`:`<label class="f"><span>${l}</span><input class="i" data-k="${k}" value="${esc(tp[k])}"></label>`).join('')}
+ ${cur.type==='stage'?'<p class="small muted">L’elenco dei personaggi stampato dopo il frontespizio usa le schede Personaggi (nome e “Descrizione breve”).</p>':''}</div><div id="tpv"></div></div>`;
+ const pv=()=>{$('#tpv').innerHTML=th?`<div class="tp" style="font-family:Tinos,'Times New Roman',serif;text-align:center"><div style="font-variant:small-caps">${esc(tp.inst||'Intestazione')}</div><div style="font-variant:small-caps">${esc(tp.sede||'Sede')}</div>
+  <div style="margin-top:28%;font-size:1.7em;font-variant:small-caps;line-height:1.15">${esc(tp.title||cur.title)}</div>${tp.subtitle?`<div style="font-size:1.4em;font-variant:small-caps;margin-top:.4em">${esc(tp.subtitle)}</div>`:''}<div style="margin-top:1.2em;font-size:1.15em">${esc(tp.kindLabel)}</div>
+  <div style="display:flex;justify-content:space-between;margin-top:auto;text-align:left"><div>Studente:<br><span style="font-variant:small-caps">${esc(tp.student||'Nome Cognome')}</span></div><div style="text-align:right">Docente:<br><span style="font-variant:small-caps">${esc(tp.advisor||'Prof. Nome Cognome')}</span></div></div>
+  <div style="margin-top:2.5em;font-variant:small-caps">anno accademico ${esc(tp.year||'0000-0000')}</div></div>`
+  :`<div class="tp" ${cur.type==='book'?'style="font-family:Literata,Georgia,serif"':''}><div class="c t" ${cur.type==='book'?'style="text-decoration:none;font-size:1.6em;font-weight:600"':''}>${esc(tp.title||cur.title)}</div>${tp.subtitle?`<div class="c" style="margin-top:.6em">${esc(tp.subtitle)}</div>`:''}<div class="c" style="margin-top:2em">${esc(tp.credit)}</div><div class="c" style="margin-top:1em;white-space:pre-wrap">${esc(tp.author)}</div>${tp.source?`<div class="c" style="margin-top:2em;white-space:pre-wrap">${esc(tp.source)}</div>`:''}<div class="bt"><span>${esc(tp.contact)}</span><span style="text-align:right">${esc([tp.draft,tp.date].filter(Boolean).join('\n'))}</span></div></div>`};pv();
  $$('[data-k]',main).forEach(e=>e.oninput=()=>{tp[e.dataset.k]=e.value;pv();save()})}
 
 /* ---------- STATISTICHE ---------- */
-function viewStats(main){$('#hx').innerHTML='';const p=cur;const sc=scenes(p);const allText=p.blocks.filter(b=>b.t!=='no').map(b=>b.x).join('\n');
+function viewTextStats(main){const p=cur;const k=K();const T=textOf(p);const words=wc(T),chars=T.replace(/\n/g,'').length,charsNS=T.replace(/\s/g,'').length;
+ const ch=chunks(p).filter(c=>c.head);const nums=headNums(p);const per=ch.map(c=>[(nums.get(c.head.id)?nums.get(c.head.id)+' · ':'')+(c.head.x||'—'),wc(c.blocks.slice(1).filter(b=>b.t!=='no').map(b=>b.x).join(' '))]);const mx=Math.max(1,...per.map(x=>x[1]));
+ const notes=(T.match(/\(\([\s\S]*?\)\)/g)||[]).length;const bib=p.blocks.filter(b=>b.t==='bib'&&b.x.trim()).length;
+ main.innerHTML=`<div class="wrap"><h2>Statistiche</h2><div class="kpis">
+ <div class="kpi"><b>${words.toLocaleString('it')}</b><span>parole</span></div><div class="kpi"><b>${chars.toLocaleString('it')}</b><span>caratteri con spazi</span></div>
+ <div class="kpi"><b>${charsNS.toLocaleString('it')}</b><span>caratteri senza spazi</span></div><div class="kpi"><b>${(chars/1800).toFixed(1)}</b><span>cartelle (1800 battute)</span></div>
+ <div class="kpi"><b>≈ ${pages(p)}</b><span>pagine stimate</span></div><div class="kpi"><b>${Math.max(1,Math.round(words/230))}′</b><span>tempo di lettura</span></div>
+ <div class="kpi"><b>${ch.length}</b><span>${k.units}</span></div>${p.type==='thesis'?`<div class="kpi"><b>${notes}</b><span>note</span></div><div class="kpi"><b>${bib}</b><span>voci di bibliografia</span></div>`:''}</div>
+ ${per.length?`<h3>Parole per ${k.unit}</h3><div class="bars">${per.map(([l,v])=>`<div class="bar"><span class="l" style="text-transform:none;font-family:inherit" title="${esc(l)}">${esc(l)}</span><span class="tr"><i style="width:${Math.round(v/mx*100)}%"></i></span><span class="v">${v.toLocaleString('it')}</span></div>`).join('')}</div>`:''}</div>`}
+function viewStats(main){$('#hx').innerHTML='';if(cur.type==='book'||cur.type==='thesis')return viewTextStats(main);const p=cur;const sc=scenes(p);const allText=p.blocks.filter(b=>b.t!=='no').map(b=>b.x).join('\n');
  const words=wc(allText),chars=allText.replace(/\n/g,'').length,charsNS=allText.replace(/\s/g,'').length;
- const dlg=p.blocks.filter(b=>b.t==='di'),act=p.blocks.filter(b=>b.t==='ac');const dw=dlg.reduce((a,b)=>a+wc(b.x),0),aw=act.reduce((a,b)=>a+wc(b.x),0);
+ const dlg=p.blocks.filter(b=>b.t==='di'),act=p.blocks.filter(b=>b.t==='ac'||b.t==='dd');const dw=dlg.reduce((a,b)=>a+wc(b.x),0),aw=act.reduce((a,b)=>a+wc(b.x),0);
  const pg=pages(p);const cs=scriptCharacters(p);const ls=scriptLocations(p).sort((a,b)=>b.scenes.length-a.scenes.length);
  const ie={INT:0,EST:0,'INT/EST':0},tm={};sc.forEach(s=>{const h=parseHeading(s.b.x);if(h.ie)ie[h.ie]++;if(h.time)tm[h.time]=(tm[h.time]||0)+1});
  const bars=(arr,max)=>`<div class="bars">${arr.map(([l,v,t])=>`<div class="bar"><span class="l" title="${esc(l)}">${esc(l)}</span><span class="tr"><i style="width:${max?Math.round(v/max*100):0}%"></i></span><span class="v">${t??v}</span></div>`).join('')}</div>`;
@@ -771,7 +882,7 @@ function viewStats(main){$('#hx').innerHTML='';const p=cur;const sc=scenes(p);co
  <div class="kpi"><b>${dlg.length}</b><span>battute di dialogo</span></div><div class="kpi"><b>${dw+aw?Math.round(dw/(dw+aw)*100):0}%</b><span>dialogo sul totale</span></div></div>
  <h3>Battute per personaggio</h3>${cs.length?bars(cs.slice(0,25).map(c=>[c.name,c.lines,`${c.lines}`]),cs[0].lines):'<p class="muted">Nessun dialogo.</p>'}
  ${cs.length?`<h3>Dettaglio personaggi</h3><div class="card" style="padding:4px 10px;overflow-x:auto"><table class="t"><tr><th>Nome</th><th class="n">Battute</th><th class="n">Parole</th><th class="n">Scene</th><th class="n">Entra</th></tr>${cs.map(c=>`<tr><td style="font-family:'Courier Prime',monospace">${esc(c.name)}</td><td class="n">${c.lines}</td><td class="n">${c.words}</td><td class="n">${c.scenes.size}</td><td class="n">${c.first||'—'}</td></tr>`).join('')}</table></div>`:''}
- <h3>Interni ed esterni</h3>${bars(Object.entries(ie).filter(x=>x[1]),sc.length)}
+ ${p.type==='screenplay'?`<h3>Interni ed esterni</h3>${bars(Object.entries(ie).filter(x=>x[1]),sc.length)}`:''}
  ${Object.keys(tm).length?`<h3>Momento del giorno</h3>${bars(Object.entries(tm).sort((a,b)=>b[1]-a[1]),sc.length)}`:''}
  ${ls.length?`<h3>Luoghi più usati</h3>${bars(ls.slice(0,20).map(l=>[l.name,l.scenes.length]),ls[0].scenes.length)}`:''}
  ${lens.length?`<h3>Lunghezza delle scene (in pagine)</h3>${bars(lens.map(([l,v])=>[l,v,(v/54).toFixed(1)]),maxL)}`:''}
@@ -780,20 +891,22 @@ function viewStats(main){$('#hx').innerHTML='';const p=cur;const sc=scenes(p);co
 /* ---------- ESPORTA ---------- */
 async function viewExport(main){$('#hx').innerHTML='';const bs=(await DB.backups(cur.id)).sort((a,b)=>b.date-a.date);
  main.innerHTML=`<div class="wrap" style="max-width:720px"><h2>Esporta</h2><div class="card"><div class="row">
- <button class="btn pri" id="xPdf">PDF copione</button><button class="btn" id="xFtn">Fountain (.fountain)</button><button class="btn" id="xFdx">Final Draft (.fdx)</button><button class="btn" id="xTxt">Testo (.txt)</button><button class="btn" id="xStory">PDF soggetto e trattamento</button><button class="btn" id="xJson">Backup progetto (.json)</button></div>
+ <button class="btn pri" id="xPdf">PDF</button>${cur.type!=='screenplay'?'<button class="btn" id="xDoc">Word (.docx)</button>':''}${cur.type==='screenplay'?'<button class="btn" id="xFtn">Fountain (.fountain)</button><button class="btn" id="xFdx">Final Draft (.fdx)</button>':''}<button class="btn" id="xTxt">Testo (.txt)</button>${cur.type!=='thesis'?'<button class="btn" id="xStory">PDF soggetto e trattamento</button>':''}<button class="btn" id="xJson">Backup progetto (.json)</button></div>
+ ${cur.type==='thesis'?'<p class="small muted">Nel PDF le note (scritte nel testo tra doppie parentesi, così: ((testo della nota))) compaiono in fondo a ogni capitolo, e l’indice non ha i numeri di pagina. Nel file Word (.docx) le note sono vere note a piè di pagina e l’indice ha i numeri di pagina: all’apertura Word chiede di aggiornarlo (in LibreOffice: Strumenti → Aggiorna → Aggiorna tutto).</p>':''}
  <p class="small muted">Il PDF si crea con la stampa del browser: scegli <b>Salva come PDF</b> e, su computer, disattiva «Intestazioni e piè di pagina». Formato, numeri di scena e frontespizio si cambiano nelle Impostazioni.</p></div>
  <h3>Filigrana</h3><div class="card row"><span class="grow small">${cur.wm?.on?`Attiva: «${esc(cur.wm.text)}» su tutte le pagine del PDF`:'Nessuna filigrana'}</span><button class="btn" id="xWm">Imposta filigrana</button></div>
- <h3>Importa nel progetto</h3><div class="card"><p class="small muted" style="margin-top:0">Sostituisce il copione di questo progetto con un file Fountain, Final Draft o testo. Prima viene creato un backup.</p><button class="btn" id="xImp">Importa e sostituisci copione</button></div>
+ ${cur.type==='screenplay'?`<h3>Importa nel progetto</h3><div class="card"><p class="small muted" style="margin-top:0">Sostituisce il copione di questo progetto con un file Fountain, Final Draft o testo. Prima viene creato un backup.</p><button class="btn" id="xImp">Importa e sostituisci copione</button></div>`:''}
  <h3>Backup automatici</h3><div class="card"><p class="small muted" style="margin-top:0">Una copia ogni 10 minuti di lavoro, ultime 40 conservate.</p><button class="btn" id="xBk">Crea backup ora</button>
  <div style="margin-top:10px">${bs.length?bs.map(b=>`<div class="row" style="border-top:1px solid var(--line);padding:8px 0"><div class="grow small">${fmtDate(b.date)} · ${b.pages} pag.${b.manual?' · manuale':''}</div><button class="btn small" data-rs="${b.bid}">Ripristina</button></div>`).join(''):'<p class="muted small">Ancora nessun backup.</p>'}</div></div></div>`;
- $('#xPdf').onclick=()=>printScript(cur);$('#xWm').onclick=wmPanel;$('#xStory').onclick=()=>printDoc(storyDoc());
- $('#xFtn').onclick=()=>download(safeName(cur.title)+'.fountain',toFountain(cur));
- $('#xTxt').onclick=()=>download(safeName(cur.title)+'.txt',toPlain(cur));
- $('#xFdx').onclick=()=>download(safeName(cur.title)+'.fdx',toFDX(cur),'application/xml');
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on('#xPdf',()=>printProject(cur));$('#xWm').onclick=wmPanel;on('#xStory',()=>printDoc(storyDoc()));on('#xDoc',()=>exportDoc(cur));
+ on('#xFtn',()=>download(safeName(cur.title)+'.fountain',toFountain(cur)));
+ on('#xTxt',()=>download(safeName(cur.title)+'.txt',cur.type==='screenplay'?toPlain(cur):toText(cur)));
+ on('#xFdx',()=>download(safeName(cur.title)+'.fdx',toFDX(cur),'application/xml'));
  $('#xJson').onclick=()=>download(safeName(cur.title)+'.copione.json',JSON.stringify({app:'copione',v:1,projects:[cur]}),'application/json');
  $('#xBk').onclick=async()=>{await autoBackup(true);toast('Backup creato');render()};
- $('#xImp').onclick=async()=>{const f=await pickFile('.fountain,.spmd,.txt,.fdx,text/plain');if(!f)return;const t=await readText(f);const r=/\.fdx$/i.test(f.name)?parseFDX(t):parseFountain(t);if(!r.blocks.length)return toast('Nessun contenuto riconosciuto');
-  if(!await confirmBox('Sostituire il copione?',`Verranno importati ${r.blocks.length} blocchi. Il copione attuale finisce in un backup.`,'Importa',false))return;await autoBackup(true);cur.blocks=r.blocks;Object.entries(r.tp).forEach(([k,v])=>{if(v)cur.tp[k]=v});undoS=[];await saveNow();toast('Copione importato');tab='script';render()};
+ on('#xImp',async()=>{const f=await pickFile('.fountain,.spmd,.txt,.fdx,text/plain');if(!f)return;const t=await readText(f);const r=/\.fdx$/i.test(f.name)?parseFDX(t):parseFountain(t);if(!r.blocks.length)return toast('Nessun contenuto riconosciuto');
+  if(!await confirmBox('Sostituire il copione?',`Verranno importati ${r.blocks.length} blocchi. Il copione attuale finisce in un backup.`,'Importa',false))return;await autoBackup(true);cur.blocks=r.blocks;Object.entries(r.tp).forEach(([k,v])=>{if(v)cur.tp[k]=v});undoS=[];await saveNow();toast('Copione importato');tab='script';render()});
  $$('[data-rs]').forEach(b=>b.onclick=async()=>{const bk=bs.find(x=>x.bid==b.dataset.rs);if(!await confirmBox('Ripristinare questo backup?',`Il progetto torna alla versione del ${fmtDate(bk.date)}. Lo stato attuale viene salvato in un nuovo backup.`,'Ripristina',false))return;await autoBackup(true);const p=fixProject(JSON.parse(bk.data));p.id=cur.id;cur=p;undoS=[];await saveNow();toast('Ripristinato');render()})}
 
 
@@ -835,7 +948,7 @@ new MutationObserver(()=>{const pv=$('#wPv');if(pv&&!pv.textContent)document.dis
 /* ---------- riepilogo: scene, personaggi, luoghi ---------- */
 let repSeg='scenes',repQ='';
 function breakdown(p){const sc=scenes(p);const cards=p.characters.map(c=>({c,N:c.name.toUpperCase(),re:new RegExp('(^|[^\\p{L}])'+c.name.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\p{L}])','u')}));
- const rows=sc.map((s,i)=>{const h=parseHeading(s.b.x);const speak=new Set(s.blocks.filter(b=>b.t==='ch').map(b=>charName(b.x)).filter(Boolean));const act=s.blocks.filter(b=>b.t==='ac'||b.t==='sh').map(b=>b.x.toUpperCase()).join('\n');
+ const rows=sc.map((s,i)=>{const h=p.type==='screenplay'?parseHeading(s.b.x):{loc:'',ie:'',time:''};const speak=new Set(s.blocks.filter(b=>b.t==='ch').map(b=>charName(b.x)).filter(Boolean));const act=s.blocks.filter(b=>b.t==='ac'||b.t==='sh').map(b=>b.x.toUpperCase()).join('\n');
   cards.forEach(({N,re})=>{if(!speak.has(N)&&re.test(act))speak.add(N)});
   return{n:i+1,id:s.b.id,x:s.b.x,loc:h.loc,ie:h.ie,time:h.time,chars:[...speak],pg:lineCount({blocks:s.blocks})/54,c:s.b.c,syn:s.b.s||''}});
  const chars=new Map();scriptCharacters(p).forEach(c=>chars.set(c.name,{name:c.name,lines:c.lines,words:c.words}));p.characters.forEach(c=>{const N=c.name.toUpperCase();if(!chars.has(N))chars.set(N,{name:N,lines:0,words:0});chars.get(N).card=c});
@@ -845,7 +958,7 @@ function breakdown(p){const sc=scenes(p);const cards=p.characters.map(c=>({c,N:c
  return{rows,chars:[...chars.values()].sort((a,b)=>b.sc.length-a.sc.length||b.lines-a.lines),locs:[...locs.values()].sort((a,b)=>b.sc.length-a.sc.length)}}
 const scList=a=>a.length?a.join(', '):'—';
 function viewReport(main){$('#hx').innerHTML='';const B=breakdown(cur);const q=repQ.toUpperCase();
- const segs=[['scenes',`Scene (${B.rows.length})`],['chars',`Personaggi (${B.chars.length})`],['locs',`Luoghi (${B.locs.length})`]];
+ const segs=[['scenes',`Scene (${B.rows.length})`],['chars',`Personaggi (${B.chars.length})`],...(cur.type==='screenplay'?[['locs',`Luoghi (${B.locs.length})`]]:[])];if(repSeg==='locs'&&cur.type!=='screenplay')repSeg='scenes';
  let body='';
  if(repSeg==='scenes'){const rs=B.rows.filter(r=>!q||(r.x+' '+r.chars.join(' ')+' '+r.syn).toUpperCase().includes(q));
   body=rs.length?`<div class="card" style="padding:4px 10px;overflow-x:auto"><table class="t"><tr><th class="n">#</th><th>Scena</th><th>Personaggi</th><th class="n">Pag.</th></tr>${rs.map(r=>`<tr data-go="${r.id}" style="cursor:pointer"><td class="n"><span class="dot" style="background:${r.c||'transparent'};margin:0 4px 0 0"></span>${r.n}</td><td><div style="font-family:'Courier Prime',monospace;text-transform:uppercase;font-weight:700">${esc(r.x||'—')}</div>${r.syn?`<div class="small muted">${esc(r.syn.slice(0,140))}</div>`:''}</td><td class="small">${r.chars.map(c=>`<span class="chip">${esc(c)}</span>`).join('')||'—'}</td><td class="n">${r.pg.toFixed(1)}</td></tr>`).join('')}</table></div>`:'<div class="empty">Nessuna scena.</div>'}
@@ -865,6 +978,142 @@ function viewReport(main){$('#hx').innerHTML='';const B=breakdown(cur);const q=r
  <h2>Scene (${B.rows.length})</h2><table class="rep"><tr><th>#</th><th>Scena</th><th>Personaggi</th><th>Pag.</th></tr>${B.rows.map(r=>`<tr><td>${r.n}</td><td>${esc(r.x.toUpperCase())}${r.syn?`<br><i>${esc(r.syn)}</i>`:''}</td><td>${esc(r.chars.join(', '))}</td><td>${r.pg.toFixed(1)}</td></tr>`).join('')}</table>
  <div class="brk"></div><h2>Personaggi (${B.chars.length})</h2><table class="rep"><tr><th>Personaggio</th><th>Ruolo</th><th>Battute</th><th>Scene</th></tr>${B.chars.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.card?.role||'')}</td><td>${c.lines}</td><td>${scList(c.sc)}</td></tr>`).join('')}</table>
  <div class="brk"></div><h2>Luoghi (${B.locs.length})</h2><table class="rep"><tr><th>Luogo</th><th>Tipo</th><th>Momenti</th><th>Pag.</th><th>Scene</th></tr>${B.locs.map(l=>`<tr><td>${esc(l.name)}</td><td>${[...l.ie].join(', ')}</td><td>${esc([...l.times].join(', '))}</td><td>${l.pg.toFixed(1)}</td><td>${scList(l.sc)}</td></tr>`).join('')}</table></div>`)}}
+
+
+/* ---------- stampa per tipo di progetto ---------- */
+function inl(x,notes){let out='',last=0,m;const re=/\(\(([\s\S]*?)\)\)/g;const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\n]+?)\*/g,'$1<i>$2</i>');
+ while(m=re.exec(x)){out+=fmt(x.slice(last,m.index));if(notes){notes.push(m[1].trim());out+=`<sup class="fn">${notes.length}</sup>`}last=re.lastIndex}return out+fmt(x.slice(last))}
+const notesHTML=n=>n.length?`<div class="notes">${n.map((t,i)=>`<p><sup>${i+1}</sup> ${inl(t)}</p>`).join('')}</div>`:'';
+const PAGECSS={
+ stage:'',
+ book:'@page{margin:2.5cm 2.5cm 2.8cm;@top-right{content:none}@bottom-center{content:counter(page);font-family:Georgia,serif;font-size:10pt}}@page title{@bottom-center{content:none}}@page :first{@bottom-center{content:none}}',
+ thesis:'@page{margin:2.5cm 3.5cm 3.5cm 3cm;@top-right{content:none}@bottom-center{content:counter(page);font-family:"Times New Roman",Tinos,serif;font-size:12pt}}@page title{margin:3cm 2.5cm;@bottom-center{content:none}}@page :first{@bottom-center{content:none}}'
+};
+function printProject(p){if(view==='project'&&tab==='script'&&$('#ed'))syncFromDOM();({stage:printStage,book:printBook,thesis:printThesis}[p.type]||printScript)(p)}
+function stageCast(p){const cs=p.characters.length?p.characters.map(c=>[c.name.toUpperCase(),c.short||[c.age?c.age+' anni':'',c.role].filter(Boolean).join(', ')]):scriptCharacters(p).map(c=>[c.name,'']);return cs}
+function printStage(p){printProj=p;const cast=stageCast(p);
+ const list=cast.length?`<div class="plist"><p class="p" style="text-align:center;font-weight:700;margin-bottom:24pt">PERSONAGGI</p>${cast.map(([n,d])=>`<p class="pl">${esc(n)}${d?', '+esc(d):''}</p>`).join('')}</div>`:'';
+ const bl=p.blocks.filter(b=>(b.t!=='no'||S.printNotes)&&b.x.trim());let html='',firstAct=true;
+ for(let i=0;i<bl.length;i++){const b=bl[i];
+  if(b.t==='ch'){let line=esc(b.x.toUpperCase());const nx=bl[i+1];if(nx&&nx.t==='pa'){line+=` <i style="text-transform:none">(${esc(nx.x.replace(/^\(|\)$/g,''))})</i>`;i++}html+=`<p class="p ch">${line}</p>`;continue}
+  if(b.t==='at'){html+=`<p class="p at${firstAct?'':' nb'}">${esc(b.x)}</p>`;firstAct=false;continue}
+  if(b.t==='dd'||b.t==='pa'){html+=`<p class="p ${b.t}">(${esc(b.x.replace(/^\(|\)$/g,''))})</p>`;continue}
+  if(b.t==='no'){html+=`<p class="p no">[[${esc(b.x)}]]</p>`;continue}
+  html+=`<p class="p ${b.t}">${esc(b.x)}</p>`}
+ printHTML((S.titleInPdf?titlePageHTML(p):'')+list+`<div class="script">${html}</div>`,'st',PAGECSS.stage)}
+function bookTitleHTML(p){const tp=p.tp;return`<div class="tpage"><div class="tt">${esc(tp.title||p.title)}</div>${tp.subtitle?`<div style="font-size:15pt;margin-top:10pt">${esc(tp.subtitle)}</div>`:''}<div style="margin-top:48pt;font-size:13pt">${esc([tp.credit,tp.author].filter(Boolean).join(' '))}</div>${tp.source?`<div style="margin-top:24pt;font-style:italic">${esc(tp.source)}</div>`:''}<div class="bt" style="font-size:10pt"><span>${esc(tp.contact)}</span><span>${esc([tp.draft,tp.date].filter(Boolean).join('\n'))}</span></div></div>`}
+function printBook(p){printProj=p;let html='',notes=[],first=true;
+ for(const b of p.blocks){if(b.t==='no'&&!S.printNotes)continue;if(!b.x.trim()&&b.t!=='sep')continue;
+  if(b.t==='h1'){html+=notesHTML(notes);notes=[];html+=`<h1 class="${first&&!S.titleInPdf?'first':''}">${inl(b.x)}</h1>`;first=false;continue}
+  if(b.t==='h2'){html+=`<h2>${inl(b.x,notes)}</h2>`;continue}
+  if(b.t==='q'){html+=`<p class="q">${inl(b.x,notes)}</p>`;continue}
+  if(b.t==='sep'){html+=`<p class="sep">${esc(b.x.trim()||'* * *')}</p>`;continue}
+  if(b.t==='no'){html+=`<p class="tx" style="color:#555;font-style:italic">[${esc(b.x)}]</p>`;continue}
+  html+=`<p class="tx">${inl(b.x,notes)}</p>`}
+ html+=notesHTML(notes);
+ printHTML((S.titleInPdf?bookTitleHTML(p):'')+html,'bk',PAGECSS.book)}
+function thesisTitleHTML(p){const tp=p.tp;return`<div class="tpage"><div class="tp-inst">${esc(tp.inst)}</div><div class="tp-sede">${esc(tp.sede)}</div><div class="tp-title">${esc(tp.title||p.title)}</div>${tp.subtitle?`<div class="tp-sub">${esc(tp.subtitle)}</div>`:''}<div class="tp-kind">${esc(tp.kindLabel)}</div>
+ <div class="tp-people"><div><span>Studente:</span><br>${esc(tp.student)}</div><div class="r"><span>Docente:</span><br>${esc(tp.advisor)}</div></div><div class="tp-year">anno accademico ${esc(tp.year)}</div></div>`}
+function thesisToc(p){const nums=headNums(p);const L={h1:1,hu:1,h2:2,h3:3,h4:4};const hs=p.blocks.filter(b=>L[b.t]&&b.x.trim()&&!/^indice$/i.test(b.x.trim()));
+ return hs.map(b=>({l:L[b.t],n:nums.get(b.id)||'',x:b.x.replace(/\(\([\s\S]*?\)\)/g,'')}))}
+function printThesis(p){printProj=p;const nums=headNums(p);let html='',notes=[];
+ for(const b of p.blocks){if(b.t==='no'&&!S.printNotes)continue;if(!b.x.trim())continue;
+  if(b.t==='h1'||b.t==='hu'){html+=notesHTML(notes);notes=[];if(/^indice$/i.test(b.x.trim()))continue;html+=`<h1 class="h1">${b.t==='h1'?`<span class="lab">${esc(nums.get(b.id))}</span>`:''}${inl(b.x)}</h1>`;continue}
+  if(b.t==='h2'||b.t==='h3'||b.t==='h4'){html+=`<p class="${b.t}">${esc(nums.get(b.id)||'')}&ensp;${inl(b.x,notes)}</p>`;continue}
+  if(b.t==='q'){html+=`<p class="q">${inl(b.x,notes)}</p>`;continue}
+  if(b.t==='bib'){html+=`<p class="bib">${inl(b.x,notes)}</p>`;continue}
+  if(b.t==='sig'){const m=b.x.match(/^(\S+)\s+([\s\S]*)$/);html+=m?`<p class="sig"><span class="sg">${esc(m[1])}</span>${inl(m[2],notes)}</p>`:`<p class="sig">${inl(b.x,notes)}</p>`;continue}
+  if(b.t==='no'){html+=`<p class="tx" style="color:#555;font-style:italic">[${esc(b.x)}]</p>`;continue}
+  html+=`<p class="tx">${inl(b.x,notes)}</p>`}
+ html+=notesHTML(notes);
+ const toc=thesisToc(p);if(toc.length)html+=`<h1 class="h1">Indice</h1><div class="toc">${toc.map(t=>`<p class="l${t.l}">${t.n?esc(t.n)+'&ensp;':''}${esc(t.x)}</p>`).join('')}</div>`;
+ printHTML((S.titleInPdf?thesisTitleHTML(p):'')+(p.tp.epigraph?`<div class="eserg">${esc(p.tp.epigraph)}</div>`:'')+html,'th',PAGECSS.thesis)}
+function toText(p){const nums=headNums(p);return p.blocks.filter(b=>b.t!=='no').map(b=>{const x=b.x.replace(/\(\(([\s\S]*?)\)\)/g,' [nota: $1]');
+ if(['h1','hu','at','sc'].includes(b.t))return '\n'+((nums.get(b.id)&&b.t==='h1')?nums.get(b.id)+'\n':'')+x.toUpperCase()+'\n';if(['h2','h3','h4'].includes(b.t))return '\n'+(nums.get(b.id)||'')+' '+x+'\n';
+ if(b.t==='ch')return '\n'+x.toUpperCase();if(b.t==='pa'||b.t==='dd')return '('+x+')';if(b.t==='sep')return '\n* * *\n';return x}).join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n'}
+
+/* ---------- esportazione Word (.docx) ---------- */
+let docxLib=null;
+function loadDocx(){return docxLib||(docxLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='docx.js';sc.onload=()=>res(window.docx);sc.onerror=()=>{docxLib=null;rej(new Error('Libreria Word non disponibile offline'))};document.head.appendChild(sc)}))}
+async function exportDoc(p){if(view==='project'&&tab==='script'&&$('#ed'))syncFromDOM();let D;try{D=await loadDocx()}catch(e){return toast(e.message)}
+ const {Document,Packer,Paragraph,TextRun,FootnoteReferenceRun,AlignmentType,HeadingLevel,Footer,Header,PageNumber,TableOfContents,TabStopType,LineRuleType}=D;
+ const cm=x=>Math.round(x*567);const tp=p.tp;const nums=headNums(p);const footnotes={};let fn=0;
+ const font={thesis:'Times New Roman',book:'Georgia',stage:'Courier New'}[p.type]||'Courier New';
+ const runs=(x,o={})=>{const out=[];let last=0,m;const re=/\(\(([\s\S]*?)\)\)/g;
+  const fmt=t=>{const parts=t.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*)/g);for(const pt of parts){if(!pt)continue;let r={...o,text:pt};if(/^\*\*.+\*\*$/.test(pt))r={...o,text:pt.slice(2,-2),bold:true};else if(/^\*.+\*$/.test(pt))r={...o,text:pt.slice(1,-1),italics:true};
+   const ls=r.text.split('\n');ls.forEach((l,i)=>out.push(new TextRun({...r,text:l,break:i?1:0})))}};
+  while(m=re.exec(x)){fmt(x.slice(last,m.index));fn++;footnotes[fn]={children:[new Paragraph({style:'FootnoteText',children:runs(m[1].trim())})]};out.push(new FootnoteReferenceRun(fn));last=re.lastIndex}
+  fmt(x.slice(last));return out};
+ const P=(o)=>new Paragraph(o);const pageNum=al=>new Paragraph({alignment:al,children:[new TextRun({children:[PageNumber.CURRENT]})]});
+ const ch=[];let styles,margins,titleKids=[],titleMargins=null,footer=null,header=null;
+ if(p.type==='thesis'){margins={top:cm(2.5),right:cm(3.5),bottom:cm(3.5),left:cm(3)};titleMargins={top:cm(3),bottom:cm(3),left:cm(2.5),right:cm(2.5)};
+  styles={default:{document:{run:{font,size:24}}},paragraphStyles:[
+   {id:'Normal',name:'Normal',run:{font,size:24},paragraph:{spacing:{line:360,before:0,after:0},indent:{firstLine:cm(.5)},alignment:AlignmentType.JUSTIFIED}},
+   {id:'Heading1',name:'Heading 1',basedOn:'Normal',next:'Normal',quickFormat:true,run:{size:32,smallCaps:true,color:'000000',bold:false},paragraph:{pageBreakBefore:true,keepNext:true,alignment:AlignmentType.CENTER,indent:{firstLine:0},spacing:{line:240,after:1920}}},
+   {id:'Heading2',name:'Heading 2',basedOn:'Normal',next:'Normal',quickFormat:true,run:{size:24,bold:true,color:'000000'},paragraph:{keepNext:true,keepLines:true,alignment:AlignmentType.LEFT,indent:{left:cm(.5),hanging:cm(.5)},spacing:{line:240,before:480,after:240}}},
+   {id:'Heading3',name:'Heading 3',basedOn:'Normal',next:'Normal',quickFormat:true,run:{size:24,italics:true,bold:false,color:'000000'},paragraph:{keepNext:true,keepLines:true,alignment:AlignmentType.LEFT,indent:{left:cm(.5),hanging:cm(.5)},spacing:{line:240,before:240,after:240}}},
+   {id:'Heading4',name:'Heading 4',basedOn:'Normal',next:'Normal',quickFormat:true,run:{size:24,bold:false,italics:false,color:'000000'},paragraph:{keepNext:true,keepLines:true,alignment:AlignmentType.LEFT,indent:{left:cm(.5),hanging:cm(.5)},spacing:{line:240,before:240,after:120}}},
+   {id:'Citazione',name:'Citazione',basedOn:'Normal',next:'Normal',quickFormat:true,run:{size:22},paragraph:{indent:{left:cm(.5),right:cm(.5),firstLine:0},spacing:{line:240,before:120,after:240}}},
+   {id:'Bibliografia',name:'Bibliografia',basedOn:'Normal',quickFormat:true,paragraph:{indent:{left:cm(.5),hanging:cm(.5)},spacing:{line:360,after:120},keepLines:true}},
+   {id:'Sigle',name:'P_Sigle_Abbreviazioni',basedOn:'Normal',quickFormat:true,paragraph:{indent:{left:cm(2),hanging:cm(2)},tabStops:[{type:TabStopType.LEFT,position:cm(2)}],spacing:{line:360,after:120},keepLines:true}},
+   {id:'Esergo',name:'P_Esergo',basedOn:'Normal',run:{size:22},paragraph:{alignment:AlignmentType.RIGHT,indent:{firstLine:0},spacing:{line:240,before:4080}}},
+   {id:'FootnoteText',name:'footnote text',basedOn:'Normal',run:{size:20},paragraph:{spacing:{line:240,after:0},indent:{left:cm(.5),hanging:cm(.5)},alignment:AlignmentType.JUSTIFIED}},
+   {id:'IndiceT',name:'Titolo indice',basedOn:'Normal',run:{size:32,smallCaps:true},paragraph:{pageBreakBefore:true,alignment:AlignmentType.CENTER,indent:{firstLine:0},spacing:{line:240,after:1920}}},
+   {id:'TP',name:'Frontespizio',basedOn:'Normal',run:{size:28,smallCaps:true},paragraph:{alignment:AlignmentType.CENTER,indent:{firstLine:0},spacing:{line:240}}}]};
+  const T=(t,o={})=>P({style:'TP',...o.p,children:[new TextRun({text:t||'',...o.r})]});
+  titleKids=[T(tp.inst),T(tp.sede),T(tp.title||p.title,{r:{size:48},p:{spacing:{before:cm(4.5)/1}}}),...(tp.subtitle?[T(tp.subtitle,{r:{size:44},p:{spacing:{before:160}}})]:[]),T(tp.kindLabel,{r:{size:32,smallCaps:false},p:{spacing:{before:480}}}),
+   P({style:'TP',alignment:AlignmentType.LEFT,spacing:{before:cm(5)},tabStops:[{type:TabStopType.RIGHT,position:cm(16)}],children:[new TextRun({text:'Studente:',smallCaps:false}),new TextRun({text:'\tDocente:',smallCaps:false})]}),
+   P({style:'TP',alignment:AlignmentType.LEFT,tabStops:[{type:TabStopType.RIGHT,position:cm(16)}],children:[new TextRun(tp.student||''),new TextRun('\t'+(tp.advisor||''))]}),
+   T('anno accademico '+(tp.year||''),{p:{spacing:{before:800}}})];
+  if(tp.epigraph)ch.push(P({style:'Esergo',children:runs(tp.epigraph)}));
+  let firstHead=!tp.epigraph;
+  for(const b of p.blocks){if(b.t==='no'||!b.x.trim())continue;
+   if(b.t==='h1'||b.t==='hu'){if(b.t==='hu'&&/^indice$/i.test(b.x.trim()))continue;ch.push(P({heading:HeadingLevel.HEADING_1,pageBreakBefore:!firstHead,children:[...(b.t==='h1'?[new TextRun(nums.get(b.id)),new TextRun({text:'',break:1})]:[]),...runs(b.x)]}));firstHead=false;continue}
+   if(b.t==='h2'||b.t==='h3'||b.t==='h4'){ch.push(P({heading:HeadingLevel['HEADING_'+b.t[1]],children:[new TextRun((nums.get(b.id)||'')+' '),...runs(b.x)]}));continue}
+   if(b.t==='q'){ch.push(P({style:'Citazione',children:runs(b.x)}));continue}
+   if(b.t==='bib'){ch.push(P({style:'Bibliografia',children:runs(b.x)}));continue}
+   if(b.t==='sig'){const m=b.x.match(/^(\S+)\s+([\s\S]*)$/);ch.push(P({style:'Sigle',children:m?[new TextRun(m[1]+'\t'),...runs(m[2])]:runs(b.x)}));continue}
+   ch.push(P({children:runs(b.x)}))}
+  ch.push(P({style:'IndiceT',children:[new TextRun('Indice')]}));
+  ch.push(new TableOfContents('Indice',{hyperlink:true,headingStyleRange:'1-4'}));
+  footer=pageNum(AlignmentType.CENTER)}
+ else if(p.type==='book'){margins={top:cm(2.5),right:cm(2.5),bottom:cm(2.8),left:cm(2.5)};
+  styles={default:{document:{run:{font,size:24}}},paragraphStyles:[
+   {id:'Normal',name:'Normal',run:{font,size:24},paragraph:{spacing:{line:360},indent:{firstLine:340},alignment:AlignmentType.JUSTIFIED}},
+   {id:'Primo',name:'Primo capoverso',basedOn:'Normal',paragraph:{indent:{firstLine:0}}},
+   {id:'Heading1',name:'Heading 1',basedOn:'Normal',next:'Primo',quickFormat:true,run:{size:40,color:'000000'},paragraph:{pageBreakBefore:true,alignment:AlignmentType.CENTER,indent:{firstLine:0},spacing:{before:cm(2),after:cm(1.2),line:280}}},
+   {id:'Heading2',name:'Heading 2',basedOn:'Normal',next:'Primo',quickFormat:true,run:{size:26,bold:true,color:'000000'},paragraph:{keepNext:true,indent:{firstLine:0},spacing:{before:360,after:120,line:280}}},
+   {id:'Citazione',name:'Citazione',basedOn:'Normal',run:{size:22,italics:true},paragraph:{indent:{left:cm(1.2),right:cm(1.2),firstLine:0},spacing:{before:160,after:160,line:280}}},
+   {id:'Sep',name:'Separatore',basedOn:'Normal',paragraph:{alignment:AlignmentType.CENTER,indent:{firstLine:0},spacing:{before:240,after:240}}},
+   {id:'FootnoteText',name:'footnote text',basedOn:'Normal',run:{size:20},paragraph:{spacing:{line:240},indent:{firstLine:0}}}]};
+  titleKids=[P({alignment:AlignmentType.CENTER,indent:{firstLine:0},spacing:{before:cm(6.5)},children:[new TextRun({text:tp.title||p.title,size:52})]}),...(tp.subtitle?[P({alignment:AlignmentType.CENTER,indent:{firstLine:0},children:[new TextRun({text:tp.subtitle,size:30})]})]:[]),P({alignment:AlignmentType.CENTER,indent:{firstLine:0},spacing:{before:960},children:[new TextRun({text:[tp.credit,tp.author].filter(Boolean).join(' '),size:26})]})];
+  let prev='',first=true;for(const b of p.blocks){if(b.t==='no'||(!b.x.trim()&&b.t!=='sep'))continue;
+   if(b.t==='h1'){ch.push(P({heading:HeadingLevel.HEADING_1,pageBreakBefore:!first,children:runs(b.x)}));first=false}
+   else if(b.t==='h2')ch.push(P({heading:HeadingLevel.HEADING_2,children:runs(b.x)}));
+   else if(b.t==='q')ch.push(P({style:'Citazione',children:runs(b.x)}));
+   else if(b.t==='sep')ch.push(P({style:'Sep',children:[new TextRun(b.x.trim()||'* * *')]}));
+   else ch.push(P({style:['h1','h2','sep','q',''].includes(prev)?'Primo':undefined,children:runs(b.x)}));prev=b.t}
+  footer=pageNum(AlignmentType.CENTER)}
+ else{margins={top:cm(2.54),right:cm(2.54),bottom:cm(2.54),left:cm(2.54)};
+  styles={default:{document:{run:{font,size:24}}},paragraphStyles:[{id:'Normal',name:'Normal',run:{font,size:24},paragraph:{spacing:{line:240}}}]};
+  const C=(t,o={})=>P({alignment:AlignmentType.CENTER,...o.p,children:[new TextRun({text:t||'',...o.r})]});
+  titleKids=[C((tp.title||p.title).toUpperCase(),{r:{underline:{},bold:true},p:{spacing:{before:cm(7)}}}),C(tp.credit,{p:{spacing:{before:480}}}),C(tp.author,{p:{spacing:{before:240}}})];
+  const cast=stageCast(p);if(cast.length){ch.push(C('PERSONAGGI',{r:{bold:true},p:{spacing:{before:cm(2),after:480}}}));cast.forEach(([n,d])=>ch.push(P({spacing:{after:180},children:[new TextRun(n+(d?', '+d:''))]})))}
+  const bl=p.blocks.filter(b=>b.t!=='no'&&b.x.trim());let firstAct=true;
+  for(let i=0;i<bl.length;i++){const b=bl[i];
+   if(b.t==='ch'){const k=[new TextRun(b.x.toUpperCase())];if(bl[i+1]?.t==='pa'){k.push(new TextRun({text:' ('+bl[i+1].x.replace(/^\(|\)$/g,'')+')',italics:true}));i++}ch.push(P({alignment:AlignmentType.CENTER,keepNext:true,spacing:{before:280},children:k}));continue}
+   if(b.t==='at'){ch.push(C(b.x.toUpperCase(),{r:{bold:true,underline:{}},p:{pageBreakBefore:!firstAct||cast.length>0,keepNext:true}}));firstAct=false;continue}
+   if(b.t==='sc'){ch.push(C(b.x.toUpperCase(),{p:{spacing:{before:480},keepNext:true}}));continue}
+   if(b.t==='dd'||b.t==='pa'){ch.push(P({indent:{left:1152,right:576},spacing:{before:240},children:[new TextRun({text:'('+b.x.replace(/^\(|\)$/g,'')+')',italics:true})]}));continue}
+   if(b.t==='ct'){ch.push(C(b.x,{p:{spacing:{before:240}}}));continue}
+   ch.push(P({children:runs(b.x)}))}
+  header=pageNum(AlignmentType.RIGHT)}
+ const sections=[];
+ if(S.titleInPdf)sections.push({properties:{page:{margin:titleMargins||margins}},children:titleKids});
+ sections.push({properties:{page:{margin:margins}},footers:footer?{default:new Footer({children:[footer]})}:undefined,headers:header?{default:new Header({children:[header]})}:undefined,children:ch.length?ch:[P({children:[]})]});
+ const doc=new Document({creator:'DefiniDraft',title:tp.title||p.title,features:{updateFields:p.type==='thesis'},styles,footnotes,sections});
+ const blob=await Packer.toBlob(doc);download(safeName(tp.title||p.title)+'.docx',blob);
+ if(p.wm?.on)toast('La filigrana è solo nel PDF');else if(p.type==='thesis')toast('Aprendo il file, conferma l’aggiornamento dell’indice')}
 
 /* ---------- formati ---------- */
 function toFountain(p,bodyOnly){const out=[];const tp=p.tp||{};
@@ -933,8 +1182,8 @@ function parseFDX(src){const doc=new DOMParser().parseFromString(src,'applicatio
 
 /* ---------- stampa / PDF ---------- */
 function wmHTML(p){const w=p?.wm;if(!w||!w.on||!w.text?.trim())return'';const t=w.text.trim();const fs=Math.max(28,Math.min(96,Math.round(900/Math.max(4,t.length))));return`<div class="wm" style="font-size:${fs}pt;color:rgba(0,0,0,${w.op||.12})">${esc(t)}</div>`}
-function printHTML(html,cls=''){const pr=$('#print');pr.className=cls;pr.innerHTML=wmHTML(printProj||cur)+html;printProj=null;document.documentElement.style.setProperty('--ps',S.page==='letter'?'letter':'A4');
- let st=$('#pgsize');if(!st){st=document.createElement('style');st.id='pgsize';document.head.appendChild(st)}st.textContent=`@media print{@page{size:${S.page==='letter'?'letter':'A4'}}}`;
+function printHTML(html,cls='',pageCSS=''){const pr=$('#print');pr.className=cls;pr.innerHTML=wmHTML(printProj||cur)+html;printProj=null;document.documentElement.style.setProperty('--ps',S.page==='letter'?'letter':'A4');
+ let st=$('#pgsize');if(!st){st=document.createElement('style');st.id='pgsize';document.head.appendChild(st)}st.textContent=`@media print{@page{size:${S.page==='letter'?'letter':'A4'}}${pageCSS}}`;
  const done=()=>{pr.innerHTML=''};window.addEventListener('afterprint',done,{once:true});
  (document.fonts?.ready||Promise.resolve()).then(()=>setTimeout(()=>{try{window.print()}catch(e){toast('Stampa non disponibile')}},120))}
 function titlePageHTML(p){const tp=p.tp;return`<div class="tpage"><div class="c tt">${esc(tp.title||p.title)}</div><div class="c" style="margin-top:24pt">${esc(tp.credit)}</div><div class="c" style="margin-top:12pt;white-space:pre-wrap">${esc(tp.author)}</div>${tp.source?`<div class="c" style="margin-top:36pt;white-space:pre-wrap">${esc(tp.source)}</div>`:''}<div class="bt"><span>${esc(tp.contact)}</span><span style="text-align:right">${esc([tp.draft,tp.date].filter(Boolean).join('\n'))}</span></div></div>`}
