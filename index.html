@@ -123,6 +123,8 @@ input.i:focus,textarea.i:focus,select.i:focus{outline:2px solid var(--accent);ou
 .tb .types::-webkit-scrollbar{display:none}
 .tb .types button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 11px;font-size:13px;font-weight:500;white-space:nowrap}
 .tb .types button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tb .types .fsel{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:7px 8px;font-size:13px}
+.fdoc{line-height:1.55;font-size:calc(var(--fs,16px) + 1px)}.fdoc p{margin:0 0 .6em}.fdoc h1{font-size:1.7em;margin:.6em 0 .4em}.fdoc h2{font-size:1.35em;margin:.6em 0 .3em}.fdoc h3{font-size:1.12em;margin:.6em 0 .3em}.fdoc blockquote{margin:.6em 0 .6em 1.2em;padding-left:.8em;border-left:3px solid var(--line);font-style:italic}.fdoc ul,.fdoc ol{margin:0 0 .6em;padding-left:1.6em}.fdoc hr{border:0;border-top:1px solid var(--line);margin:1em 0}.fdoc:focus{outline:none}
 .tb .types .sep{width:1px;background:var(--line);flex:none;margin:4px 2px}
 .ac{display:flex;gap:6px;overflow-x:auto;padding:6px 6px 0;scrollbar-width:none}
 .ac:empty{display:none}
@@ -215,7 +217,7 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
   #print .brk{break-before:page}
   #print .wm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-38deg);white-space:nowrap;font-family:Inter,Arial,sans-serif;font-weight:700;letter-spacing:.05em;z-index:5;pointer-events:none;text-transform:uppercase}
   #print table.rep{width:100%;border-collapse:collapse;font-size:10pt;font-family:Inter,Arial,sans-serif}#print table.rep td,#print table.rep th{border-bottom:.5pt solid #999;padding:3pt 4pt;text-align:left;vertical-align:top}#print table.rep tr{break-inside:avoid}
-  #print.st,#print.bk,#print.th{padding:0}
+  #print.st,#print.bk,#print.th,#print.fr{padding:0}
   #print.st .p.at{text-align:center;font-weight:700;text-transform:uppercase;text-decoration:underline;margin-top:0}
   #print.st .p.at.nb{break-before:page}
   #print.st .p.sc{text-align:center;text-transform:uppercase;margin-top:24pt;break-after:avoid}
@@ -250,6 +252,12 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
   #print.th .bib{padding-left:.5cm;text-indent:-.5cm;margin:0 0 6pt;text-align:justify;break-inside:avoid;white-space:pre-wrap}
   #print.th .sig{padding-left:2cm;text-indent:-2cm;margin:0 0 6pt;break-inside:avoid}#print.th .sig .sg{display:inline-block;width:2cm;text-indent:0}
   #print.th .toc p{margin:0;line-height:1.35;text-indent:0;text-align:left}#print.th .toc .l1{margin-top:8pt}#print.th .toc .l2{padding-left:.7cm}#print.th .toc .l3{padding-left:1.4cm}#print.th .toc .l4{padding-left:2.1cm}
+  #print.th .tp-logo{display:block;height:2.6cm;max-width:8cm;object-fit:contain;margin:0 auto 14pt}
+  #print .tpage.tpimg{padding:0;margin:0}#print .tpage.tpimg img{width:100%;height:100%;object-fit:contain;display:block}
+  #print.bk .eserg{break-before:page;break-after:page;text-align:right;font-size:11pt;line-height:1.3;padding-top:204pt;white-space:pre-wrap;font-style:italic}
+  #print .toc p{display:flex;align-items:baseline;gap:4pt;margin:0;line-height:1.35;text-indent:0;text-align:left}#print .toc .tt{flex:0 1 auto}#print .toc .dl{flex:1 1 auto;border-bottom:1pt dotted #000;min-width:1cm;transform:translateY(-3pt)}#print .toc .pn{flex:none;min-width:1.4em;text-align:right}
+  #print.bk .toc .l1{margin-top:8pt}#print.bk .toc .l2{padding-left:.8cm}
+  #print.fr{font-size:12pt;line-height:1.5;color:#000}#print.fr p{margin:0 0 8pt}#print.fr h1{font-size:22pt;margin:12pt 0 8pt}#print.fr h2{font-size:17pt;margin:12pt 0 6pt}#print.fr h3{font-size:14pt;margin:10pt 0 4pt}#print.fr blockquote{margin:8pt 0 8pt 1cm;font-style:italic}#print.fr ul,#print.fr ol{margin:0 0 8pt;padding-left:1cm}#print.fr hr{border:0;border-top:.5pt solid #000}
   @page title{@top-right{content:none}}
   @page :first{@top-right{content:none}}
   @page{@top-right{content:counter(page) ".";font-family:"Courier Prime",monospace;font-size:12pt;vertical-align:bottom;padding-bottom:.25in;padding-right:.5in}}
@@ -346,26 +354,28 @@ const KINDS={
  stage:{label:'Copione teatrale',short:'Teatro',types:[['at','Atto'],['sc','Scena'],['dd','Didascalia'],['ch','Personaggio'],['pa','Indicazione'],['di','Battuta'],['ct','Centrato'],['no','Nota']],
   next:{at:'sc',sc:'dd',dd:'ch',ch:'di',pa:'di',di:'ch',ct:'dd',no:'dd'},empty:{at:'sc',sc:'dd',dd:'ch',ch:'dd',pa:'di',di:'dd',ct:'dd',no:'dd'},tab:{dd:'ch',ch:'sc',sc:'at',at:'ct',ct:'dd',di:'pa',pa:'di',no:'dd'},
   heads:['at','sc'],scene:['sc'],nav:['at','sc'],body:'dd',tabs:['script','outline','story','chars','locs','title','stats','report','export'],textTab:'Copione',outlineTab:'Scaletta',unit:'scena',units:'scene',newHead:'SCENA ',ph:'SCENA 1'},
- book:{label:'Scrittura libera (libro)',short:'Libro',types:[['h1','Capitolo'],['h2','Sezione'],['p','Paragrafo'],['q','Citazione'],['sep','Separatore'],['no','Nota']],
+ free:{label:'Scrittura libera',short:'Testo libero',types:[],next:{},empty:{},tab:{},heads:[],scene:[],nav:[],body:'p',tabs:['script','stats','export'],textTab:'Testo',outlineTab:'',unit:'pagina',units:'pagine',newHead:'',ph:'',cpp:2000},
+ book:{label:'Libro',short:'Libro',types:[['h1','Capitolo'],['h2','Sezione'],['p','Paragrafo'],['q','Citazione'],['sep','Separatore'],['no','Nota']],
   next:{h1:'p',h2:'p',p:'p',q:'p',sep:'p',no:'p'},empty:{p:'p',h1:'p',h2:'p',q:'p',sep:'p',no:'p'},tab:{p:'h1',h1:'h2',h2:'q',q:'sep',sep:'no',no:'p'},
-  heads:['h1'],scene:['h1'],nav:['h1','h2'],body:'p',tabs:['script','outline','story','chars','locs','title','stats','export'],textTab:'Testo',outlineTab:'Capitoli',unit:'capitolo',units:'capitoli',newHead:'',ph:'Titolo del capitolo',cpp:2000},
+  heads:['h1'],scene:['h1'],nav:['h1','h2'],body:'p',tabs:['script','outline','story','chars','title','toc','stats','export'],textTab:'Testo',outlineTab:'Capitoli',unit:'capitolo',units:'capitoli',newHead:'',ph:'Titolo del capitolo',cpp:2000},
  thesis:{label:'Tesi',short:'Tesi',types:[['h1','Capitolo'],['hu','Titolo senza numero'],['h2','Paragrafo'],['h3','Sottoparagrafo'],['h4','Sotto-sottoparagrafo'],['p','Testo'],['q','Citazione'],['bib','Bibliografia'],['sig','Sigla'],['no','Nota']],
   next:{h1:'p',hu:'p',h2:'p',h3:'p',h4:'p',p:'p',q:'p',bib:'bib',sig:'sig',no:'p'},empty:{h1:'p',hu:'p',h2:'p',h3:'p',h4:'p',p:'p',q:'p',bib:'p',sig:'p',no:'p'},tab:{p:'h2',h2:'h3',h3:'h4',h4:'h1',h1:'hu',hu:'q',q:'bib',bib:'sig',sig:'no',no:'p'},
-  heads:['h1','hu'],scene:['h1','hu'],nav:['h1','hu','h2','h3','h4'],body:'p',tabs:['script','outline','title','stats','export'],textTab:'Testo',outlineTab:'Struttura',unit:'capitolo',units:'capitoli',newHead:'',ph:'Titolo del capitolo',cpp:2300}
+  heads:['h1','hu'],scene:['h1','hu'],nav:['h1','hu','h2','h3','h4'],body:'p',tabs:['script','outline','title','toc','footer','stats','export'],textTab:'Testo',outlineTab:'Struttura',unit:'capitolo',units:'capitoli',newHead:'',ph:'Titolo del capitolo',cpp:2300}
 };
 const KI=p=>KINDS[p?.type]||KINDS.screenplay;
 const K=()=>KI(cur);
 const isHead=(p,t)=>KI(p).heads.includes(t);
 
 const B=(t,x='')=>({id:uid(),t,x});
-const START={screenplay:()=>[B('sh')],stage:()=>[B('at','ATTO PRIMO'),B('sc','SCENA 1'),B('dd')],book:()=>[B('h1','Capitolo 1'),B('p')],
- thesis:()=>[B('hu','Introduzione'),B('p'),B('h1','Titolo del capitolo'),B('p'),B('h2','Titolo del paragrafo'),B('p'),B('hu','Conclusioni'),B('p'),B('hu','Bibliografia'),B('bib')]};
+const START={free:()=>[],screenplay:()=>[B('sh')],stage:()=>[B('at','ATTO PRIMO'),B('sc','SCENA 1'),B('dd')],book:()=>[B('h1','Capitolo 1'),B('p')],
+ thesis:()=>[B('hu','Introduzione'),B('p')]};
 function newProject(title='Senza titolo',type='screenplay'){const now=Date.now();if(!KINDS[type])type='screenplay';return{id:uid(),v:1,title,type,created:now,updated:now,deleted:false,
  blocks:START[type](),
- tp:{title,credit:{screenplay:'Scritto da',stage:'di',book:'di',thesis:''}[type],author:'',source:'',contact:'',draft:'',date:'',inst:'',sede:'',subtitle:'',kindLabel:type==='thesis'?'Tesi di laurea':'',student:'',advisor:'',year:'',epigraph:''},
- logline:'',synopsisShort:'',synopsis:'',treatment:'',research:'',
+ tp:{title,credit:{screenplay:'Scritto da',stage:'di',book:'di',thesis:'',free:''}[type],author:'',source:'',contact:'',draft:'',date:'',inst:'',sede:'',subtitle:'',kindLabel:type==='thesis'?'Tesi di laurea':'',student:'',advisor:'',year:'',epigraph:''},
+ logline:'',synopsisShort:'',synopsis:'',treatment:'',research:'',html:'',font:'serif',
+ toc:{pos:'end',nums:true,h2:type==='thesis',h3:type==='thesis',h4:false},pg:{footer:'',align:'center',num:'center'},
  characters:[],locations:[]}}
-function fixProject(p){const d=newProject(p.title,p.type);for(const k in d)if(p[k]===undefined)p[k]=d[k];p.tp={...d.tp,...p.tp};const k=KI(p);const ok=new Set(k.types.map(x=>x[0]));p.blocks=(p.blocks||[]).map(b=>({...b,id:b.id||uid(),t:ok.has(b.t)?b.t:k.body,x:String(b.x??'')}));if(!p.blocks.length)p.blocks=START[p.type]();return p}
+function fixProject(p){const d=newProject(p.title,p.type);for(const k in d)if(p[k]===undefined)p[k]=d[k];p.tp={...d.tp,...p.tp};p.toc={...d.toc,...p.toc};p.pg={...d.pg,...p.pg};const k=KI(p);const ok=new Set(k.types.map(x=>x[0]));p.blocks=(p.blocks||[]).map(b=>({...b,id:b.id||uid(),t:ok.has(b.t)?b.t:k.body,x:String(b.x??'')}));if(!p.blocks.length)p.blocks=START[p.type||'screenplay']();return p}
 const charName=x=>x.replace(/\(.*?\)/g,'').replace(/\^$/,'').trim().toUpperCase();
 function parseHeading(x){const s=x.trim().toUpperCase();const m=s.match(/^((?:INT\.?\/EST|EST\.?\/INT|INT\.?\/EXT|EXT\.?\/INT|I\/E|E\/I|INT|EST|EXT|INTERNO|ESTERNO)\.?)\s*(.*)$/);let pre='',rest=s;if(m){pre=m[1];rest=m[2]}
  let loc=rest,time='';const i=rest.lastIndexOf(' - ');if(i>=0){loc=rest.slice(0,i).trim();time=rest.slice(i+3).trim()}
@@ -382,7 +392,8 @@ function scriptLocations(p){const m=new Map();if(p.type&&p.type!=='screenplay')r
 const wc=s=>(s.match(/[\p{L}\p{N}’']+/gu)||[]).length;
 const WID={sh:61,ac:61,ch:38,pa:25,di:35,tr:61,sht:61,no:61,ct:61,ly:35};
 function lineCount(p){let n=0;p.blocks.forEach((b,i)=>{if(b.t==='no')return;const w=WID[b.t]||61;const ls=(b.x||' ').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/w)),0);const gap=i===0||['pa','di','ly'].includes(b.t)?0:(b.t==='sh'?2:1);n+=ls+gap});return n}
-const textOf=p=>p.blocks.filter(b=>b.t!=='no').map(b=>b.x).join('\n');
+const htmlText=h=>String(h||'').replace(/<(br|\/p|\/h\d|\/li|\/div|\/blockquote)[^>]*>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+const textOf=p=>p.type==='free'?htmlText(p.html):p.blocks.filter(b=>b.t!=='no').map(b=>b.x).join('\n');
 const pages=p=>{const k=KI(p);if(k.cpp)return Math.max(1,Math.round(textOf(p).length/k.cpp*10)/10);return Math.max(1,Math.round(lineCount(p)/54*10)/10)};
 
 
@@ -526,8 +537,8 @@ async function renderHome(){await loadProjects();const list=projects.filter(p=>!
  <button class="ib" id="syncB" hidden title="Il tuo spazio" style="position:relative"><span class="sbadge" id="syncS"></span><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/></svg></button><button class="ib" id="hMenu" title="Menu">${ic('dots')}</button></header>
  <main><div class="wrap">
  <div style="text-align:center;padding:${list.length?'14px 0 22px':'50px 0 30px'}"><p style="font-family:'Courier Prime',monospace;font-size:20px;margin:0 0 18px">FADE IN:</p><button class="btn pri" id="hNew">+ Nuovo progetto</button></div>
- ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t" style="${p.type==='book'||p.type==='thesis'?'text-transform:none;font-family:Literata,Georgia,serif':''}">${esc(p.title||'Senza titolo')}</div><div><span class="chip">${KI(p).short}</span>${p.share?'<span class="chip" style="background:var(--sel)">Condiviso</span>':''}</div>
- <div class="muted small">${pages(p)} pag. · ${sc} ${sc===1?KI(p).unit:KI(p).units}${p.type==='book'||p.type==='thesis'?' · '+wc(textOf(p)).toLocaleString('it')+' parole':' · '+(p.characters.length||scriptCharacters(p).length)+' personaggi'}</div><div class="muted small">Modificato ${fmtDate(p.updated)}</div>
+ ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t" style="${['book','thesis','free'].includes(p.type)?'text-transform:none;font-family:Literata,Georgia,serif':''}">${esc(p.title||'Senza titolo')}</div><div><span class="chip">${KI(p).short}</span>${p.share?'<span class="chip" style="background:var(--sel)">Condiviso</span>':''}</div>
+ <div class="muted small">${pages(p)} pag.${p.type==='free'?'':` · ${sc} ${sc===1?KI(p).unit:KI(p).units}`}${['book','thesis','free'].includes(p.type)?' · '+wc(textOf(p)).toLocaleString('it')+' parole':' · '+(p.characters.length||scriptCharacters(p).length)+' personaggi'}</div><div class="muted small">Modificato ${fmtDate(p.updated)}</div>
  <button class="ib m" data-m="${p.id}">${ic('dots')}</button></div>`}).join('')}</div>`
  :''}
  </div></main>`;
@@ -586,7 +597,7 @@ function help(){modal('Guida rapida',`<div class="small">
 <p><b>Libro e tesi</b>: scrivi <b>((testo))</b> per una nota a piè di pagina, <b>*corsivo*</b> e <b>**grassetto**</b>. Nella tesi i titoli si numerano da soli (Capitolo 1, 1.1, 1.1.1) e l’indice si crea nel PDF e nel file Word.</p><p><b>Teatro</b>: Atto → Scena → Didascalia → Personaggio → Battuta. Scrivi <b>(</b> sotto il nome per un’indicazione di tono.</p><p>Per installarla: menu del browser → <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</p></div>`,[{label:'Chiudi',cls:'pri'}])}
 
 /* ---------- progetto ---------- */
-const TABS=[['script','Copione'],['outline','Scaletta'],['story','Soggetto'],['chars','Personaggi'],['locs','Luoghi'],['title','Frontespizio'],['stats','Statistiche'],['report','Riepilogo'],['export','Esporta']];
+const TABS=[['toc','Indice'],['footer','Piè di pagina'],['script','Copione'],['outline','Scaletta'],['story','Soggetto'],['chars','Personaggi'],['locs','Luoghi'],['title','Frontespizio'],['stats','Statistiche'],['report','Riepilogo'],['export','Esporta']];
 function tabsFor(p){const k=KI(p);const T=Object.fromEntries(TABS);T.script=k.textTab;T.outline=k.outlineTab;if(p.type==='stage')T.locs='Ambienti';return k.tabs.map(t=>[t,T[t]])}
 function renderProject(){if(!KI(cur).tabs.includes(tab))tab='script';
  app.innerHTML=`<header class="top"><button class="ib" id="bk" title="Progetti">${ic('back')}</button><h1 id="ptitle">${esc(cur.title)}</h1><span id="hx" class="row" style="gap:0"></span><button class="ib" id="pMenu" title="Opzioni progetto">${ic('dots')}</button></header>
@@ -594,17 +605,17 @@ function renderProject(){if(!KI(cur).tabs.includes(tab))tab='script';
  $('#bk').onclick=()=>{if(subId){subId=null;return render()}if(tab==='script'&&$('#ed'))syncFromDOM();const sv=saveNow();cur=null;go('home');sv.then(()=>Sync.run())};
  $('#ptitle').onclick=async()=>{const t=await ask('Titolo del progetto',cur.title);if(t){if(!cur.tp.title||cur.tp.title===cur.title)cur.tp.title=t;cur.title=t;save();$('#ptitle').textContent=t}};
  $$('[data-tab]').forEach(b=>b.onclick=()=>{if(tab==='script'&&$('#ed'))syncFromDOM();tab=b.dataset.tab;subId=null;save();render()});
- const v={script:viewScript,outline:viewOutline,story:viewStory,chars:viewChars,locs:viewLocs,title:viewTitle,stats:viewStats,report:viewReport,export:viewExport}[tab];v($('#main'));
- $('#pMenu').onclick=e=>popMenu(e.currentTarget,[{label:cur.share?'Condivisione (attiva)':'Condividi progetto',fn:sharePanel},{label:'Filigrana PDF…',fn:wmPanel},...(KI(cur).tabs.includes('report')?[{label:'Riepilogo scene, personaggi, luoghi',fn:()=>{if(tab==='script'&&$('#ed'))syncFromDOM();tab='report';subId=null;render()}}]:[]),{label:'Esporta PDF',fn:()=>printProject(cur)},...(cur.type==='thesis'||cur.type==='book'||cur.type==='stage'?[{label:'Esporta Word (.docx)',fn:()=>exportDoc(cur)}]:[]),{label:'Rinomina',fn:()=>$('#ptitle').click()}]);
+ const v={script:viewScript,outline:viewOutline,story:viewStory,chars:viewChars,locs:viewLocs,title:viewTitle,stats:viewStats,report:viewReport,export:viewExport,toc:viewToc,footer:viewFooter}[tab];v($('#main'));
+ $('#pMenu').onclick=e=>popMenu(e.currentTarget,[{label:cur.share?'Condivisione (attiva)':'Condividi progetto',fn:sharePanel},{label:'Filigrana PDF…',fn:wmPanel},...(KI(cur).tabs.includes('report')?[{label:'Riepilogo scene, personaggi, luoghi',fn:()=>{if(tab==='script'&&$('#ed'))syncFromDOM();tab='report';subId=null;render()}}]:[]),{label:'Esporta PDF',fn:()=>printProject(cur)},...(cur.type!=='screenplay'?[{label:'Esporta Word (.docx)',fn:()=>exportDoc(cur)}]:[]),{label:'Rinomina',fn:()=>$('#ptitle').click()}]);
  $('.tabs .on')?.scrollIntoView({inline:'nearest',block:'nearest'});
 }
 
 /* ---------- EDITOR ---------- */
 let ed=null,undoS=[],redoS=[],lastSnap=0;
 function blockHTML(b){return`<div class="b" data-t="${b.t}" data-id="${b.id}"${b.c?` data-c="${b.c}" style="--col:${b.c}"`:''}>${b.x?esc(b.x):'<br>'}</div>`}
-function viewScript(main){
+function viewScript(main){if(cur.type==='free')return viewFree(main);
  main.innerHTML=`<div class="edwrap"><div class="paper k-${cur.type||'screenplay'} ${S.sceneNums?'sn':''} ${S.boldHeads?'bold':''}" id="ed" contenteditable="true" spellcheck="true" autocapitalize="sentences"></div></div>
- <div class="tb"><div class="ac" id="acb"></div><div class="types">${K().types.map(([k,l])=>`<button data-ty="${k}">${l}</button>`).join('')}<span class="sep"></span><button data-act="tab" title="Cambia tipo (Tab)">⇥</button><button data-act="undo">${'Annulla'}</button><button data-act="redo">Ripeti</button></div></div>`;
+ <div class="tb"><div class="ac" id="acb"></div><div class="types">${K().types.map(([k,l])=>`<button data-ty="${k}">${l}</button>`).join('')}${cur.type==='book'||cur.type==='thesis'?'<span class="sep"></span><button data-act="fn" title="Nota a piè di pagina">+ Nota</button>':''}<span class="sep"></span><button data-act="tab" title="Cambia tipo (Tab)">⇥</button><button data-act="undo">${'Annulla'}</button><button data-act="redo">Ripeti</button></div></div>`;
  $('#hx').innerHTML=`<button class="ib" id="eSearch" title="Cerca">${ic('search')}</button><button class="ib" id="eNav" title="Scene">${ic('list')}</button>`;
  ed=$('#ed');ed.innerHTML=cur.blocks.map(blockHTML).join('');
  ed.addEventListener('beforeinput',onBeforeInput);
@@ -616,6 +627,7 @@ function viewScript(main){
  $$('.tb button').forEach(b=>b.addEventListener('pointerdown',e=>e.preventDefault()));
  $$('[data-ty]').forEach(b=>b.onclick=()=>{const blk=curBlock()||ed.lastElementChild;if(!blk)return;pushUndo(true);setType(blk,b.dataset.ty);});
  $('[data-act=tab]').onclick=()=>{const blk=curBlock();if(blk){pushUndo(true);setType(blk,K().tab[blk.dataset.t]||K().body)}};
+ const fnb=$('[data-act=fn]');if(fnb)fnb.onclick=()=>{const blk=curBlock();if(!blk)return toast('Tocca prima il punto del testo dove mettere la nota');pushUndo(true);document.execCommand('insertText',false,'(())');const o=caretOff(blk);focusBlock(blk,o-2);toast('Scrivi la nota tra le doppie parentesi')};
  $('[data-act=undo]').onclick=undo;$('[data-act=redo]').onclick=redo;
  $('#eNav').onclick=sceneDrawer;$('#eSearch').onclick=searchBar;
  if(subId){const el=ed.querySelector(`[data-id="${subId}"]`);subId=null;if(el){setTimeout(()=>{el.scrollIntoView({block:'center'});focusBlock(el,0)},30)}}
@@ -804,7 +816,7 @@ function viewChars(main){$('#hx').innerHTML='';
  if(subId){return charDetail(main,cur.characters.find(c=>c.id===subId))}
  const stats=new Map(scriptCharacters(cur).map(c=>[c.name,c]));const missing=[...stats.keys()].filter(n=>!cur.characters.some(c=>c.name.toUpperCase()===n));
  main.innerHTML=`<div class="wrap"><div class="row" style="margin-bottom:12px"><h2 class="grow" style="margin:0">Personaggi</h2>${missing.length?`<button class="btn" id="cImp">Aggiungi dal copione (${missing.length})</button>`:''}<button class="btn pri" id="cAdd">+ Personaggio</button></div>
- ${cur.characters.length?`<div class="grid">${cur.characters.map(c=>{const s=stats.get(c.name.toUpperCase());return`<div class="card ccard" data-id="${c.id}"><div class="av">${c.photo?`<img src="${esc(c.photo)}" alt="">`:esc((c.name[0]||'?').toUpperCase())}</div><div class="grow"><div class="nm">${esc(c.name)}</div><div class="small muted">${esc(c.role||'')}${c.age?' · '+esc(c.age):''}</div><div class="small muted">${s?`${s.lines} battute · ${s.scenes.size} scene`:'non presente nel copione'}</div></div></div>`}).join('')}</div>`:'<div class="empty">Nessun personaggio. Creane uno o importali dal copione.</div>'}
+ ${cur.characters.length?`<div class="grid">${cur.characters.map(c=>{const s=stats.get(c.name.toUpperCase());return`<div class="card ccard" data-id="${c.id}"><div class="av">${c.photo?`<img src="${esc(c.photo)}" alt="">`:esc((c.name[0]||'?').toUpperCase())}</div><div class="grow"><div class="nm">${esc(c.name)}</div><div class="small muted">${esc(c.role||'')}${c.age?' · '+esc(c.age):''}</div><div class="small muted">${s?`${s.lines} battute · ${s.scenes.size} scene`:(cur.type==='book'?'':'non presente nel copione')}</div></div></div>`}).join('')}</div>`:'<div class="empty">Nessun personaggio. Creane uno o importali dal copione.</div>'}
  ${missing.length?`<h3>Nel copione ma senza scheda</h3><div>${missing.map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div>`:''}</div>`;
  $('#cAdd').onclick=async()=>{const n=await ask('Nuovo personaggio','','Nome');if(!n)return;if(cur.characters.some(c=>c.name.toUpperCase()===n.trim().toUpperCase()))return toast('Esiste già un personaggio con questo nome');const c={id:uid(),name:n.trim()};cur.characters.push(c);save();subId=c.id;render()};
  const ci=$('#cImp');if(ci)ci.onclick=()=>{missing.forEach(n=>cur.characters.push({id:uid(),name:n.charAt(0)+n.slice(1).toLowerCase()}));save();render()};
@@ -814,7 +826,7 @@ function charDetail(main,c){if(!c){subId=null;return render()}const s=scriptChar
  const field=([k,l,ty])=>ty==='ta'?`<label class="f"><span>${l}</span><textarea class="i" data-k="${k}">${esc(c[k]||'')}</textarea></label>`:ty==='sel'?`<label class="f"><span>${l}</span><select class="i" data-k="${k}"><option value=""></option>${ROLES.map(r=>`<option ${c[k]===r?'selected':''}>${r}</option>`).join('')}</select></label>`:`<label class="f"><span>${l}</span><input class="i" data-k="${k}" value="${esc(c[k]||'')}"></label>`;
  main.innerHTML=`<div class="wrap" style="max-width:720px"><button class="btn" id="cBack">← Tutti i personaggi</button>
  <div class="row" style="margin:16px 0;gap:16px"><button class="av big" id="cPh" style="border:0;cursor:pointer" title="Cambia foto">${c.photo?`<img src="${esc(c.photo)}" alt="">`:esc((c.name[0]||'?').toUpperCase())}</button>
- <div class="grow"><input class="i" id="cName" value="${esc(c.name)}" style="font-size:22px;font-weight:700;font-family:'Courier Prime',monospace;text-transform:uppercase"><div class="small muted" style="margin-top:6px">${s?`${s.lines} battute · ${s.words} parole · ${s.scenes.size} scene · prima apparizione scena ${s.first||'—'}`:'Non ancora presente nel copione'}</div>
+ <div class="grow"><input class="i" id="cName" value="${esc(c.name)}" style="font-size:22px;font-weight:700;font-family:'Courier Prime',monospace;text-transform:uppercase"><div class="small muted" style="margin-top:6px">${s?`${s.lines} battute · ${s.words} parole · ${s.scenes.size} scene · prima apparizione scena ${s.first||'—'}`:(cur.type==='book'?'':'Non ancora presente nel copione')}</div>
  <div class="row" style="margin-top:6px">${c.photo?'<button class="btn small" id="cPhX">Rimuovi foto</button>':''}<button class="btn dan small" id="cDel">Elimina</button></div></div></div>
  ${CFIELDS.map(([t,fs],i)=>`<details class="sec" ${i===0?'open':''}><summary>${t}</summary>${fs.map(field).join('')}</details>`).join('')}
  <details class="sec"><summary>Battute (${lines.length})</summary>${lines.length?lines.map(b=>`<p class="small" style="font-family:'Courier Prime',monospace;cursor:pointer" data-go="${b.id}">${esc(b.x)}</p>`).join(''):'<p class="muted small">Nessuna battuta.</p>'}</details></div>`;
@@ -850,15 +862,18 @@ function viewLocs(main){$('#hx').innerHTML='';const sl=new Map(scriptLocations(c
 /* ---------- FRONTESPIZIO ---------- */
 function viewTitle(main){$('#hx').innerHTML='';const tp=cur.tp;const th=cur.type==='thesis';
  const F=th?[['inst','Intestazione completa (Università / Istituto)'],['sede','Sede (Facoltà, Dipartimento, città)'],['title','Titolo dell’elaborato'],['subtitle','Sottotitolo'],['kindLabel','Tipologia (es. Tesi di laurea magistrale)'],['student','Studente (Nome Cognome)'],['advisor','Docente / Relatore (Prof. Nome Cognome)'],['year','Anno accademico (es. 2025-2026)'],['epigraph','Esergo: citazione in apertura (opzionale)','ta']]
-  :[['title','Titolo'],...(cur.type==='book'?[['subtitle','Sottotitolo']]:[]),['credit',cur.type==='screenplay'?'Dicitura (es. Scritto da, Soggetto e sceneggiatura di)':'Dicitura (es. di, Commedia in due atti di)'],['author','Autori'],['source','Tratto da (opzionale)'],['contact','Contatti (in basso a sinistra)','ta'],['draft','Versione / stesura (in basso a destra)'],['date','Data']];
- main.innerHTML=`<div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:start"><div>${F.map(([k,l,ta])=>ta?`<label class="f"><span>${l}</span><textarea class="i" data-k="${k}" style="min-height:80px">${esc(tp[k])}</textarea></label>`:`<label class="f"><span>${l}</span><input class="i" data-k="${k}" value="${esc(tp[k])}"></label>`).join('')}
+  :[['title','Titolo'],...(cur.type==='book'?[['subtitle','Sottotitolo']]:[]),['credit',cur.type==='screenplay'?'Dicitura (es. Scritto da, Soggetto e sceneggiatura di)':'Dicitura (es. di, Commedia in due atti di)'],['author','Autori'],['source','Tratto da (opzionale)'],['contact','Contatti (in basso a sinistra)','ta'],['draft','Versione / stesura (in basso a destra)'],['date','Data'],...(cur.type==='book'?[['epigraph','Esergo: citazione in apertura (opzionale)','ta']]:[])];
+ main.innerHTML=`<div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:start"><div>${th?`<div class="card" style="margin-bottom:12px"><b>Frontespizio già pronto?</b><p class="small muted" style="margin:4px 0 10px">Se la tua università ti dà un frontespizio (PDF o immagine), importalo: sostituisce quello generato qui sotto.</p><div class="row"><button class="btn" id="tpImp">${tp.tpImg?'Sostituisci frontespizio':'Importa frontespizio'}</button>${tp.tpImg?'<button class="btn dan" id="tpDel">Usa quello generato</button>':''}</div></div>
+ <div class="card" style="margin-bottom:12px"><b>Logo dell’università</b><p class="small muted" style="margin:4px 0 10px">Compare sopra il nome dell’università.</p><div class="row">${tp.logo?`<img src="${esc(tp.logo)}" alt="" style="height:48px;max-width:120px;object-fit:contain;background:#fff;border-radius:6px;padding:4px">`:''}<button class="btn" id="lgImp">${tp.logo?'Cambia logo':'Aggiungi logo'}</button>${tp.logo?'<button class="btn dan" id="lgDel">Rimuovi</button>':''}</div></div>`:''}${F.map(([k,l,ta])=>ta?`<label class="f"><span>${l}</span><textarea class="i" data-k="${k}" style="min-height:80px">${esc(tp[k])}</textarea></label>`:`<label class="f"><span>${l}</span><input class="i" data-k="${k}" value="${esc(tp[k])}"></label>`).join('')}
  ${cur.type==='stage'?'<p class="small muted">L’elenco dei personaggi stampato dopo il frontespizio usa le schede Personaggi (nome e “Descrizione breve”).</p>':''}</div><div id="tpv"></div></div>`;
- const pv=()=>{$('#tpv').innerHTML=th?`<div class="tp" style="font-family:Tinos,'Times New Roman',serif;text-align:center"><div style="font-variant:small-caps">${esc(tp.inst||'Intestazione')}</div><div style="font-variant:small-caps">${esc(tp.sede||'Sede')}</div>
+ const pv=()=>{$('#tpv').innerHTML=th&&tp.tpImg?`<div class="tp" style="padding:0;background:#fff"><img src="${esc(tp.tpImg)}" alt="Frontespizio importato" style="width:100%;height:100%;object-fit:contain"></div>`:th?`<div class="tp" style="font-family:Tinos,'Times New Roman',serif;text-align:center">${tp.logo?`<img src="${esc(tp.logo)}" alt="" style="height:12%;max-width:50%;object-fit:contain;margin:0 auto 4%">`:''}<div style="font-variant:small-caps">${esc(tp.inst||'Intestazione')}</div><div style="font-variant:small-caps">${esc(tp.sede||'Sede')}</div>
   <div style="margin-top:28%;font-size:1.7em;font-variant:small-caps;line-height:1.15">${esc(tp.title||cur.title)}</div>${tp.subtitle?`<div style="font-size:1.4em;font-variant:small-caps;margin-top:.4em">${esc(tp.subtitle)}</div>`:''}<div style="margin-top:1.2em;font-size:1.15em">${esc(tp.kindLabel)}</div>
   <div style="display:flex;justify-content:space-between;margin-top:auto;text-align:left"><div>Studente:<br><span style="font-variant:small-caps">${esc(tp.student||'Nome Cognome')}</span></div><div style="text-align:right">Docente:<br><span style="font-variant:small-caps">${esc(tp.advisor||'Prof. Nome Cognome')}</span></div></div>
   <div style="margin-top:2.5em;font-variant:small-caps">anno accademico ${esc(tp.year||'0000-0000')}</div></div>`
   :`<div class="tp" ${cur.type==='book'?'style="font-family:Literata,Georgia,serif"':''}><div class="c t" ${cur.type==='book'?'style="text-decoration:none;font-size:1.6em;font-weight:600"':''}>${esc(tp.title||cur.title)}</div>${tp.subtitle?`<div class="c" style="margin-top:.6em">${esc(tp.subtitle)}</div>`:''}<div class="c" style="margin-top:2em">${esc(tp.credit)}</div><div class="c" style="margin-top:1em;white-space:pre-wrap">${esc(tp.author)}</div>${tp.source?`<div class="c" style="margin-top:2em;white-space:pre-wrap">${esc(tp.source)}</div>`:''}<div class="bt"><span>${esc(tp.contact)}</span><span style="text-align:right">${esc([tp.draft,tp.date].filter(Boolean).join('\n'))}</span></div></div>`};pv();
- $$('[data-k]',main).forEach(e=>e.oninput=()=>{tp[e.dataset.k]=e.value;pv();save()})}
+ $$('[data-k]',main).forEach(e=>e.oninput=()=>{tp[e.dataset.k]=e.value;pv();save()});
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};on('#tpImp',importTitlePage);on('#tpDel',()=>{delete tp.tpImg;save();render()});
+ on('#lgImp',async()=>{const f=await pickFileAny('image/*');if(!f)return;try{tp.logo=await fileToImage(f,600,'image/png');save();render()}catch(e){toast(e.message)}});on('#lgDel',()=>{delete tp.logo;save();render()})}
 
 /* ---------- STATISTICHE ---------- */
 function viewTextStats(main){const p=cur;const k=K();const T=textOf(p);const words=wc(T),chars=T.replace(/\n/g,'').length,charsNS=T.replace(/\s/g,'').length;
@@ -868,9 +883,9 @@ function viewTextStats(main){const p=cur;const k=K();const T=textOf(p);const wor
  <div class="kpi"><b>${words.toLocaleString('it')}</b><span>parole</span></div><div class="kpi"><b>${chars.toLocaleString('it')}</b><span>caratteri con spazi</span></div>
  <div class="kpi"><b>${charsNS.toLocaleString('it')}</b><span>caratteri senza spazi</span></div><div class="kpi"><b>${(chars/1800).toFixed(1)}</b><span>cartelle (1800 battute)</span></div>
  <div class="kpi"><b>≈ ${pages(p)}</b><span>pagine stimate</span></div><div class="kpi"><b>${Math.max(1,Math.round(words/230))}′</b><span>tempo di lettura</span></div>
- <div class="kpi"><b>${ch.length}</b><span>${k.units}</span></div>${p.type==='thesis'?`<div class="kpi"><b>${notes}</b><span>note</span></div><div class="kpi"><b>${bib}</b><span>voci di bibliografia</span></div>`:''}</div>
+ ${p.type==='free'?'':`<div class="kpi"><b>${ch.length}</b><span>${k.units}</span></div>`}${p.type==='thesis'?`<div class="kpi"><b>${notes}</b><span>note</span></div><div class="kpi"><b>${bib}</b><span>voci di bibliografia</span></div>`:''}</div>
  ${per.length?`<h3>Parole per ${k.unit}</h3><div class="bars">${per.map(([l,v])=>`<div class="bar"><span class="l" style="text-transform:none;font-family:inherit" title="${esc(l)}">${esc(l)}</span><span class="tr"><i style="width:${Math.round(v/mx*100)}%"></i></span><span class="v">${v.toLocaleString('it')}</span></div>`).join('')}</div>`:''}</div>`}
-function viewStats(main){$('#hx').innerHTML='';if(cur.type==='book'||cur.type==='thesis')return viewTextStats(main);const p=cur;const sc=scenes(p);const allText=p.blocks.filter(b=>b.t!=='no').map(b=>b.x).join('\n');
+function viewStats(main){$('#hx').innerHTML='';if(['book','thesis','free'].includes(cur.type))return viewTextStats(main);const p=cur;const sc=scenes(p);const allText=p.blocks.filter(b=>b.t!=='no').map(b=>b.x).join('\n');
  const words=wc(allText),chars=allText.replace(/\n/g,'').length,charsNS=allText.replace(/\s/g,'').length;
  const dlg=p.blocks.filter(b=>b.t==='di'),act=p.blocks.filter(b=>b.t==='ac'||b.t==='dd');const dw=dlg.reduce((a,b)=>a+wc(b.x),0),aw=act.reduce((a,b)=>a+wc(b.x),0);
  const pg=pages(p);const cs=scriptCharacters(p);const ls=scriptLocations(p).sort((a,b)=>b.scenes.length-a.scenes.length);
@@ -893,7 +908,7 @@ function viewStats(main){$('#hx').innerHTML='';if(cur.type==='book'||cur.type===
 /* ---------- ESPORTA ---------- */
 async function viewExport(main){$('#hx').innerHTML='';const bs=(await DB.backups(cur.id)).sort((a,b)=>b.date-a.date);
  main.innerHTML=`<div class="wrap" style="max-width:720px"><h2>Esporta</h2><div class="card"><div class="row">
- <button class="btn pri" id="xPdf">PDF</button>${cur.type!=='screenplay'?'<button class="btn" id="xDoc">Word (.docx)</button>':''}${cur.type==='screenplay'?'<button class="btn" id="xFtn">Fountain (.fountain)</button><button class="btn" id="xFdx">Final Draft (.fdx)</button>':''}<button class="btn" id="xTxt">Testo (.txt)</button>${cur.type!=='thesis'?'<button class="btn" id="xStory">PDF soggetto e trattamento</button>':''}<button class="btn" id="xJson">Backup progetto (.json)</button></div>
+ <button class="btn pri" id="xPdf">PDF</button>${cur.type!=='screenplay'?'<button class="btn" id="xDoc">Word (.docx)</button>':''}${cur.type==='screenplay'?'<button class="btn" id="xFtn">Fountain (.fountain)</button><button class="btn" id="xFdx">Final Draft (.fdx)</button>':''}<button class="btn" id="xTxt">Testo (.txt)</button>${!['thesis','free'].includes(cur.type)?'<button class="btn" id="xStory">PDF soggetto e trattamento</button>':''}<button class="btn" id="xJson">Backup progetto (.json)</button></div>
  ${cur.type==='thesis'?'<p class="small muted">Nel PDF le note (scritte nel testo tra doppie parentesi, così: ((testo della nota))) compaiono in fondo a ogni capitolo, e l’indice non ha i numeri di pagina. Nel file Word (.docx) le note sono vere note a piè di pagina e l’indice ha i numeri di pagina: all’apertura Word chiede di aggiornarlo (in LibreOffice: Strumenti → Aggiorna → Aggiorna tutto).</p>':''}
  <p class="small muted">Il PDF si crea con la stampa del browser: scegli <b>Salva come PDF</b> e, su computer, disattiva «Intestazioni e piè di pagina». Formato, numeri di scena e frontespizio si cambiano nelle Impostazioni.</p></div>
  <h3>Filigrana</h3><div class="card row"><span class="grow small">${cur.wm?.on?`Attiva: «${esc(cur.wm.text)}» su tutte le pagine del PDF`:'Nessuna filigrana'}</span><button class="btn" id="xWm">Imposta filigrana</button></div>
@@ -982,6 +997,86 @@ function viewReport(main){$('#hx').innerHTML='';const B=breakdown(cur);const q=r
  <div class="brk"></div><h2>Luoghi (${B.locs.length})</h2><table class="rep"><tr><th>Luogo</th><th>Tipo</th><th>Momenti</th><th>Pag.</th><th>Scene</th></tr>${B.locs.map(l=>`<tr><td>${esc(l.name)}</td><td>${[...l.ie].join(', ')}</td><td>${esc([...l.times].join(', '))}</td><td>${l.pg.toFixed(1)}</td><td>${scList(l.sc)}</td></tr>`).join('')}</table></div>`)}}
 
 
+
+/* ---------- scrittura libera (editor formattato) ---------- */
+const FONTS={serif:['Serif','Literata,Georgia,serif','Georgia'],sans:['Sans serif','Inter,Arial,sans-serif','Arial'],times:['Times','Tinos,"Times New Roman",serif','Times New Roman'],mono:['Macchina da scrivere','"Courier Prime","Courier New",monospace','Courier New']};
+function sanitize(html){const d=new DOMParser().parseFromString('<div id="r">'+(html||'')+'</div>','text/html');const root=d.getElementById('r');
+ const OK=new Set(['P','H1','H2','H3','UL','OL','LI','B','STRONG','I','EM','U','S','STRIKE','BLOCKQUOTE','BR','HR','SUP','SUB']);
+ const walk=n=>{for(const c of [...n.childNodes]){if(c.nodeType===3)continue;if(c.nodeType!==1){c.remove();continue}walk(c);
+  let el=c;if(c.tagName==='DIV'){el=d.createElement('p');el.append(...c.childNodes);const al=c.style.textAlign;if(al)el.style.textAlign=al;c.replaceWith(el)}
+  else if(!OK.has(c.tagName)){const st=c.getAttribute('style')||'';let rep=[...c.childNodes];if(c.tagName==='SPAN'&&/font-weight:\s*(bold|[6-9]00)/.test(st)){const b=d.createElement('b');b.append(...rep);rep=[b]}else if(c.tagName==='SPAN'&&/font-style:\s*italic/.test(st)){const i=d.createElement('i');i.append(...rep);rep=[i]}c.replaceWith(...rep);continue}
+  if(['P','H1','H2','H3','LI','BLOCKQUOTE'].includes(el.tagName)&&!el.textContent&&!el.querySelector('br,hr'))el.appendChild(d.createElement('br'));
+  const al=el.style?.textAlign;[...el.attributes].forEach(a=>el.removeAttribute(a.name));if(al&&/^(left|center|right|justify)$/.test(al))el.style.textAlign=al}};
+ walk(root);return root.innerHTML}
+let fed=null;
+function viewFree(main){$('#hx').innerHTML='';const f=FONTS[cur.font]||FONTS.serif;
+ main.innerHTML=`<div class="edwrap"><div class="paper fdoc" id="fed" contenteditable="true" spellcheck="true" style="font-family:${f[1]}"></div></div>
+ <div class="tb"><div class="types" id="ftb">
+  <select id="fBlk" class="fsel"><option value="p">Normale</option><option value="h1">Titolo 1</option><option value="h2">Titolo 2</option><option value="h3">Titolo 3</option><option value="blockquote">Citazione</option></select>
+  <button data-c="bold" title="Grassetto"><b>G</b></button><button data-c="italic" title="Corsivo"><i>C</i></button><button data-c="underline" title="Sottolineato"><u>S</u></button><button data-c="strikeThrough" title="Barrato"><s>ab</s></button>
+  <span class="sep"></span><button data-c="justifyLeft" title="Allinea a sinistra">⯇</button><button data-c="justifyCenter" title="Centra">≡</button><button data-c="justifyRight" title="Allinea a destra">⯈</button><button data-c="justifyFull" title="Giustifica">☰</button>
+  <span class="sep"></span><button data-c="insertUnorderedList" title="Elenco puntato">• Elenco</button><button data-c="insertOrderedList" title="Elenco numerato">1. Elenco</button><button data-c="outdent" title="Riduci rientro">⇤</button><button data-c="indent" title="Aumenta rientro">⇥</button>
+  <span class="sep"></span><button data-c="insertHorizontalRule" title="Linea">―</button><button data-c="removeFormat" title="Togli formattazione">Tx</button>
+  <span class="sep"></span><select id="fFont" class="fsel">${Object.entries(FONTS).map(([k,v])=>`<option value="${k}" ${k===(cur.font||'serif')?'selected':''}>${v[0]}</option>`).join('')}</select>
+  <span class="sep"></span><button data-c="undo">Annulla</button><button data-c="redo">Ripeti</button></div></div>`;
+ fed=$('#fed');fed.innerHTML=sanitize(cur.html)||'<p><br></p>';
+ try{document.execCommand('defaultParagraphSeparator',false,'p');document.execCommand('styleWithCSS',false,false)}catch(e){}
+ const store=debounce(()=>{cur.html=sanitize(fed.innerHTML);save()},500);
+ fed.addEventListener('input',()=>{if(!fed.innerHTML.trim())fed.innerHTML='<p><br></p>';store()});
+ fed.addEventListener('paste',e=>{const h=e.clipboardData.getData('text/html');if(h){e.preventDefault();document.execCommand('insertHTML',false,sanitize(h))}});
+ $$('#ftb button').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>{fed.focus();document.execCommand(b.dataset.c,false,null);store();upd()}});
+ $('#fBlk').onchange=e=>{fed.focus();document.execCommand('formatBlock',false,'<'+e.target.value+'>');store();upd()};
+ $('#fFont').onchange=e=>{cur.font=e.target.value;fed.style.fontFamily=FONTS[cur.font][1];save()};
+ const upd=()=>{if(!document.contains(fed))return;['bold','italic','underline','strikeThrough','insertUnorderedList','insertOrderedList','justifyCenter','justifyRight','justifyFull'].forEach(c=>{const b=$(`#ftb [data-c=${c}]`);try{b&&b.classList.toggle('on',document.queryCommandState(c))}catch(e){}});
+  try{const v=String(document.queryCommandValue('formatBlock')||'p').toLowerCase().replace(/[<>]/g,'');$('#fBlk').value=['h1','h2','h3','blockquote'].includes(v)?v:'p'}catch(e){}};
+ document.onselectionchange=()=>{if(fed&&document.contains(fed)&&fed.contains(getSelection().anchorNode))upd()};
+ if(!htmlText(cur.html).trim())setTimeout(()=>fed.focus(),50)}
+
+/* ---------- indice ---------- */
+function tocEntries(p){const lv={h1:1,hu:1,h2:2,h3:3,h4:4};const nums=p.type==='thesis'?headNums(p):new Map();const o=p.toc||{};
+ return p.blocks.filter(b=>lv[b.t]&&b.x.trim()&&!/^indice$/i.test(b.x.trim())&&(lv[b.t]===1||o[b.t])).map(b=>({id:b.id,l:lv[b.t],n:nums.get(b.id)||'',x:b.x.replace(/\(\([\s\S]*?\)\)/g,'').replace(/\*/g,'')}))}
+function tocHTML(p,pg){const t=tocEntries(p);if(!t.length)return'';const H=p.type==='thesis'?'<h1 class="h1">Indice</h1>':'<h1>Indice</h1>';
+ return`<div class="tocpage">${H}<div class="toc">${t.map(e=>`<p class="l${e.l}"><span class="tt">${e.n?esc(e.n)+'&ensp;':''}${esc(e.x)}</span>${p.toc.nums?`<span class="dl"></span><span class="pn">${pg?pg.get(e.id)||'':'00'}</span>`:''}</p>`).join('')}</div></div>`}
+function viewToc(main){$('#hx').innerHTML='';const o=cur.toc;const th=cur.type==='thesis';
+ const lv=th?[['h2','Paragrafi (1.1)'],['h3','Sottoparagrafi (1.1.1)'],['h4','Sotto-sottoparagrafi (1.1.1.1)']]:[['h2','Sezioni dei capitoli']];
+ main.innerHTML=`<div class="wrap" style="max-width:720px"><h2>Indice</h2><div class="card">
+ <p class="small muted" style="margin-top:0">L’indice si crea da solo dai titoli del testo e compare nel PDF e nel file Word.</p>
+ <label class="f"><span>Posizione</span><select class="i" id="tPos"><option value="start" ${o.pos==='start'?'selected':''}>All’inizio, dopo il frontespizio</option><option value="end" ${o.pos!=='start'?'selected':''}>Alla fine del testo</option><option value="none" ${o.pos==='none'?'selected':''}>Nessun indice</option></select></label>
+ <label class="row f"><input type="checkbox" id="tNum" ${o.nums?'checked':''}> Numeri di pagina accanto alle voci</label>
+ <p class="small" style="margin:12px 0 4px"><b>Voci da includere</b></p><label class="row f" style="margin:4px 0"><input type="checkbox" checked disabled> ${th?'Capitoli e titoli senza numero':'Capitoli'}</label>
+ ${lv.map(([k,l])=>`<label class="row f" style="margin:4px 0"><input type="checkbox" data-lv="${k}" ${o[k]?'checked':''}> ${l}</label>`).join('')}
+ <div class="row" style="margin-top:12px"><button class="btn pri" id="tPdf">PDF</button><button class="btn" id="tDoc">Word (.docx)</button><button class="btn" id="tCalc">Calcola i numeri di pagina</button></div></div>
+ <h3>Anteprima</h3><div class="card" id="tPrev"></div></div>`;
+ let pg=null;const prev=()=>{const t=tocEntries(cur);$('#tPrev').innerHTML=cur.toc.pos==='none'?'<p class="muted small">Indice disattivato.</p>':t.length?`<div style="font-family:${th?'Tinos,serif':'Literata,Georgia,serif'}">${t.map(e=>`<div style="display:flex;gap:6px;align-items:baseline;padding:3px 0 3px ${(e.l-1)*18}px;${e.l===1?'margin-top:6px':''}"><span>${e.n?esc(e.n)+'&ensp;':''}${esc(e.x)}</span>${cur.toc.nums?`<span style="flex:1;border-bottom:1px dotted var(--muted)"></span><span class="muted">${pg?pg.get(e.id)||'':'…'}</span>`:''}</div>`).join('')}</div>`:'<p class="muted small">Ancora nessun titolo nel testo.</p>'};prev();
+ $('#tPos').onchange=e=>{cur.toc.pos=e.target.value;save();prev()};$('#tNum').onchange=e=>{cur.toc.nums=e.target.checked;save();prev()};
+ $$('[data-lv]').forEach(c=>c.onchange=()=>{cur.toc[c.dataset.lv]=c.checked;save();pg=null;prev()});
+ $('#tPdf').onclick=()=>printProject(cur);$('#tDoc').onclick=()=>exportDoc(cur);
+ $('#tCalc').onclick=async()=>{toast('Calcolo…');pg=await pageMap(cur);prev();toast('Numeri di pagina calcolati sul PDF')}}
+
+/* ---------- piè di pagina ---------- */
+function viewFooter(main){$('#hx').innerHTML='';const g=cur.pg;
+ main.innerHTML=`<div class="wrap" style="max-width:720px"><h2>Piè di pagina</h2><div class="card">
+ <label class="f"><span>Testo in fondo a ogni pagina (opzionale)</span><input class="i" id="gTx" value="${esc(g.footer)}" placeholder="es. Lorenzo Rossi – Tesi di laurea"></label>
+ <label class="f"><span>Posizione del testo</span><select class="i" id="gAl">${[['left','A sinistra'],['center','Al centro'],['right','A destra']].map(([v,l])=>`<option value="${v}" ${g.align===v?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label class="f"><span>Numero di pagina</span><select class="i" id="gNum">${[['center','In basso al centro'],['right','In basso a destra'],['left','In basso a sinistra'],['none','Nessuno']].map(([v,l])=>`<option value="${v}" ${g.num===v?'selected':''}>${l}</option>`).join('')}</select></label>
+ <p class="small muted">Il frontespizio non ha piè di pagina. Vale per il PDF e per il file Word.</p></div>
+ <h3>Note a piè di pagina</h3><div class="card small"><p style="margin-top:0">Per una nota, nel testo tocca <b>+ Nota</b> nella barra in basso oppure scrivi tra doppie parentesi: <code>((testo della nota))</code>.</p><p class="muted" style="margin-bottom:0">Nel file Word diventano vere note a piè di pagina; nel PDF compaiono in fondo a ogni capitolo.</p></div></div>`;
+ $('#gTx').oninput=e=>{g.footer=e.target.value;save()};$('#gAl').onchange=e=>{g.align=e.target.value;save()};$('#gNum').onchange=e=>{g.num=e.target.value;save()}}
+function footerCSS(p,font){const g=p.pg||{};const box={left:'',center:'',right:''};const tx=(g.footer||'').replace(/\s+/g,' ').trim();
+ if(tx)box[g.align||'center']=JSON.stringify(tx);if((g.num||'center')!=='none'){const k=g.num||'center';box[k]=box[k]?box[k]+' "   " counter(page)':'counter(page)'}
+ return Object.entries(box).map(([k,v])=>`@bottom-${k}{content:${v||'none'};font-family:${font};font-size:${p.type==='thesis'?'12pt':'10pt'}}`).join('')}
+
+/* ---------- immagini: logo e frontespizio importato ---------- */
+function pickFileAny(accept){return new Promise(res=>{const f=$('#img');f.accept=accept;f.value='';f.onchange=()=>res(f.files[0]||null);f.click()})}
+function fileToImage(file,max,type='image/jpeg',q=.86){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');if(type==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL(type,q))};im.onerror=()=>rej(new Error('Immagine non leggibile'));im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+async function pdfFirstPage(file){const lib=await import('./pdfjs/pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc='pdfjs/pdf.worker.min.mjs';
+ const pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const pg=await pdf.getPage(1);const v0=pg.getViewport({scale:1});const vp=pg.getViewport({scale:1654/v0.width});
+ const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;return c.toDataURL('image/jpeg',.86)}
+async function importTitlePage(){const f=await pickFileAny('image/*,application/pdf,.pdf');if(!f)return;toast('Importo…');
+ try{cur.tp.tpImg=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)?await pdfFirstPage(f):await fileToImage(f,1754);save();render();toast('Frontespizio importato')}catch(e){console.error(e);toast('Impossibile leggere il file: usa un PDF o un’immagine')}}
+const dataBytes=u=>{const b=atob(u.split(',')[1]);const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
+const imgSize=u=>new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.onerror=()=>r([1,1]);i.src=u});
+
 /* ---------- stampa per tipo di progetto ---------- */
 function inl(x,notes){let out='',last=0,m;const re=/\(\(([\s\S]*?)\)\)/g;const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\n]+?)\*/g,'$1<i>$2</i>');
  while(m=re.exec(x)){out+=fmt(x.slice(last,m.index));if(notes){notes.push(m[1].trim());out+=`<sup class="fn">${notes.length}</sup>`}last=re.lastIndex}return out+fmt(x.slice(last))}
@@ -991,7 +1086,7 @@ const PAGECSS={
  book:'@page{margin:2.5cm 2.5cm 2.8cm;@top-right{content:none}@bottom-center{content:counter(page);font-family:Georgia,serif;font-size:10pt}}@page title{@bottom-center{content:none}}@page :first{@bottom-center{content:none}}',
  thesis:'@page{margin:2.5cm 3.5cm 3.5cm 3cm;@top-right{content:none}@bottom-center{content:counter(page);font-family:"Times New Roman",Tinos,serif;font-size:12pt}}@page title{margin:3cm 2.5cm;@bottom-center{content:none}}@page :first{@bottom-center{content:none}}'
 };
-function printProject(p){if(view==='project'&&tab==='script'&&$('#ed'))syncFromDOM();({stage:printStage,book:printBook,thesis:printThesis}[p.type]||printScript)(p)}
+function printProject(p){if(view==='project'&&tab==='script'&&$('#ed'))syncFromDOM();({stage:printStage,book:printBook,thesis:printThesis,free:printFree}[p.type]||printScript)(p)}
 function stageCast(p){const cs=p.characters.length?p.characters.map(c=>[c.name.toUpperCase(),c.short||[c.age?c.age+' anni':'',c.role].filter(Boolean).join(', ')]):scriptCharacters(p).map(c=>[c.name,'']);return cs}
 function printStage(p){printProj=p;const cast=stageCast(p);
  const list=cast.length?`<div class="plist"><p class="p" style="text-align:center;font-weight:700;margin-bottom:24pt">PERSONAGGI</p>${cast.map(([n,d])=>`<p class="pl">${esc(n)}${d?', '+esc(d):''}</p>`).join('')}</div>`:'';
@@ -1004,43 +1099,73 @@ function printStage(p){printProj=p;const cast=stageCast(p);
   html+=`<p class="p ${b.t}">${esc(b.x)}</p>`}
  printHTML((S.titleInPdf?titlePageHTML(p):'')+list+`<div class="script">${html}</div>`,'st',PAGECSS.stage)}
 function bookTitleHTML(p){const tp=p.tp;return`<div class="tpage"><div class="tt">${esc(tp.title||p.title)}</div>${tp.subtitle?`<div style="font-size:15pt;margin-top:10pt">${esc(tp.subtitle)}</div>`:''}<div style="margin-top:48pt;font-size:13pt">${esc([tp.credit,tp.author].filter(Boolean).join(' '))}</div>${tp.source?`<div style="margin-top:24pt;font-style:italic">${esc(tp.source)}</div>`:''}<div class="bt" style="font-size:10pt"><span>${esc(tp.contact)}</span><span>${esc([tp.draft,tp.date].filter(Boolean).join('\n'))}</span></div></div>`}
-function printBook(p){printProj=p;let html='',notes=[],first=true;
+const CM=37.7953;
+function pageBox(p){const [pw,ph]=S.page==='letter'?[21.59,27.94]:[21,29.7];const m={thesis:[2.5,3.5,3.5,3],book:[2.5,2.5,2.8,2.5],free:[2.5,2.5,2.5,2.5]}[p.type]||[2.54,1.27,2.29,1.9];return{W:(pw-m[1]-m[3])*CM,H:(ph-m[0]-m[2])*CM,pw,ph}}
+function screenPrintRules(){const out=[];for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs){if(r.media&&[...r.media].includes('print')){for(const x of r.cssRules)if(x.selectorText&&x.selectorText.includes('#print'))out.push(x.cssText)}}}return out.join('\n')}
+async function measure(p,html,cls){const pr=$('#print');const {W,H}=pageBox(p);const st=document.createElement('style');
+ st.textContent=screenPrintRules()+`#print.measure .h1,#print.measure.bk h1,#print.measure .eserg,#print.measure .tocpage{break-before:column!important}#print.measure .tpage,#print.measure .eserg,#print.measure .tocpage{break-after:column!important}#print.measure .tpage{height:${Math.floor(H)-2}px!important}#print.measure .wm{display:none}`;
+ document.head.appendChild(st);pr.className=cls+' measure';pr.innerHTML=html;
+ Object.assign(pr.style,{display:'block',position:'fixed',left:'-30000px',top:'0',width:W+'px',height:H+'px',columnWidth:W+'px',columnGap:'0px',columnFill:'auto',visibility:'hidden',overflow:'visible'});
+ try{await document.fonts?.ready}catch(e){}await new Promise(r=>requestAnimationFrame(()=>r()));
+ const base=pr.getBoundingClientRect().left;const m=new Map();
+ pr.querySelectorAll('[data-toc]').forEach(el=>{const r=el.getClientRects()[0]||el.getBoundingClientRect();m.set(el.dataset.toc,Math.floor((r.left-base+2)/W)+1)});
+ pr.removeAttribute('style');pr.innerHTML='';pr.className='';st.remove();return m}
+function bookHTML(p,pg){let html='',notes=[],first=!S.titleInPdf&&!p.tp.epigraph&&!(p.toc.pos==='start');
  for(const b of p.blocks){if(b.t==='no'&&!S.printNotes)continue;if(!b.x.trim()&&b.t!=='sep')continue;
-  if(b.t==='h1'){html+=notesHTML(notes);notes=[];html+=`<h1 class="${first&&!S.titleInPdf?'first':''}">${inl(b.x)}</h1>`;first=false;continue}
-  if(b.t==='h2'){html+=`<h2>${inl(b.x,notes)}</h2>`;continue}
+  if(b.t==='h1'){html+=notesHTML(notes);notes=[];html+=`<h1 data-toc="${b.id}" class="${first?'first':''}">${inl(b.x)}</h1>`;first=false;continue}
+  if(b.t==='h2'){html+=`<h2 data-toc="${b.id}">${inl(b.x,notes)}</h2>`;continue}
   if(b.t==='q'){html+=`<p class="q">${inl(b.x,notes)}</p>`;continue}
   if(b.t==='sep'){html+=`<p class="sep">${esc(b.x.trim()||'* * *')}</p>`;continue}
   if(b.t==='no'){html+=`<p class="tx" style="color:#555;font-style:italic">[${esc(b.x)}]</p>`;continue}
   html+=`<p class="tx">${inl(b.x,notes)}</p>`}
- html+=notesHTML(notes);
- printHTML((S.titleInPdf?bookTitleHTML(p):'')+html,'bk',PAGECSS.book)}
-function thesisTitleHTML(p){const tp=p.tp;return`<div class="tpage"><div class="tp-inst">${esc(tp.inst)}</div><div class="tp-sede">${esc(tp.sede)}</div><div class="tp-title">${esc(tp.title||p.title)}</div>${tp.subtitle?`<div class="tp-sub">${esc(tp.subtitle)}</div>`:''}<div class="tp-kind">${esc(tp.kindLabel)}</div>
+ html+=notesHTML(notes);const toc=p.toc.pos==='none'?'':tocHTML(p,pg);
+ return (S.titleInPdf?bookTitleHTML(p):'')+(p.tp.epigraph?`<div class="eserg">${esc(p.tp.epigraph)}</div>`:'')+(p.toc.pos==='start'?toc:'')+html+(p.toc.pos==='end'?toc:'')}
+async function printBook(p){printProj=p;let pg=null;if(p.toc.nums&&p.toc.pos!=='none'){pg=await measure(p,bookHTML(p,null),'bk');printProj=p}
+ printHTML(bookHTML(p,pg),'bk',PAGECSS.book)}
+function thesisTitleHTML(p){const tp=p.tp;if(tp.tpImg){const {ph}=pageBox(p);return`<div class="tpage tpimg" style="height:${ph-0.3}cm"><img src="${esc(tp.tpImg)}" alt=""></div>`}
+ return`<div class="tpage">${tp.logo?`<img class="tp-logo" src="${esc(tp.logo)}" alt="">`:''}<div class="tp-inst">${esc(tp.inst)}</div><div class="tp-sede">${esc(tp.sede)}</div><div class="tp-title">${esc(tp.title||p.title)}</div>${tp.subtitle?`<div class="tp-sub">${esc(tp.subtitle)}</div>`:''}<div class="tp-kind">${esc(tp.kindLabel)}</div>
  <div class="tp-people"><div><span>Studente:</span><br>${esc(tp.student)}</div><div class="r"><span>Docente:</span><br>${esc(tp.advisor)}</div></div><div class="tp-year">anno accademico ${esc(tp.year)}</div></div>`}
-function thesisToc(p){const nums=headNums(p);const L={h1:1,hu:1,h2:2,h3:3,h4:4};const hs=p.blocks.filter(b=>L[b.t]&&b.x.trim()&&!/^indice$/i.test(b.x.trim()));
- return hs.map(b=>({l:L[b.t],n:nums.get(b.id)||'',x:b.x.replace(/\(\([\s\S]*?\)\)/g,'')}))}
-function printThesis(p){printProj=p;const nums=headNums(p);let html='',notes=[];
+function thesisToc(p){return tocEntries({...p,toc:{h2:true,h3:true,h4:true}})}
+function thesisHTML(p,pg){const nums=headNums(p);let html='',notes=[];
  for(const b of p.blocks){if(b.t==='no'&&!S.printNotes)continue;if(!b.x.trim())continue;
-  if(b.t==='h1'||b.t==='hu'){html+=notesHTML(notes);notes=[];if(/^indice$/i.test(b.x.trim()))continue;html+=`<h1 class="h1">${b.t==='h1'?`<span class="lab">${esc(nums.get(b.id))}</span>`:''}${inl(b.x)}</h1>`;continue}
-  if(b.t==='h2'||b.t==='h3'||b.t==='h4'){html+=`<p class="${b.t}">${esc(nums.get(b.id)||'')}&ensp;${inl(b.x,notes)}</p>`;continue}
+  if(b.t==='h1'||b.t==='hu'){html+=notesHTML(notes);notes=[];if(/^indice$/i.test(b.x.trim()))continue;html+=`<h1 class="h1" data-toc="${b.id}">${b.t==='h1'?`<span class="lab">${esc(nums.get(b.id))}</span>`:''}${inl(b.x)}</h1>`;continue}
+  if(b.t==='h2'||b.t==='h3'||b.t==='h4'){html+=`<p class="${b.t}" data-toc="${b.id}">${esc(nums.get(b.id)||'')}&ensp;${inl(b.x,notes)}</p>`;continue}
   if(b.t==='q'){html+=`<p class="q">${inl(b.x,notes)}</p>`;continue}
   if(b.t==='bib'){html+=`<p class="bib">${inl(b.x,notes)}</p>`;continue}
   if(b.t==='sig'){const m=b.x.match(/^(\S+)\s+([\s\S]*)$/);html+=m?`<p class="sig"><span class="sg">${esc(m[1])}</span>${inl(m[2],notes)}</p>`:`<p class="sig">${inl(b.x,notes)}</p>`;continue}
   if(b.t==='no'){html+=`<p class="tx" style="color:#555;font-style:italic">[${esc(b.x)}]</p>`;continue}
   html+=`<p class="tx">${inl(b.x,notes)}</p>`}
- html+=notesHTML(notes);
- const toc=thesisToc(p);if(toc.length)html+=`<h1 class="h1">Indice</h1><div class="toc">${toc.map(t=>`<p class="l${t.l}">${t.n?esc(t.n)+'&ensp;':''}${esc(t.x)}</p>`).join('')}</div>`;
- printHTML((S.titleInPdf?thesisTitleHTML(p):'')+(p.tp.epigraph?`<div class="eserg">${esc(p.tp.epigraph)}</div>`:'')+html,'th',PAGECSS.thesis)}
+ html+=notesHTML(notes);const toc=p.toc.pos==='none'?'':tocHTML(p,pg);
+ return (S.titleInPdf?thesisTitleHTML(p):'')+(p.tp.epigraph?`<div class="eserg">${esc(p.tp.epigraph)}</div>`:'')+(p.toc.pos==='start'?toc:'')+html+(p.toc.pos==='end'?toc:'')}
+async function pageMap(p){if(view==='project'&&tab==='script'&&$('#ed'))syncFromDOM();return p.type==='thesis'?measure(p,thesisHTML(p,null),'th'):measure(p,bookHTML(p,null),'bk')}
+async function printThesis(p){let pg=null;if(p.toc.nums&&p.toc.pos!=='none')pg=await measure(p,thesisHTML(p,null),'th');printProj=p;
+ printHTML(thesisHTML(p,pg),'th',PAGECSS.thesis+'@page{'+footerCSS(p,'"Times New Roman",Tinos,serif')+'}'+'@page title{@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}@page :first{@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}'+(p.tp.tpImg&&S.titleInPdf?'@page title{margin:0}':''))}
+function printFree(p){printProj=p;const f=FONTS[p.font]||FONTS.serif;printHTML(`<div class="fr" style="font-family:${f[1]}">${sanitize(p.html)}</div>`,'fr','@page{margin:2.5cm;@top-right{content:none}@bottom-center{content:counter(page);font-size:10pt}}')}
 function toText(p){const nums=headNums(p);return p.blocks.filter(b=>b.t!=='no').map(b=>{const x=b.x.replace(/\(\(([\s\S]*?)\)\)/g,' [nota: $1]');
  if(['h1','hu','at','sc'].includes(b.t))return '\n'+((nums.get(b.id)&&b.t==='h1')?nums.get(b.id)+'\n':'')+x.toUpperCase()+'\n';if(['h2','h3','h4'].includes(b.t))return '\n'+(nums.get(b.id)||'')+' '+x+'\n';
  if(b.t==='ch')return '\n'+x.toUpperCase();if(b.t==='pa'||b.t==='dd')return '('+x+')';if(b.t==='sep')return '\n* * *\n';return x}).join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n'}
 
 /* ---------- esportazione Word (.docx) ---------- */
+function freeDocx(html,ch,{Paragraph,TextRun,AlignmentType,HeadingLevel}){const d=new DOMParser().parseFromString('<div id="r">'+sanitize(html)+'</div>','text/html');let inst=0;
+ const AL={left:AlignmentType.LEFT,center:AlignmentType.CENTER,right:AlignmentType.RIGHT,justify:AlignmentType.JUSTIFIED};
+ const inline=(n,f={},out=[])=>{for(const c of n.childNodes){if(c.nodeType===3){if(c.textContent)out.push(new TextRun({text:c.textContent.replace(/\s+/g,' '),...f}))}else if(c.nodeType===1){const t=c.tagName;if(t==='BR'){out.push(new TextRun({text:'',break:1,...f}));continue}if(['UL','OL'].includes(t))continue;
+  inline(c,{...f,...(t==='B'||t==='STRONG'?{bold:true}:{}),...(t==='I'||t==='EM'?{italics:true}:{}),...(t==='U'?{underline:{}}:{}),...(t==='S'||t==='STRIKE'?{strike:true}:{}),...(t==='SUP'?{superScript:true}:{}),...(t==='SUB'?{subScript:true}:{})},out)}}return out};
+ const block=(n,lvl=0,list=null)=>{for(const c of n.childNodes){if(c.nodeType===3){if(c.textContent.trim())ch.push(new Paragraph({children:[new TextRun(c.textContent)]}));continue}if(c.nodeType!==1)continue;const t=c.tagName;const al=AL[c.style?.textAlign];
+  if(t==='UL'||t==='OL'){const myInst=t==='OL'?++inst:0;for(const li of c.children){if(li.tagName!=='LI')continue;ch.push(new Paragraph({children:inline(li),alignment:al,...(t==='UL'?{bullet:{level:lvl}}:{numbering:{reference:'num',level:lvl,instance:myInst}})}));for(const sub of li.children)if(sub.tagName==='UL'||sub.tagName==='OL')block({childNodes:[sub]},lvl+1)}continue}
+  if(t==='HR'){ch.push(new Paragraph({border:{bottom:{style:'single',size:6,color:'000000',space:1}},children:[]}));continue}
+  const o={children:inline(c),alignment:al};if(t==='H1')o.heading=HeadingLevel.HEADING_1;else if(t==='H2')o.heading=HeadingLevel.HEADING_2;else if(t==='H3')o.heading=HeadingLevel.HEADING_3;else if(t==='BLOCKQUOTE')o.style='Citazione';
+  ch.push(new Paragraph(o))}};
+ block(d.getElementById('r'))}
+
 let docxLib=null;
 function loadDocx(){return docxLib||(docxLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='docx.js';sc.onload=()=>res(window.docx);sc.onerror=()=>{docxLib=null;rej(new Error('Libreria Word non disponibile offline'))};document.head.appendChild(sc)}))}
 async function exportDoc(p){if(view==='project'&&tab==='script'&&$('#ed'))syncFromDOM();let D;try{D=await loadDocx()}catch(e){return toast(e.message)}
- const {Document,Packer,Paragraph,TextRun,FootnoteReferenceRun,AlignmentType,HeadingLevel,Footer,Header,PageNumber,TableOfContents,TabStopType,LineRuleType}=D;
+ const {Document,Packer,Paragraph,TextRun,FootnoteReferenceRun,AlignmentType,HeadingLevel,Footer,Header,PageNumber,TableOfContents,TabStopType,ImageRun,LevelFormat}=D;
  const cm=x=>Math.round(x*567);const tp=p.tp;const nums=headNums(p);const footnotes={};let fn=0;
- const font={thesis:'Times New Roman',book:'Georgia',stage:'Courier New'}[p.type]||'Courier New';
+ const font=p.type==='free'?(FONTS[p.font]||FONTS.serif)[2]:{thesis:'Times New Roman',book:'Georgia',stage:'Courier New'}[p.type]||'Courier New';
+ const img=async(u,wcm,hcm)=>{const [w,h]=await imgSize(u);const k=Math.min(wcm*CM/w,hcm*CM/h);return new ImageRun({type:/^data:image\/png/.test(u)?'png':'jpg',data:dataBytes(u),transformation:{width:Math.round(w*k),height:Math.round(h*k)}})};
+ const tocOpts=o=>{const mx=o.h4?4:o.h3?3:o.h2?2:1;const r={hyperlink:true,headingStyleRange:'1-'+mx};if(!o.nums)r.pageNumbersEntryLevelsRange='1-9';return r};
+ const tocBlock=()=>p.toc.pos==='none'?[]:[P({style:'IndiceT',children:[new TextRun('Indice')]}),new TableOfContents('Indice',tocOpts(p.toc))];
  const runs=(x,o={})=>{const out=[];let last=0,m;const re=/\(\(([\s\S]*?)\)\)/g;
   const fmt=t=>{const parts=t.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*)/g);for(const pt of parts){if(!pt)continue;let r={...o,text:pt};if(/^\*\*.+\*\*$/.test(pt))r={...o,text:pt.slice(2,-2),bold:true};else if(/^\*.+\*$/.test(pt))r={...o,text:pt.slice(1,-1),italics:true};
    const ls=r.text.split('\n');ls.forEach((l,i)=>out.push(new TextRun({...r,text:l,break:i?1:0})))}};
@@ -1063,12 +1188,14 @@ async function exportDoc(p){if(view==='project'&&tab==='script'&&$('#ed'))syncFr
    {id:'IndiceT',name:'Titolo indice',basedOn:'Normal',run:{size:32,smallCaps:true},paragraph:{pageBreakBefore:true,alignment:AlignmentType.CENTER,indent:{firstLine:0},spacing:{line:240,after:1920}}},
    {id:'TP',name:'Frontespizio',basedOn:'Normal',run:{size:28,smallCaps:true},paragraph:{alignment:AlignmentType.CENTER,indent:{firstLine:0},spacing:{line:240}}}]};
   const T=(t,o={})=>P({style:'TP',...o.p,children:[new TextRun({text:t||'',...o.r})]});
-  titleKids=[T(tp.inst),T(tp.sede),T(tp.title||p.title,{r:{size:48},p:{spacing:{before:cm(4.5)/1}}}),...(tp.subtitle?[T(tp.subtitle,{r:{size:44},p:{spacing:{before:160}}})]:[]),T(tp.kindLabel,{r:{size:32,smallCaps:false},p:{spacing:{before:480}}}),
+  if(tp.tpImg){titleMargins={top:cm(.6),bottom:cm(.6),left:cm(.6),right:cm(.6),header:0,footer:0};const {pw,ph}=pageBox(p);titleKids=[P({alignment:AlignmentType.CENTER,indent:{firstLine:0,left:0},spacing:{line:240,lineRule:'auto',before:0,after:0},children:[await img(tp.tpImg,pw-1.4,ph-2)]})]}else{
+  titleKids=[...(tp.logo?[P({alignment:AlignmentType.CENTER,indent:{firstLine:0},spacing:{line:240,lineRule:'auto',after:200},children:[await img(tp.logo,8,2.6)]})]:[]),T(tp.inst),T(tp.sede),T(tp.title||p.title,{r:{size:48},p:{spacing:{before:cm(4.5)/1}}}),...(tp.subtitle?[T(tp.subtitle,{r:{size:44},p:{spacing:{before:160}}})]:[]),T(tp.kindLabel,{r:{size:32,smallCaps:false},p:{spacing:{before:480}}}),
    P({style:'TP',alignment:AlignmentType.LEFT,spacing:{before:cm(5)},tabStops:[{type:TabStopType.RIGHT,position:cm(16)}],children:[new TextRun({text:'Studente:',smallCaps:false}),new TextRun({text:'\tDocente:',smallCaps:false})]}),
    P({style:'TP',alignment:AlignmentType.LEFT,tabStops:[{type:TabStopType.RIGHT,position:cm(16)}],children:[new TextRun(tp.student||''),new TextRun('\t'+(tp.advisor||''))]}),
-   T('anno accademico '+(tp.year||''),{p:{spacing:{before:800}}})];
+   T('anno accademico '+(tp.year||''),{p:{spacing:{before:800}}})]}
   if(tp.epigraph)ch.push(P({style:'Esergo',children:runs(tp.epigraph)}));
-  let firstHead=!tp.epigraph;
+  if(p.toc.pos==='start'){const tb=tocBlock();if(tb.length&&!tp.epigraph)tb[0]=P({style:'IndiceT',pageBreakBefore:false,children:[new TextRun('Indice')]});ch.push(...tb)}
+  let firstHead=!tp.epigraph&&!(p.toc.pos==='start'&&p.toc.pos!=='none');
   for(const b of p.blocks){if(b.t==='no'||!b.x.trim())continue;
    if(b.t==='h1'||b.t==='hu'){if(b.t==='hu'&&/^indice$/i.test(b.x.trim()))continue;ch.push(P({heading:HeadingLevel.HEADING_1,pageBreakBefore:!firstHead,children:[...(b.t==='h1'?[new TextRun(nums.get(b.id)),new TextRun({text:'',break:1})]:[]),...runs(b.x)]}));firstHead=false;continue}
    if(b.t==='h2'||b.t==='h3'||b.t==='h4'){ch.push(P({heading:HeadingLevel['HEADING_'+b.t[1]],children:[new TextRun((nums.get(b.id)||'')+' '),...runs(b.x)]}));continue}
@@ -1076,9 +1203,9 @@ async function exportDoc(p){if(view==='project'&&tab==='script'&&$('#ed'))syncFr
    if(b.t==='bib'){ch.push(P({style:'Bibliografia',children:runs(b.x)}));continue}
    if(b.t==='sig'){const m=b.x.match(/^(\S+)\s+([\s\S]*)$/);ch.push(P({style:'Sigle',children:m?[new TextRun(m[1]+'\t'),...runs(m[2])]:runs(b.x)}));continue}
    ch.push(P({children:runs(b.x)}))}
-  ch.push(P({style:'IndiceT',children:[new TextRun('Indice')]}));
-  ch.push(new TableOfContents('Indice',{hyperlink:true,headingStyleRange:'1-4'}));
-  footer=pageNum(AlignmentType.CENTER)}
+  if(p.toc.pos==='end')ch.push(...tocBlock());
+  const g=p.pg||{};const W=cm(14.5);const box={left:[],center:[],right:[]};if((g.footer||'').trim())box[g.align||'center'].push(new TextRun(g.footer.trim()));if((g.num||'center')!=='none'){const k=g.num||'center';if(box[k].length)box[k].push(new TextRun('   '));box[k].push(new TextRun({children:[PageNumber.CURRENT]}))}
+  footer=new Paragraph({tabStops:[{type:TabStopType.CENTER,position:W/2},{type:TabStopType.RIGHT,position:W}],indent:{firstLine:0},children:[...box.left,new TextRun('\t'),...box.center,new TextRun('\t'),...box.right]})}
  else if(p.type==='book'){margins={top:cm(2.5),right:cm(2.5),bottom:cm(2.8),left:cm(2.5)};
   styles={default:{document:{run:{font,size:24}}},paragraphStyles:[
    {id:'Normal',name:'Normal',run:{font,size:24},paragraph:{spacing:{line:360},indent:{firstLine:340},alignment:AlignmentType.JUSTIFIED}},
@@ -1086,16 +1213,24 @@ async function exportDoc(p){if(view==='project'&&tab==='script'&&$('#ed'))syncFr
    {id:'Heading1',name:'Heading 1',basedOn:'Normal',next:'Primo',quickFormat:true,run:{size:40,color:'000000'},paragraph:{pageBreakBefore:true,alignment:AlignmentType.CENTER,indent:{firstLine:0},spacing:{before:cm(2),after:cm(1.2),line:280}}},
    {id:'Heading2',name:'Heading 2',basedOn:'Normal',next:'Primo',quickFormat:true,run:{size:26,bold:true,color:'000000'},paragraph:{keepNext:true,indent:{firstLine:0},spacing:{before:360,after:120,line:280}}},
    {id:'Citazione',name:'Citazione',basedOn:'Normal',run:{size:22,italics:true},paragraph:{indent:{left:cm(1.2),right:cm(1.2),firstLine:0},spacing:{before:160,after:160,line:280}}},
+   {id:'IndiceT',name:'Titolo indice',basedOn:'Normal',run:{size:40},paragraph:{pageBreakBefore:true,alignment:AlignmentType.CENTER,indent:{firstLine:0},spacing:{before:cm(2),after:cm(1.2),line:280}}},
+   {id:'Esergo',name:'Esergo',basedOn:'Normal',run:{size:22,italics:true},paragraph:{alignment:AlignmentType.RIGHT,indent:{firstLine:0},spacing:{line:280,before:4080}}},
    {id:'Sep',name:'Separatore',basedOn:'Normal',paragraph:{alignment:AlignmentType.CENTER,indent:{firstLine:0},spacing:{before:240,after:240}}},
    {id:'FootnoteText',name:'footnote text',basedOn:'Normal',run:{size:20},paragraph:{spacing:{line:240},indent:{firstLine:0}}}]};
   titleKids=[P({alignment:AlignmentType.CENTER,indent:{firstLine:0},spacing:{before:cm(6.5)},children:[new TextRun({text:tp.title||p.title,size:52})]}),...(tp.subtitle?[P({alignment:AlignmentType.CENTER,indent:{firstLine:0},children:[new TextRun({text:tp.subtitle,size:30})]})]:[]),P({alignment:AlignmentType.CENTER,indent:{firstLine:0},spacing:{before:960},children:[new TextRun({text:[tp.credit,tp.author].filter(Boolean).join(' '),size:26})]})];
-  let prev='',first=true;for(const b of p.blocks){if(b.t==='no'||(!b.x.trim()&&b.t!=='sep'))continue;
+  if(tp.epigraph)ch.push(P({style:'Esergo',children:runs(tp.epigraph)}));
+  if(p.toc.pos==='start'){const tb=tocBlock();if(tb.length&&!tp.epigraph)tb[0]=P({style:'IndiceT',pageBreakBefore:false,children:[new TextRun('Indice')]});ch.push(...tb)}
+  let prev='',first=!tp.epigraph&&p.toc.pos!=='start';for(const b of p.blocks){if(b.t==='no'||(!b.x.trim()&&b.t!=='sep'))continue;
    if(b.t==='h1'){ch.push(P({heading:HeadingLevel.HEADING_1,pageBreakBefore:!first,children:runs(b.x)}));first=false}
    else if(b.t==='h2')ch.push(P({heading:HeadingLevel.HEADING_2,children:runs(b.x)}));
    else if(b.t==='q')ch.push(P({style:'Citazione',children:runs(b.x)}));
    else if(b.t==='sep')ch.push(P({style:'Sep',children:[new TextRun(b.x.trim()||'* * *')]}));
    else ch.push(P({style:['h1','h2','sep','q',''].includes(prev)?'Primo':undefined,children:runs(b.x)}));prev=b.t}
+  if(p.toc.pos==='end')ch.push(...tocBlock());
   footer=pageNum(AlignmentType.CENTER)}
+ else if(p.type==='free'){margins={top:cm(2.5),right:cm(2.5),bottom:cm(2.5),left:cm(2.5)};
+  styles={default:{document:{run:{font,size:24}}},paragraphStyles:[{id:'Normal',name:'Normal',run:{font,size:24},paragraph:{spacing:{line:360,after:160}}},{id:'Heading1',name:'Heading 1',basedOn:'Normal',next:'Normal',run:{size:44,bold:true,color:'000000'},paragraph:{spacing:{before:240,after:160}}},{id:'Heading2',name:'Heading 2',basedOn:'Normal',next:'Normal',run:{size:34,bold:true,color:'000000'},paragraph:{spacing:{before:240,after:120}}},{id:'Heading3',name:'Heading 3',basedOn:'Normal',next:'Normal',run:{size:28,bold:true,color:'000000'},paragraph:{spacing:{before:200,after:80}}},{id:'Citazione',name:'Citazione',basedOn:'Normal',run:{italics:true},paragraph:{indent:{left:cm(1)}}}]};
+  freeDocx(p.html,ch,{Paragraph,TextRun,AlignmentType,HeadingLevel});footer=pageNum(AlignmentType.CENTER)}
  else{margins={top:cm(2.54),right:cm(2.54),bottom:cm(2.54),left:cm(2.54)};
   styles={default:{document:{run:{font,size:24}}},paragraphStyles:[{id:'Normal',name:'Normal',run:{font,size:24},paragraph:{spacing:{line:240}}}]};
   const C=(t,o={})=>P({alignment:AlignmentType.CENTER,...o.p,children:[new TextRun({text:t||'',...o.r})]});
@@ -1111,11 +1246,11 @@ async function exportDoc(p){if(view==='project'&&tab==='script'&&$('#ed'))syncFr
    ch.push(P({children:runs(b.x)}))}
   header=pageNum(AlignmentType.RIGHT)}
  const sections=[];
- if(S.titleInPdf)sections.push({properties:{page:{margin:titleMargins||margins}},children:titleKids});
+ if(S.titleInPdf&&p.type!=='free')sections.push({properties:{page:{margin:titleMargins||margins}},children:titleKids});
  sections.push({properties:{page:{margin:margins}},footers:footer?{default:new Footer({children:[footer]})}:undefined,headers:header?{default:new Header({children:[header]})}:undefined,children:ch.length?ch:[P({children:[]})]});
- const doc=new Document({creator:'DefiniDraft',title:tp.title||p.title,features:{updateFields:p.type==='thesis'},styles,footnotes,sections});
+ const doc=new Document({creator:'DefiniDraft',title:tp.title||p.title,features:{updateFields:(p.type==='thesis'||p.type==='book')&&p.toc.pos!=='none'},styles,footnotes,sections,numbering:{config:[{reference:'num',levels:[0,1,2].map(l=>({level:l,format:LevelFormat.DECIMAL,text:`%${l+1}.`,alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:720*(l+1),hanging:360}}}}))}]}});
  const blob=await Packer.toBlob(doc);download(safeName(tp.title||p.title)+'.docx',blob);
- if(p.wm?.on)toast('La filigrana è solo nel PDF');else if(p.type==='thesis')toast('Aprendo il file, conferma l’aggiornamento dell’indice')}
+ if(p.wm?.on)toast('La filigrana è solo nel PDF');else if((p.type==='thesis'||p.type==='book')&&p.toc.pos!=='none')toast('Aprendo il file, conferma l’aggiornamento dell’indice')}
 
 /* ---------- formati ---------- */
 function toFountain(p,bodyOnly){const out=[];const tp=p.tp||{};
