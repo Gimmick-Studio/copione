@@ -1,0 +1,14 @@
+# Copione
+
+App web installabile (PWA) per scrivere sceneggiature, per uso personale. Funziona offline e salva tutto nel browser del dispositivo.
+
+- Editor con formattazione automatica: scena, azione, personaggio, parentetica, dialogo, transizione, inquadratura, centrato, testo cantato, nota
+- Suggerimenti per personaggi, luoghi, momenti del giorno e transizioni
+- Scaletta a schede con colori, sinossi per scena e riordino
+- Soggetto: logline, sinossi, trattamento, appunti
+- Schede personaggi e luoghi con foto
+- Frontespizio, statistiche, cerca e sostituisci, annulla/ripeti
+- Esporta PDF, Fountain, Final Draft (.fdx), testo; importa Fountain, FDX, backup JSON
+- Backup automatici e cestino
+
+Pubblicazione: Settings → Pages → Deploy from a branch → `main` / root.

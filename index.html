@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="theme-color" content="#16171c">
+<title>Copione</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ec;--panel:#ffffff;--panel2:#ebe8e1;--line:#d9d5cc;--ink:#1d1d1f;--muted:#76736c;--accent:#c2410c;--accent-ink:#fff;--paper:#ffffff;--pink:#1a1a1a;--notebg:#fff4c2;--noteink:#5b4a00;--sel:#fde3d3;color-scheme:light}
+:root.dark{--bg:#121317;--panel:#1b1d23;--panel2:#24272f;--line:#30333c;--ink:#e9e7e2;--muted:#8d8b86;--accent:#ff7a45;--accent-ink:#1a0d06;--paper:#1b1d23;--pink:#e9e7e2;--notebg:#3b3410;--noteink:#f3e39a;--sel:#4a2a1c;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+#app{display:flex;flex-direction:column;height:100%}
+header.top{display:flex;align-items:center;gap:6px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+header.top h1{font-size:18px;margin:0 4px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+header.top h1 small{font-weight:400;color:var(--muted);font-size:13px;margin-left:6px}
+.ib{width:42px;height:42px;border:0;background:transparent;border-radius:10px;display:inline-grid;place-items:center;flex:none}
+.ib:hover,.ib:focus-visible{background:var(--panel2)}
+.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;gap:2px;overflow-x:auto;background:var(--panel);border-bottom:1px solid var(--line);padding:0 6px;flex:none;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;padding:10px 12px;white-space:nowrap;color:var(--muted);border-bottom:2px solid transparent;font-weight:500}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+main{flex:1;overflow:auto;position:relative}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.btn{border:1px solid var(--line);background:var(--panel);padding:9px 14px;border-radius:10px;font-weight:500;min-height:42px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.dan{color:#d33}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+h2{font-size:20px;margin:6px 0 12px}
+h3{font-size:15px;margin:18px 0 8px;text-transform:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+label.f{display:block;margin:10px 0}
+label.f span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px}
+textarea.i{min-height:110px;resize:vertical;line-height:1.5}
+textarea.i.big{min-height:300px}
+input.i:focus,textarea.i:focus,select.i:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+/* project list */
+.proj{display:flex;flex-direction:column;gap:6px;cursor:pointer;position:relative}
+.proj .t{font-weight:700;font-size:17px;font-family:"Courier Prime",monospace;text-transform:uppercase;padding-right:36px}
+.proj .m{position:absolute;right:6px;top:6px}
+/* editor */
+.edwrap{padding:12px 8px 160px}
+.paper{background:var(--paper);color:var(--pink);max-width:760px;margin:0 auto;padding:36px 26px 60px 52px;font-family:"Courier Prime","Courier New",Courier,monospace;font-size:var(--fs,16px);line-height:1.3;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.12),0 8px 30px rgba(0,0,0,.06);counter-reset:scene;min-height:60vh}
+.paper:focus{outline:none}
+.b{min-height:1.3em;white-space:pre-wrap;overflow-wrap:break-word;position:relative;outline:none}
+.b[data-t=sh]{text-transform:uppercase;margin-top:1.6em;counter-increment:scene}
+.bold .b[data-t=sh]{font-weight:700}
+.sn .b[data-t=sh]::before{content:counter(scene);position:absolute;left:-2.9em;width:2.4em;text-align:right;color:var(--muted);font-weight:400}
+.b[data-t=ac]{margin-top:1em}
+.b[data-t=ch]{text-transform:uppercase;margin-top:1em;margin-left:37%}
+.b[data-t=pa]{margin-left:27%;margin-right:20%}
+.b[data-t=pa]::before{content:"(";position:absolute;left:-.6em}
+.b[data-t=pa]::after{content:")"}
+.b[data-t=di]{margin-left:17%;margin-right:15%}
+.b[data-t=tr]{text-transform:uppercase;text-align:right;margin-top:1em}
+.b[data-t=sht]{text-transform:uppercase;margin-top:1em}
+.b[data-t=no]{margin-top:1em;background:var(--notebg);color:var(--noteink);font-family:Inter,system-ui,sans-serif;font-size:.85em;padding:4px 8px;border-radius:6px}
+.b[data-t=ct]{text-align:center;margin-top:1em}
+.b[data-t=ly]{margin-left:17%;margin-right:15%;font-style:italic}
+.b:first-child{margin-top:0}
+.b[data-c]{box-shadow:-10px 0 0 -6px var(--col)}
+.b.cur{background:linear-gradient(to right,transparent,transparent)}
+.paper ::selection{background:var(--sel)}
+.hl{background:var(--sel)}
+.tb{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.tb .types{display:flex;overflow-x:auto;gap:4px;padding:6px;scrollbar-width:none}
+.tb .types::-webkit-scrollbar{display:none}
+.tb .types button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 11px;font-size:13px;font-weight:500;white-space:nowrap}
+.tb .types button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tb .types .sep{width:1px;background:var(--line);flex:none;margin:4px 2px}
+.ac{display:flex;gap:6px;overflow-x:auto;padding:6px 6px 0;scrollbar-width:none}
+.ac:empty{display:none}
+.ac button{flex:none;border:0;background:var(--panel2);border-radius:20px;padding:7px 13px;font-family:"Courier Prime",monospace;font-size:14px;text-transform:uppercase;white-space:nowrap}
+.drawer{position:fixed;inset:0;z-index:40;display:flex}
+.drawer .sh{flex:1;background:rgba(0,0,0,.35)}
+.drawer .pn{width:min(360px,88vw);background:var(--panel);height:100%;overflow:auto;padding:14px;padding-top:max(14px,env(safe-area-inset-top));box-shadow:-4px 0 20px rgba(0,0,0,.2)}
+.scl{display:flex;gap:10px;padding:10px 8px;border-radius:10px;cursor:pointer;align-items:flex-start}
+.scl:hover{background:var(--panel2)}
+.scl .n{color:var(--muted);font-variant-numeric:tabular-nums;width:2em;text-align:right;flex:none}
+.scl .h{font-family:"Courier Prime",monospace;text-transform:uppercase;font-weight:700;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;margin-top:6px}
+/* outline */
+.scard{border-left:5px solid var(--col,var(--line))}
+.scard .h{font-family:"Courier Prime",monospace;font-weight:700;text-transform:uppercase}
+.scard textarea{min-height:70px;font-size:15px}
+.colors{display:flex;gap:6px;flex-wrap:wrap}
+.colors button{width:26px;height:26px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);padding:0}
+.colors button.on{box-shadow:0 0 0 2px var(--ink)}
+/* characters */
+.av{width:56px;height:56px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-weight:700;font-size:22px;overflow:hidden;flex:none;color:var(--muted)}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.big{width:110px;height:110px;font-size:40px}
+.ccard{display:flex;gap:12px;align-items:center;cursor:pointer}
+.ccard .nm{font-weight:700;text-transform:uppercase;font-family:"Courier Prime",monospace;font-size:16px}
+details.sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:10px 0}
+details.sec summary{padding:10px 0;font-weight:600;cursor:pointer}
+.chip{display:inline-block;background:var(--panel2);border-radius:20px;padding:2px 10px;font-size:12px;margin:2px}
+/* stats */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi b{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi span{font-size:13px;color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px}
+.bar .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:"Courier Prime",monospace;text-transform:uppercase}
+.bar .tr{background:var(--panel2);border-radius:6px;height:14px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+/* title page preview */
+.tp{background:var(--paper);color:var(--pink);font-family:"Courier Prime",monospace;aspect-ratio:210/297;max-width:420px;margin:12px auto;padding:9% 8%;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(0,0,0,.12),0 8px 30px rgba(0,0,0,.06);font-size:clamp(9px,2.4vw,12px)}
+.tp .c{text-align:center}
+.tp .t{text-transform:uppercase;text-decoration:underline;font-weight:700;margin-top:30%}
+.tp .bt{display:flex;justify-content:space-between;margin-top:auto;white-space:pre-wrap}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:grid;place-items:center;padding:16px}
+.modal .box{background:var(--panel);border-radius:16px;padding:18px;width:min(460px,100%);max-height:90vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.modal h3{margin:0 0 10px;font-size:17px}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.menu{position:fixed;z-index:70;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;min-width:210px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px}
+.menu button:hover{background:var(--panel2)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:80;font-size:14px;max-width:90vw;transition:opacity .3s}
+.search{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--line);padding:8px;display:flex;gap:6px;flex-wrap:wrap}
+.search input{flex:1 1 140px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t td,table.t th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+#print{display:none}
+@media (min-width:900px){.edwrap{padding-top:24px}.paper{padding:56px 60px 80px 90px}}
+@media (max-width:520px){.paper{padding:22px 14px 40px 34px;font-size:var(--fs,14.5px)}.sn .b[data-t=sh]::before{left:-2.5em;width:2.1em}}
+/* PRINT */
+@media print{
+  @page{size:var(--ps,A4);margin:1in .5in .9in .75in}
+  body{background:#fff!important;color:#000!important;height:auto}
+  #app,.tb,.modal,.toast,.drawer,.menu{display:none!important}
+  #print{display:block;padding:0 .5in 0 .75in;font-family:"Courier Prime","Courier New",Courier,monospace;font-size:12pt;line-height:1;color:#000}
+  #print .tpage{height:9in;display:flex;flex-direction:column;break-after:page;page:title}
+  #print .tpage .c{text-align:center}
+  #print .tpage .tt{margin-top:3in;text-transform:uppercase;text-decoration:underline}
+  #print .tpage .bt{margin-top:auto;display:flex;justify-content:space-between;white-space:pre-wrap}
+  #print .p{white-space:pre-wrap;margin:0;orphans:2;widows:2;position:relative}
+  #print .p+.p{margin-top:12pt}
+  #print .p.sh{text-transform:uppercase;break-after:avoid;margin-top:24pt}
+  #print.bold .p.sh{font-weight:700}
+  #print .p.sh .num{position:absolute;left:-.6in}
+  #print .p.sh .num2{position:absolute;right:-.45in}
+  #print .p.ch{margin-left:2.2in;text-transform:uppercase;break-after:avoid}
+  #print .p.pa{margin-left:1.6in;margin-right:1.9in;margin-top:0!important;break-after:avoid;text-indent:-.1in}
+  #print .p.di{margin-left:1in;margin-right:1.5in;margin-top:0!important}
+  #print .p.ly{margin-left:1in;margin-right:1.5in;margin-top:0!important;font-style:italic}
+  #print .p.tr{text-align:right;text-transform:uppercase}
+  #print .p.sht{text-transform:uppercase;break-after:avoid}
+  #print .p.ct{text-align:center}
+  #print .p.no{font-style:italic;color:#555}
+  #print .p.first{margin-top:0}
+  #print .doc h1{font-size:14pt;text-transform:uppercase;text-align:center;margin:0 0 24pt}
+  #print .doc h2{font-size:12pt;text-transform:uppercase;margin:24pt 0 8pt}
+  #print .doc p{white-space:pre-wrap;margin:0 0 10pt;line-height:1.35}
+  #print .brk{break-before:page}
+  @page title{@top-right{content:none}}
+  @page :first{@top-right{content:none}}
+  @page{@top-right{content:counter(page) ".";font-family:"Courier Prime",monospace;font-size:12pt;vertical-align:bottom;padding-bottom:.25in;padding-right:.5in}}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="print"></div>
+<input type="file" id="file" hidden>
+<input type="file" id="img" accept="image/*" hidden>
+<script>
+{
+'use strict';
+/* ---------- utilità ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const debounce=(f,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
+const fmtDate=t=>new Date(t).toLocaleString('it-IT',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const I={
+ back:'<path d="M15 18l-6-6 6-6"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',dots:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
+ up:'<path d="M18 15l-6-6-6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',go:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ imp:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'
+};
+const ic=(n)=>`<svg viewBox="0 0 24 24">${I[n]}</svg>`;
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),300)},2200)}
+function modal(title,body,buttons){return new Promise(res=>{const m=document.createElement('div');m.className='modal';
+ m.innerHTML=`<div class="box" role="dialog"><h3>${esc(title)}</h3><div class="bd">${body}</div><div class="acts">${buttons.map((b,i)=>`<button class="btn ${b.cls||''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;
+ document.body.appendChild(m);const inp=$('input,textarea',m);if(inp)setTimeout(()=>{inp.focus();inp.select&&inp.select()},50);
+ const done=v=>{m.remove();res(v)};
+ m.addEventListener('click',e=>{if(e.target===m)done(null);const b=e.target.closest('[data-i]');if(b){const bt=buttons[+b.dataset.i];done(bt.value===undefined?bt.label:(typeof bt.value==='function'?bt.value(m):bt.value))}});
+ m.addEventListener('keydown',e=>{if(e.key==='Escape')done(null);if(e.key==='Enter'&&e.target.tagName==='INPUT'){const p=buttons.findIndex(b=>b.cls&&b.cls.includes('pri'));if(p>=0){e.preventDefault();$(`[data-i="${p}"]`,m).click()}}});
+})}
+const ask=(title,val='',ph='')=>modal(title,`<input class="i" value="${esc(val)}" placeholder="${esc(ph)}">`,[{label:'Annulla',value:null},{label:'OK',cls:'pri',value:m=>$('input',m).value}]);
+const confirmBox=(title,msg,ok='Conferma',dan=true)=>modal(title,`<p>${esc(msg)}</p>`,[{label:'Annulla',value:false},{label:ok,cls:dan?'pri dan':'pri',value:true}]);
+function popMenu(anchor,items){$$('.menu').forEach(m=>m.remove());const m=document.createElement('div');m.className='menu';
+ m.innerHTML=items.map((it,i)=>`<button data-i="${i}" ${it.dan?'style="color:#d33"':''}>${esc(it.label)}</button>`).join('');document.body.appendChild(m);
+ const r=anchor.getBoundingClientRect();const w=m.offsetWidth,h=m.offsetHeight;
+ m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-4):r.bottom+4)+'px';
+ const close=e=>{if(!m.contains(e.target)){m.remove();document.removeEventListener('pointerdown',close,true)}};
+ setTimeout(()=>document.addEventListener('pointerdown',close,true));
+ m.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){m.remove();document.removeEventListener('pointerdown',close,true);items[+b.dataset.i].fn()}});
+}
+function download(name,text,type='text/plain'){const blob=text instanceof Blob?text:new Blob([text],{type:type+';charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const safeName=s=>(s||'copione').replace(/[^\w\-àèéìòù ]+/gi,'').trim().replace(/\s+/g,'_')||'copione';
+function pickFile(accept){return new Promise(res=>{const f=$('#file');f.accept=accept;f.value='';f.onchange=()=>res(f.files[0]||null);f.click()})}
+const readText=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(f)});
+function pickImage(){return new Promise(res=>{const f=$('#img');f.value='';f.onchange=()=>{const file=f.files[0];if(!file)return res(null);const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=320,c=document.createElement('canvas');const k=Math.min(1,s/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>res(null);im.src=r.result};r.readAsDataURL(file)};f.click()})}
+
+/* ---------- impostazioni ---------- */
+const DEF={theme:'auto',page:'A4',sceneNums:true,boldHeads:true,fontSize:0,printNotes:false,titleInPdf:true,numRight:false};
+let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('cp_settings')||'{}')}}catch(e){}
+const saveS=()=>{try{localStorage.setItem('cp_settings',JSON.stringify(S))}catch(e){}applyTheme()};
+function applyTheme(){const dark=S.theme==='dark'||(S.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark);$('meta[name=theme-color]').content=dark?'#1b1d23':'#ffffff';
+ document.documentElement.style.setProperty('--fs',S.fontSize?S.fontSize+'px':'');}
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);applyTheme();
+
+/* ---------- archivio (IndexedDB con riserva localStorage) ---------- */
+const DB={db:null,mem:false,
+ async open(){try{await new Promise((res,rej)=>{const r=indexedDB.open('copione',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('projects',{keyPath:'id'});const b=d.createObjectStore('backups',{keyPath:'bid',autoIncrement:true});b.createIndex('pid','pid')};r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})}catch(e){this.mem=true;this.ls=JSON.parse(localStorage.getItem('cp_db')||'{"p":{},"b":[]}')}
+  try{navigator.storage?.persist?.()}catch(e){}},
+ _lsSave(){try{localStorage.setItem('cp_db',JSON.stringify(this.ls))}catch(e){toast('Spazio esaurito')}},
+ rq(r){return new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ st(n,m='readonly'){return this.db.transaction(n,m).objectStore(n)},
+ async all(){return this.mem?Object.values(this.ls.p):this.rq(this.st('projects').getAll())},
+ async get(id){return this.mem?this.ls.p[id]:this.rq(this.st('projects').get(id))},
+ async put(p){if(this.mem){this.ls.p[p.id]=JSON.parse(JSON.stringify(p));return this._lsSave()}return this.rq(this.st('projects','readwrite').put(p))},
+ async del(id){if(this.mem){delete this.ls.p[id];this.ls.b=this.ls.b.filter(b=>b.pid!==id);return this._lsSave()}const bs=await this.backups(id);for(const b of bs)await this.delBackup(b.bid);return this.rq(this.st('projects','readwrite').delete(id))},
+ async backups(pid){return this.mem?this.ls.b.filter(b=>b.pid===pid):this.rq(this.st('backups').index('pid').getAll(pid))},
+ async addBackup(b){if(this.mem){b.bid=Date.now();this.ls.b.push(b);return this._lsSave()}return this.rq(this.st('backups','readwrite').add(b))},
+ async delBackup(bid){if(this.mem){this.ls.b=this.ls.b.filter(b=>b.bid!==bid);return this._lsSave()}return this.rq(this.st('backups','readwrite').delete(bid))}
+};
+
+/* ---------- modello ---------- */
+const TYPES=[['sh','Scena'],['ac','Azione'],['ch','Personaggio'],['pa','Parentetica'],['di','Dialogo'],['tr','Transizione'],['sht','Inquadratura'],['ct','Centrato'],['ly','Testo cantato'],['no','Nota']];
+const TNAME=Object.fromEntries(TYPES);
+const NEXT={sh:'ac',ac:'ac',ch:'di',pa:'di',di:'ac',tr:'sh',sht:'ac',no:'ac',ct:'ac',ly:'ly'};
+const EMPTY_ENTER={ac:'ch',ch:'ac',di:'ac',pa:'di',sh:'ac',tr:'sh',sht:'ac',no:'ac',ct:'ac',ly:'ac'};
+const TAB={ac:'ch',ch:'sh',sh:'tr',tr:'sht',sht:'ac',di:'pa',pa:'di',no:'ac',ct:'ac',ly:'di'};
+const COLORS=['','#e5484d','#f76b15','#ffc53d','#46a758','#12a594','#0090ff','#8e4ec6','#d6409f','#8d8d86'];
+const ROLES=['Protagonista','Antagonista','Coprotagonista','Secondario','Comprimario','Comparsa'];
+const SH_RE=/^(INT\.?\/EST|EST\.?\/INT|INT\.?\/EXT|EXT\.?\/INT|I\/E|E\/I|INT|EST|EXT|ESTERNO|INTERNO)[\.\s]/i;
+const TIMES=['GIORNO','NOTTE','MATTINA','POMERIGGIO','SERA','ALBA','TRAMONTO','CONTINUO','PIÙ TARDI','STESSO MOMENTO'];
+const TRANS=['STACCO A:','STACCO NETTO A:','DISSOLVENZA A:','DISSOLVENZA IN APERTURA:','DISSOLVENZA IN CHIUSURA.','DISSOLVENZA AL NERO.','TAGLIO SU:','FINE'];
+const EXT_SUF=['(V.F.C.)','(F.C.)','(CONT.)','(AL TELEFONO)','(SUSSURRANDO)'];
+
+function newProject(title='Senza titolo'){const now=Date.now();return{id:uid(),v:1,title,type:'screenplay',created:now,updated:now,deleted:false,
+ blocks:[{id:uid(),t:'sh',x:''}],
+ tp:{title,credit:'Scritto da',author:'',source:'',contact:'',draft:'',date:''},
+ logline:'',synopsisShort:'',synopsis:'',treatment:'',research:'',
+ characters:[],locations:[]}}
+function fixProject(p){const d=newProject(p.title);for(const k in d)if(p[k]===undefined)p[k]=d[k];p.tp={...d.tp,...p.tp};p.blocks=(p.blocks||[]).map(b=>({...b,id:b.id||uid(),t:TNAME[b.t]?b.t:'ac',x:String(b.x??'')}));if(!p.blocks.length)p.blocks=[{id:uid(),t:'sh',x:''}];return p}
+const charName=x=>x.replace(/\(.*?\)/g,'').replace(/\^$/,'').trim().toUpperCase();
+function parseHeading(x){const s=x.trim().toUpperCase();const m=s.match(/^((?:INT\.?\/EST|EST\.?\/INT|INT\.?\/EXT|EXT\.?\/INT|I\/E|E\/I|INT|EST|EXT|INTERNO|ESTERNO)\.?)\s*(.*)$/);let pre='',rest=s;if(m){pre=m[1];rest=m[2]}
+ let loc=rest,time='';const i=rest.lastIndexOf(' - ');if(i>=0){loc=rest.slice(0,i).trim();time=rest.slice(i+3).trim()}
+ const ie=/^(INT\.?\/|EST\.?\/|EXT\.?\/|I\/|E\/)/.test(pre)?'INT/EST':/^INT/.test(pre)?'INT':pre?'EST':'';
+ return{pre,loc:loc.replace(/\s*#\d+#$/,''),time,ie}}
+function scenes(p){const out=[];let cur=null;p.blocks.forEach((b,i)=>{if(b.t==='sh'){cur={i,b,blocks:[b]};out.push(cur)}else if(cur)cur.blocks.push(b)});return out}
+function chunks(p){const res=[];let cur={head:null,blocks:[]};res.push(cur);for(const b of p.blocks){if(b.t==='sh'){cur={head:b,blocks:[b]};res.push(cur)}else cur.blocks.push(b)}return res}
+function scriptCharacters(p){const m=new Map();let sceneIdx=0,lastCh=null;
+ for(const b of p.blocks){if(b.t==='sh'){sceneIdx++;lastCh=null;continue}
+  if(b.t==='ch'){const n=charName(b.x);if(!n){lastCh=null;continue}if(!m.has(n))m.set(n,{name:n,lines:0,words:0,scenes:new Set(),first:sceneIdx});const o=m.get(n);o.lines++;o.scenes.add(sceneIdx);lastCh=o}
+  else if(b.t==='di'&&lastCh){lastCh.words+=wc(b.x)}else if(b.t!=='pa'&&b.t!=='ly')lastCh=null}
+ return [...m.values()].sort((a,b)=>b.lines-a.lines)}
+function scriptLocations(p){const m=new Map();scenes(p).forEach((s,i)=>{const h=parseHeading(s.b.x);if(!h.loc)return;if(!m.has(h.loc))m.set(h.loc,{name:h.loc,scenes:[],ie:new Set()});const o=m.get(h.loc);o.scenes.push(i+1);h.ie&&o.ie.add(h.ie)});return [...m.values()]}
+const wc=s=>(s.match(/[\p{L}\p{N}’']+/gu)||[]).length;
+const WID={sh:61,ac:61,ch:38,pa:25,di:35,tr:61,sht:61,no:61,ct:61,ly:35};
+function lineCount(p){let n=0;p.blocks.forEach((b,i)=>{if(b.t==='no')return;const w=WID[b.t]||61;const ls=(b.x||' ').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/w)),0);const gap=i===0||['pa','di','ly'].includes(b.t)?0:(b.t==='sh'?2:1);n+=ls+gap});return n}
+const pages=p=>Math.max(1,Math.round(lineCount(p)/54*10)/10);
+
+/* ---------- stato ---------- */
+let projects=[],cur=null,view='home',tab='script',subId=null;
+const saveNow=async()=>{if(!cur)return;cur.updated=Date.now();await DB.put(cur);autoBackup()};
+const save=debounce(saveNow,700);
+let lastBk={};
+async function autoBackup(force){if(!cur)return;const t=Date.now();if(!force&&lastBk[cur.id]&&t-lastBk[cur.id]<10*60e3)return;
+ if(!lastBk[cur.id]&&!force){const bs=await DB.backups(cur.id);const last=bs.reduce((a,b)=>Math.max(a,b.date),0);lastBk[cur.id]=last;if(t-last<10*60e3)return}
+ lastBk[cur.id]=t;await DB.addBackup({pid:cur.id,date:t,pages:pages(cur),manual:!!force,data:JSON.stringify(cur)});
+ const bs=(await DB.backups(cur.id)).sort((a,b)=>b.date-a.date);for(const b of bs.slice(40))await DB.delBackup(b.bid)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur){if(view==='project'&&tab==='script')syncFromDOM();saveNow()}});
+
+/* ---------- navigazione ---------- */
+const app=$('#app');
+function go(v,t){if(cur&&view==='project'&&tab==='script'&&$('#ed'))syncFromDOM();view=v;if(t)tab=t;subId=null;render()}
+function render(){$$('.menu,.drawer').forEach(e=>e.remove());if(view==='home')return renderHome();if(view==='trash')return renderTrash();if(view==='settings')return renderSettings();renderProject()}
+window.addEventListener('popstate',()=>{if(view!=='home'){if(subId){subId=null;render()}else{if(cur&&tab==='script'&&$('#ed'))syncFromDOM();saveNow();view='home';cur=null;render()}history.pushState({},'');}});
+history.replaceState({},'');history.pushState({},'');
+
+/* ---------- home ---------- */
+async function loadProjects(){projects=(await DB.all()).map(fixProject).sort((a,b)=>b.updated-a.updated)}
+async function renderHome(){await loadProjects();const list=projects.filter(p=>!p.deleted);
+ app.innerHTML=`<header class="top"><h1>Copione <small>sceneggiature</small></h1>
+ <button class="ib" id="hImp" title="Importa">${ic('imp')}</button><button class="ib" id="hMenu" title="Menu">${ic('dots')}</button></header>
+ <main><div class="wrap">
+ <div class="row" style="margin-bottom:14px"><button class="btn pri" id="hNew">+ Nuova sceneggiatura</button><span class="grow"></span><span class="muted small">${list.length} progett${list.length===1?'o':'i'}</span></div>
+ ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t">${esc(p.title||'Senza titolo')}</div>
+ <div class="muted small">${pages(p)} pag. · ${sc} scen${sc===1?'a':'e'} · ${p.characters.length||scriptCharacters(p).length} personaggi</div><div class="muted small">Modificato ${fmtDate(p.updated)}</div>
+ <button class="ib m" data-m="${p.id}">${ic('dots')}</button></div>`}).join('')}</div>`
+ :`<div class="empty"><p style="font-family:'Courier Prime',monospace;font-size:20px;color:var(--ink)">DISSOLVENZA IN APERTURA:</p><p>Nessuna sceneggiatura. Creane una o importa un file Fountain, Final Draft (.fdx) o un backup.</p></div>`}
+ <p class="muted small" style="margin-top:30px">I dati restano solo su questo dispositivo. Esporta un backup ogni tanto dal menu ⋮.</p>
+ </div></main>`;
+ $('#hNew').onclick=async()=>{const t=await ask('Nuova sceneggiatura','','Titolo');if(t===null)return;const p=newProject(t.trim()||'Senza titolo');await DB.put(p);openProject(p.id)};
+ $('#hImp').onclick=importFile;
+ $('#hMenu').onclick=e=>popMenu(e.currentTarget,[{label:'Impostazioni',fn:()=>go('settings')},{label:'Cestino',fn:()=>go('trash')},{label:'Esporta backup completo (.json)',fn:exportAll},{label:'Importa file o backup',fn:importFile},{label:'Guida rapida',fn:help}]);
+ $$('.proj').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-m]'))return;openProject(c.dataset.id)});
+ $$('[data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=projects.find(x=>x.id===b.dataset.m);popMenu(b,[
+  {label:'Apri',fn:()=>openProject(p.id)},
+  {label:'Rinomina',fn:async()=>{const t=await ask('Rinomina',p.title);if(t){p.title=t;p.tp.title=p.tp.title||t;p.updated=Date.now();await DB.put(p);render()}}},
+  {label:'Duplica',fn:async()=>{const c=JSON.parse(JSON.stringify(p));c.id=uid();c.title+=' (copia)';c.created=c.updated=Date.now();await DB.put(c);render()}},
+  {label:'Esporta Fountain',fn:()=>download(safeName(p.title)+'.fountain',toFountain(p))},
+  {label:'Esporta backup progetto (.json)',fn:()=>download(safeName(p.title)+'.copione.json',JSON.stringify({app:'copione',v:1,projects:[p]}),'application/json')},
+  {label:'Sposta nel cestino',dan:1,fn:async()=>{p.deleted=Date.now();await DB.put(p);toast('Spostato nel cestino');render()}}])});
+}
+async function openProject(id){const p=await DB.get(id);if(!p)return;cur=fixProject(p);view='project';tab='script';undoS=[];redoS=[];render()}
+async function renderTrash(){await loadProjects();const list=projects.filter(p=>p.deleted);
+ app.innerHTML=`<header class="top"><button class="ib" id="bk">${ic('back')}</button><h1>Cestino</h1>${list.length?'<button class="btn dan" id="empt">Svuota</button>':''}</header><main><div class="wrap">
+ ${list.length?list.map(p=>`<div class="card row" style="margin-bottom:8px"><div class="grow"><b>${esc(p.title)}</b><div class="muted small">Eliminato ${fmtDate(p.deleted)}</div></div><button class="btn" data-r="${p.id}">Ripristina</button><button class="btn dan" data-d="${p.id}">Elimina</button></div>`).join(''):'<div class="empty">Il cestino è vuoto.</div>'}</div></main>`;
+ $('#bk').onclick=()=>go('home');
+ $$('[data-r]').forEach(b=>b.onclick=async()=>{const p=projects.find(x=>x.id===b.dataset.r);p.deleted=false;await DB.put(p);render()});
+ $$('[data-d]').forEach(b=>b.onclick=async()=>{if(await confirmBox('Eliminare definitivamente?','Il progetto e i suoi backup verranno cancellati per sempre.','Elimina')){await DB.del(b.dataset.d);render()}});
+ const e=$('#empt');if(e)e.onclick=async()=>{if(await confirmBox('Svuotare il cestino?','Tutti i progetti nel cestino verranno cancellati per sempre.','Svuota')){for(const p of list)await DB.del(p.id);render()}};
+}
+function renderSettings(){
+ app.innerHTML=`<header class="top"><button class="ib" id="bk">${ic('back')}</button><h1>Impostazioni</h1></header><main><div class="wrap" style="max-width:560px">
+ <div class="card">
+ <label class="f"><span>Tema</span><select class="i" id="sTheme"><option value="auto">Automatico</option><option value="light">Chiaro</option><option value="dark">Scuro</option></select></label>
+ <label class="f"><span>Dimensione testo nell'editor</span><select class="i" id="sFs"><option value="0">Automatica</option>${[13,14,15,16,17,18,20].map(n=>`<option value="${n}">${n} px</option>`).join('')}</select></label>
+ <label class="f"><span>Formato pagina PDF</span><select class="i" id="sPage"><option value="A4">A4 (Europa)</option><option value="letter">Letter (USA)</option></select></label>
+ <label class="row f"><input type="checkbox" id="sNum"> Numeri di scena</label>
+ <label class="row f"><input type="checkbox" id="sNumR"> Numeri di scena anche a destra nel PDF</label>
+ <label class="row f"><input type="checkbox" id="sBold"> Intestazioni di scena in grassetto</label>
+ <label class="row f"><input type="checkbox" id="sTitle"> Frontespizio nel PDF</label>
+ <label class="row f"><input type="checkbox" id="sNotes"> Includi le note nel PDF</label>
+ </div>
+ <h3>Dati</h3><div class="card"><p class="small muted" style="margin-top:0">Tutto è salvato nel browser di questo dispositivo. Per spostare i progetti su un altro dispositivo esporta un backup completo e importalo lì.</p>
+ <div class="row"><button class="btn" id="sExp">Esporta backup completo</button><button class="btn" id="sImp">Importa backup</button></div><p class="small muted" id="sQuota"></p></div>
+ </div></main>`;
+ $('#bk').onclick=()=>go('home');
+ const bind=(id,k,num)=>{const e=$(id);if(e.type==='checkbox'){e.checked=!!S[k];e.onchange=()=>{S[k]=e.checked;saveS()}}else{e.value=String(S[k]);e.onchange=()=>{S[k]=num?+e.value:e.value;saveS()}}};
+ bind('#sTheme','theme');bind('#sFs','fontSize',1);bind('#sPage','page');bind('#sNum','sceneNums');bind('#sNumR','numRight');bind('#sBold','boldHeads');bind('#sTitle','titleInPdf');bind('#sNotes','printNotes');
+ $('#sExp').onclick=exportAll;$('#sImp').onclick=importFile;
+ navigator.storage?.estimate?.().then(e=>{$('#sQuota').textContent=`Spazio usato: ${(e.usage/1048576).toFixed(1)} MB`}).catch(()=>{});
+}
+function help(){modal('Guida rapida',`<div class="small">
+<p><b>Invio</b> crea il blocco successivo nel tipo logico (Scena → Azione, Personaggio → Dialogo, Dialogo → Azione). Invio su un blocco vuoto cambia tipo (Azione vuota → Personaggio).</p>
+<p><b>Tab</b> (o il tasto ⇥ in basso) cambia il tipo del blocco. Su telefono usa la barra in basso.</p>
+<p>Scrivi <b>INT.</b> o <b>EST.</b> all'inizio di un'azione e diventa intestazione di scena. Scrivi <b>(</b> in un dialogo per una parentetica.</p>
+<p>Suggerimenti automatici per nomi dei personaggi, luoghi, momenti del giorno e transizioni.</p>
+<p><b>Ctrl+Z / Ctrl+Y</b> annulla e ripeti, <b>Ctrl+F</b> cerca e sostituisci.</p>
+<p>Per installarla: menu del browser → <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</p></div>`,[{label:'Chiudi',cls:'pri'}])}
+
+/* ---------- progetto ---------- */
+const TABS=[['script','Copione'],['outline','Scaletta'],['story','Soggetto'],['chars','Personaggi'],['locs','Luoghi'],['title','Frontespizio'],['stats','Statistiche'],['export','Esporta']];
+function renderProject(){
+ app.innerHTML=`<header class="top"><button class="ib" id="bk" title="Progetti">${ic('back')}</button><h1 id="ptitle">${esc(cur.title)}</h1><span id="hx" class="row" style="gap:0"></span></header>
+ <nav class="tabs">${TABS.map(([k,l])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</nav><main id="main"></main>`;
+ $('#bk').onclick=()=>{if(subId){subId=null;return render()}if(tab==='script'&&$('#ed'))syncFromDOM();saveNow();cur=null;go('home')};
+ $('#ptitle').onclick=async()=>{const t=await ask('Titolo del progetto',cur.title);if(t){if(!cur.tp.title||cur.tp.title===cur.title)cur.tp.title=t;cur.title=t;save();$('#ptitle').textContent=t}};
+ $$('[data-tab]').forEach(b=>b.onclick=()=>{if(tab==='script'&&$('#ed'))syncFromDOM();tab=b.dataset.tab;subId=null;save();render()});
+ const v={script:viewScript,outline:viewOutline,story:viewStory,chars:viewChars,locs:viewLocs,title:viewTitle,stats:viewStats,export:viewExport}[tab];v($('#main'));
+ $('.tabs .on')?.scrollIntoView({inline:'nearest',block:'nearest'});
+}
+
+/* ---------- EDITOR ---------- */
+let ed=null,undoS=[],redoS=[],lastSnap=0;
+function blockHTML(b){return`<div class="b" data-t="${b.t}" data-id="${b.id}"${b.c?` data-c="${b.c}" style="--col:${b.c}"`:''}>${b.x?esc(b.x):'<br>'}</div>`}
+function viewScript(main){
+ main.innerHTML=`<div class="edwrap"><div class="paper ${S.sceneNums?'sn':''} ${S.boldHeads?'bold':''}" id="ed" contenteditable="true" spellcheck="true" autocapitalize="sentences"></div></div>
+ <div class="tb"><div class="ac" id="acb"></div><div class="types">${TYPES.map(([k,l])=>`<button data-ty="${k}">${l}</button>`).join('')}<span class="sep"></span><button data-act="tab" title="Cambia tipo (Tab)">⇥</button><button data-act="undo">${'Annulla'}</button><button data-act="redo">Ripeti</button></div></div>`;
+ $('#hx').innerHTML=`<button class="ib" id="eSearch" title="Cerca">${ic('search')}</button><button class="ib" id="eNav" title="Scene">${ic('list')}</button>`;
+ ed=$('#ed');ed.innerHTML=cur.blocks.map(blockHTML).join('');
+ ed.addEventListener('beforeinput',onBeforeInput);
+ ed.addEventListener('input',onInput);
+ ed.addEventListener('keydown',onKey);
+ ed.addEventListener('paste',onPaste);
+ ed.addEventListener('copy',onCopy);ed.addEventListener('cut',e=>{onCopy(e);if(!e.defaultPrevented)return;pushUndo(true);document.execCommand('delete')});
+ document.onselectionchange=()=>{if(ed&&document.contains(ed))refreshUI()};
+ $$('.tb button').forEach(b=>b.addEventListener('pointerdown',e=>e.preventDefault()));
+ $$('[data-ty]').forEach(b=>b.onclick=()=>{const blk=curBlock()||ed.lastElementChild;if(!blk)return;pushUndo(true);setType(blk,b.dataset.ty);});
+ $('[data-act=tab]').onclick=()=>{const blk=curBlock();if(blk){pushUndo(true);setType(blk,TAB[blk.dataset.t])}};
+ $('[data-act=undo]').onclick=undo;$('[data-act=redo]').onclick=redo;
+ $('#eNav').onclick=sceneDrawer;$('#eSearch').onclick=searchBar;
+ if(subId){const el=ed.querySelector(`[data-id="${subId}"]`);subId=null;if(el){setTimeout(()=>{el.scrollIntoView({block:'center'});focusBlock(el,0)},30)}}
+ else if(cur.blocks.length===1&&!cur.blocks[0].x){setTimeout(()=>focusBlock(ed.firstElementChild,0),50)}
+}
+function blockOf(n){while(n&&n!==ed){if(n.nodeType===1&&n.classList.contains('b')&&n.parentNode===ed)return n;n=n.parentNode}return null}
+function curBlock(){const s=getSelection();if(!s.rangeCount)return null;return blockOf(s.getRangeAt(0).startContainer)||(s.anchorNode===ed?ed.children[Math.min(s.anchorOffset,ed.children.length-1)]:null)}
+function caretOff(blk){const s=getSelection();if(!s.rangeCount)return 0;const r=s.getRangeAt(0);const pre=document.createRange();pre.selectNodeContents(blk);try{pre.setEnd(r.startContainer,r.startOffset)}catch(e){return 0}return pre.toString().length}
+function focusBlock(blk,off){if(!blk)return;ed.focus({preventScroll:true});const s=getSelection(),r=document.createRange();const w=document.createTreeWalker(blk,NodeFilter.SHOW_TEXT);let n,rem=off??Infinity,ok=false;
+ while(n=w.nextNode()){if(rem<=n.length){r.setStart(n,rem);ok=true;break}rem-=n.length}
+ if(!ok){const last=[...blk.childNodes].filter(c=>c.nodeType===3).pop();if(last)r.setStart(last,last.length);else r.setStart(blk,0)}
+ r.collapse(true);s.removeAllRanges();s.addRange(r);refreshUI()}
+function setText(blk,x){if(x)blk.textContent=x;else blk.innerHTML='<br>'}
+function mkBlock(t,x){const d=document.createElement('div');d.className='b';d.dataset.t=t;d.dataset.id=uid();setText(d,x);return d}
+function setType(blk,t){const old=blk.dataset.t;if(old===t)return;let off=caretOff(blk);blk.dataset.t=t;
+ if(t==='pa'){const x=blk.textContent;const nx=x.replace(/^\(/,'').replace(/\)$/,'');if(nx!==x){setText(blk,nx);off=Math.max(0,off-1)}}
+ if(t!=='sh'){blk.removeAttribute('data-c');blk.style.removeProperty('--col')}
+ focusBlock(blk,off);afterChange()}
+function normalize(){let fixed=false;const s=getSelection();const cb=curBlock();const off=cb?caretOff(cb):0;
+ for(const n of [...ed.childNodes]){
+  if(n.nodeType===3){if(!n.textContent.trim()){n.remove();continue}const d=mkBlock('ac',n.textContent);n.replaceWith(d);fixed=true;continue}
+  if(n.nodeType!==1){n.remove();continue}
+  if(!n.classList.contains('b')){if(n.nodeName==='BR'){n.remove();continue}const d=mkBlock(n.dataset?.t||'ac',n.textContent);n.replaceWith(d);fixed=true;continue}
+  const kids=[...n.childNodes];const bad=kids.some(k=>k.nodeType===1&&!(k.nodeName==='BR'&&k===n.lastChild));
+  if(bad||(n.childNodes.length>1&&n.lastChild.nodeName==='BR'&&n.textContent)){const tx=n.textContent.replace(/ /g,' ');setText(n,tx);fixed=true}
+  else if(!n.firstChild){n.innerHTML='<br>'}
+ }
+ const ids=new Set();for(const n of ed.children){if(!n.dataset.id||ids.has(n.dataset.id))n.dataset.id=uid();ids.add(n.dataset.id);if(!n.dataset.t)n.dataset.t='ac'}
+ if(!ed.children.length){ed.appendChild(mkBlock('sh',''));fixed=true}
+ if(fixed&&cb&&document.contains(cb))focusBlock(cb,off);
+}
+function syncFromDOM(){if(!ed||!document.contains(ed))return;normalize();const old=new Map(cur.blocks.map(b=>[b.id,b]));
+ cur.blocks=[...ed.children].map(n=>{const o=old.get(n.dataset.id)||{};const b={...o,id:n.dataset.id,t:n.dataset.t,x:n.textContent.replace(/ /g,' ')};if(n.dataset.c)b.c=n.dataset.c;else delete b.c;if(b.t!=='sh'){delete b.c;delete b.s}return b})}
+const afterChange=debounce(()=>{syncFromDOM();save()},400);
+function snapshot(){syncFromDOM();const cb=curBlock();return{blocks:JSON.stringify(cur.blocks),id:cb?.dataset.id,off:cb?caretOff(cb):0}}
+function pushUndo(force){const t=Date.now();if(!force&&t-lastSnap<1200)return;lastSnap=t;const s=snapshot();if(undoS.length&&undoS[undoS.length-1].blocks===s.blocks)return;undoS.push(s);if(undoS.length>200)undoS.shift();redoS=[]}
+function restore(s){cur.blocks=JSON.parse(s.blocks);ed.innerHTML=cur.blocks.map(blockHTML).join('');const el=s.id&&ed.querySelector(`[data-id="${s.id}"]`);if(el)focusBlock(el,s.off);save()}
+function undo(){if(!undoS.length)return toast('Niente da annullare');const now=snapshot();const s=undoS.pop();redoS.push(now);restore(s);lastSnap=0}
+function redo(){if(!redoS.length)return;const now=snapshot();undoS.push(now);restore(redoS.pop());lastSnap=0}
+function deleteSelection(){const s=getSelection();if(s.rangeCount&&!s.isCollapsed){document.execCommand('delete');normalize()}}
+function splitAtCaret(){deleteSelection();const blk=curBlock();if(!blk)return;const x=blk.textContent.replace(/ /g,' ');const off=caretOff(blk);const t=blk.dataset.t;
+ if(!x.trim()){const nt=EMPTY_ENTER[t];if(nt!==t){setType(blk,nt);return}}
+ if(off===0&&x){const nb=mkBlock(t==='sh'?'sh':t,'');blk.before(nb);if(t==='sh'){nb.dataset.t='ac'}focusBlock(blk,0);afterChange();return}
+ const a=x.slice(0,off),b=x.slice(off);
+ setText(blk,t==='pa'?a.replace(/\)\s*$/,''):a);
+ let nt=NEXT[t];if(t==='ch'&&!a.trim())nt='ch';
+ const nb=mkBlock(nt,b);blk.after(nb);focusBlock(nb,0);nb.scrollIntoView({block:'nearest'});afterChange()}
+function onBeforeInput(e){const it=e.inputType;
+ if(it==='historyUndo'){e.preventDefault();return undo()}
+ if(it==='historyRedo'){e.preventDefault();return redo()}
+ if(it==='insertParagraph'||it==='insertLineBreak'){e.preventDefault();pushUndo(true);
+  if(it==='insertLineBreak'&&['ac','di','ly','no'].includes(curBlock()?.dataset.t)){document.execCommand('insertText',false,'\n');return}
+  splitAtCaret();return}
+ pushUndo(/delete|Paste|Drop/.test(it));
+ const blk=curBlock();if(!blk)return;const t=blk.dataset.t,x=blk.textContent;
+ if(it==='insertText'&&e.data==='('&&!x.trim()&&(t==='di'||t==='ch'||(t==='ac'&&['ch','di','pa'].includes(blk.previousElementSibling?.dataset.t)))){e.preventDefault();if(t==='ch'){const nb=mkBlock('pa','');blk.after(nb);focusBlock(nb,0)}else setType(blk,'pa');afterChange();return}
+ if(it==='insertText'&&e.data===')'&&t==='pa'&&caretOff(blk)===x.length){e.preventDefault();const nb=mkBlock('di','');blk.after(nb);focusBlock(nb,0);afterChange();return}
+}
+function onInput(){const blk=curBlock();normalize();
+ if(blk&&document.contains(blk)){const t=blk.dataset.t,x=blk.textContent;
+  if((t==='ac')&&SH_RE.test(x)&&!blk.previousElementSibling?.dataset.t?.match(/^(ch|pa)$/)){const o=caretOff(blk);blk.dataset.t='sh';focusBlock(blk,o)}
+  else if(t==='ac'&&/^(STACCO|DISSOLVENZA|CUT TO|FADE)\b.*[:.]$/.test(x)&&x===x.toUpperCase()&&x.length<40){const o=caretOff(blk);blk.dataset.t='tr';focusBlock(blk,o)}
+ }
+ afterChange();refreshUI()}
+function onKey(e){
+ if(e.key==='Tab'){e.preventDefault();const blk=curBlock();if(!blk)return;pushUndo(true);if(e.shiftKey){const rev=Object.entries(TAB).find(([k,v])=>v===blk.dataset.t);setType(blk,rev?rev[0]:'ac')}else setType(blk,TAB[blk.dataset.t]);return}
+ const mod=e.ctrlKey||e.metaKey;
+ if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
+ if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
+ if(mod&&e.key.toLowerCase()==='f'){e.preventDefault();searchBar();return}
+ if(mod&&/^[1-9]$/.test(e.key)){e.preventDefault();const blk=curBlock();if(blk){pushUndo(true);setType(blk,TYPES[+e.key-1][0])}return}
+ if(mod&&e.key==='0'){e.preventDefault();const blk=curBlock();if(blk){pushUndo(true);setType(blk,'no')}return}
+ if(e.key==='Backspace'&&!mod){const blk=curBlock();const s=getSelection();if(blk&&s.isCollapsed&&caretOff(blk)===0){const prev=blk.previousElementSibling;
+  if(!prev&&!blk.textContent){e.preventDefault();return}
+  if(prev){e.preventDefault();pushUndo(true);const px=prev.textContent,x=blk.textContent;if(!x){blk.remove();focusBlock(prev,px.length)}else if(!px){prev.remove();focusBlock(blk,0)}else{setText(prev,px+x);blk.remove();focusBlock(prev,px.length)}afterChange()}}}
+ if(e.key==='Delete'&&!mod){const blk=curBlock();const s=getSelection();if(blk&&s.isCollapsed&&caretOff(blk)===blk.textContent.length){const nx=blk.nextElementSibling;if(nx){e.preventDefault();pushUndo(true);const x=blk.textContent;setText(blk,x+nx.textContent);nx.remove();focusBlock(blk,x.length);afterChange()}}}
+ if(acList.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')&&e.altKey){e.preventDefault()}
+}
+function onCopy(e){const s=getSelection();if(!s.rangeCount||s.isCollapsed)return;const r=s.getRangeAt(0);const a=blockOf(r.startContainer),b=blockOf(r.endContainer);if(!a||!b||a===b)return;
+ syncFromDOM();const ids=[];let n=a;while(n){ids.push(n.dataset.id);if(n===b)break;n=n.nextElementSibling}
+ const bl=ids.map(id=>({...cur.blocks.find(x=>x.id===id)}));const so=caretOffAt(a,r.startContainer,r.startOffset),eo=caretOffAt(b,r.endContainer,r.endOffset);
+ bl[0].x=bl[0].x.slice(so);bl[bl.length-1].x=bl[bl.length-1].x.slice(0,eo-(bl.length===1?so:0));
+ e.clipboardData.setData('text/plain',toFountain({blocks:bl,tp:{}},true));e.preventDefault()}
+function caretOffAt(blk,node,o){const pre=document.createRange();pre.selectNodeContents(blk);try{pre.setEnd(node,o)}catch(e){return 0}return pre.toString().length}
+function onPaste(e){e.preventDefault();const txt=(e.clipboardData||window.clipboardData).getData('text/plain').replace(/\r\n?/g,'\n');if(!txt)return;pushUndo(true);deleteSelection();
+ if(!txt.includes('\n')){document.execCommand('insertText',false,txt);return}
+ const blk=curBlock()||ed.lastElementChild;const x=blk.textContent;const off=caretOff(blk);const a=x.slice(0,off),b=x.slice(off);
+ const parsed=parseFountain(txt).blocks;if(!parsed.length)return;
+ let anchor=blk;if(a){setText(blk,a)}else{anchor=blk.previousElementSibling;blk.remove()}
+ let last=null;const frag=document.createDocumentFragment();parsed.forEach(p=>{const d=mkBlock(p.t,p.x);frag.appendChild(d);last=d});
+ if(b){const d=mkBlock(parsed[parsed.length-1].t,b);frag.appendChild(d)}
+ if(anchor)anchor.after(frag);else ed.prepend(frag);
+ focusBlock(last,last.textContent.length);afterChange()}
+
+/* autocompletamento */
+let acList=[];
+function refreshUI(){const blk=curBlock();$$('.b.cur',ed).forEach(b=>b!==blk&&b.classList.remove('cur'));if(blk)blk.classList.add('cur');
+ const t=blk?.dataset.t;$$('[data-ty]').forEach(b=>b.classList.toggle('on',b.dataset.ty===t));
+ const acb=$('#acb');if(!acb)return;acList=[];
+ if(blk&&getSelection().isCollapsed&&caretOff(blk)===blk.textContent.length){const x=blk.textContent.replace(/ /g,' ');const X=x.toUpperCase();
+  if(t==='ch'){const names=new Set([...cur.characters.map(c=>c.name.toUpperCase()),...scriptCharacters(cur).map(c=>c.name)]);
+   const base=charName(x);if(x.includes('(')&&!x.includes(')')){acList=EXT_SUF.map(s=>base+' '+s)}
+   else{acList=[...names].filter(n=>n&&n.startsWith(X.trim())&&n!==X.trim()).slice(0,8);if(base&&names.has(base)&&!x.includes('('))acList.push(...EXT_SUF.slice(0,2).map(s=>base+' '+s))}
+   // suggerisci chi ha parlato prima nella scena
+   if(!x.trim()){const recent=[];let n=blk.previousElementSibling;while(n&&n.dataset.t!=='sh'){if(n.dataset.t==='ch'){const c=charName(n.textContent);if(c&&!recent.includes(c))recent.push(c)}n=n.previousElementSibling}acList=[...new Set([...recent.slice(0,3),...acList])].slice(0,8)}}
+  else if(t==='sh'){const h=parseHeading(x);
+   if(!SH_RE.test(x+' ')&&!/^(INT|EST|EXT|I\/E)/i.test(X)){acList=['INT. ','EST. ','INT./EST. '].filter(s=>s.startsWith(X)||!X)}
+   else if(!X.includes(' - ')){const locs=new Set([...cur.locations.map(l=>l.name.toUpperCase()),...scriptLocations(cur).map(l=>l.name)]);const q=h.loc;
+    acList=[...locs].filter(l=>l&&l.startsWith(q)&&l!==q).slice(0,8).map(l=>h.pre+' '+l+' - ');if(q&&!/\s$/.test(x)&&acList.length<8)acList.push(x.trim()+' - ')}
+   else{const q=X.slice(X.lastIndexOf(' - ')+3);acList=TIMES.filter(s=>s.startsWith(q)&&s!==q).map(s=>X.slice(0,X.lastIndexOf(' - ')+3)+s)}}
+  else if(t==='tr'){acList=TRANS.filter(s=>s.startsWith(X)&&s!==X)}
+ }
+ acb.innerHTML=acList.map((s,i)=>`<button data-ac="${i}">${esc(t==='sh'&&s.length>28?'…'+s.slice(-26):s)}</button>`).join('');
+ $$('[data-ac]',acb).forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>{const blk=curBlock();if(!blk)return;pushUndo(true);const v=acList[+b.dataset.ac];setText(blk,v);focusBlock(blk,v.length);afterChange();refreshUI()}})}
+
+/* pannello scene */
+function sceneDrawer(){syncFromDOM();const sc=scenes(cur);const d=document.createElement('div');d.className='drawer';
+ d.innerHTML=`<div class="sh"></div><div class="pn"><div class="row"><h2 class="grow" style="margin:0">Scene</h2><button class="ib" data-x>✕</button></div>
+ ${sc.length?sc.map((s,i)=>`<div class="scl" data-id="${s.b.id}"><span class="n">${i+1}</span><span class="dot" style="background:${s.b.c||'transparent'}"></span><div class="grow"><div class="h">${esc(s.b.x||'(senza intestazione)')}</div>${s.b.s?`<div class="small muted">${esc(s.b.s.slice(0,120))}</div>`:''}</div></div>`).join(''):'<p class="muted">Nessuna scena. Inizia un blocco con INT. o EST.</p>'}</div>`;
+ document.body.appendChild(d);d.querySelector('.sh').onclick=()=>d.remove();d.querySelector('[data-x]').onclick=()=>d.remove();
+ $$('.scl',d).forEach(r=>r.onclick=()=>{d.remove();const el=ed.querySelector(`[data-id="${r.dataset.id}"]`);if(el){el.scrollIntoView({block:'start'});focusBlock(el,el.textContent.length)}})}
+
+/* cerca e sostituisci */
+function searchBar(){if($('.search'))return $('.search input').focus();syncFromDOM();const bar=document.createElement('div');bar.className='search';
+ bar.innerHTML=`<input class="i" id="q" placeholder="Cerca"><input class="i" id="rp" placeholder="Sostituisci con"><label class="row small"><input type="checkbox" id="qc"> Maiusc.</label><button class="btn" id="qp">↑</button><button class="btn" id="qn">↓</button><button class="btn" id="qr">Sostituisci</button><button class="btn" id="qa">Tutti</button><span class="small muted" id="qi"></span><button class="ib" id="qx">✕</button>`;
+ $('#main').prepend(bar);const q=$('#q');q.focus();let hits=[],pos=-1;
+ const find=()=>{syncFromDOM();hits=[];const s=q.value;if(!s){$('#qi').textContent='';return}const cs=$('#qc').checked;const S2=cs?s:s.toLowerCase();
+  cur.blocks.forEach(b=>{const x=cs?b.x:b.x.toLowerCase();let i=x.indexOf(S2);while(i>=0){hits.push({id:b.id,i,l:s.length});i=x.indexOf(S2,i+S2.length)}});
+  $('#qi').textContent=hits.length?`${Math.max(pos,0)+1}/${hits.length}`:'0 risultati'};
+ const show=k=>{if(!hits.length)return;pos=(k+hits.length)%hits.length;const h=hits[pos];const el=ed.querySelector(`[data-id="${h.id}"]`);if(!el)return;
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n,rem=h.i;const r=document.createRange();while(n=w.nextNode()){if(rem<=n.length){r.setStart(n,rem);r.setEnd(n,Math.min(n.length,rem+h.l));break}rem-=n.length}
+  const s=getSelection();s.removeAllRanges();s.addRange(r);el.scrollIntoView({block:'center'});$('#qi').textContent=`${pos+1}/${hits.length}`};
+ q.oninput=()=>{pos=-1;find()};$('#qc').onchange=q.oninput;
+ q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find();show(pos+1)}};
+ $('#qn').onclick=()=>{find();show(pos+1)};$('#qp').onclick=()=>{find();show(pos-1)};
+ $('#qr').onclick=()=>{if(pos<0){find();show(0);return}const h=hits[pos];const el=ed.querySelector(`[data-id="${h.id}"]`);if(!el)return;pushUndo(true);const x=el.textContent;setText(el,x.slice(0,h.i)+$('#rp').value+x.slice(h.i+h.l));syncFromDOM();save();const p=pos;find();show(p)};
+ $('#qa').onclick=()=>{find();if(!hits.length)return;pushUndo(true);const s=q.value,cs=$('#qc').checked;const re=new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),cs?'g':'gi');let n=0;
+  $$('.b',ed).forEach(el=>{const x=el.textContent;const y=x.replace(re,()=>{n++;return $('#rp').value});if(y!==x)setText(el,y)});syncFromDOM();save();toast(`${n} sostituzioni`);find()};
+ $('#qx').onclick=()=>bar.remove()}
+
+/* ---------- SCALETTA ---------- */
+function viewOutline(main){$('#hx').innerHTML='';const ch=chunks(cur);const sc=ch.filter(c=>c.head);
+ main.innerHTML=`<div class="wrap"><div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Scaletta · ${sc.length} scene</h2><button class="btn pri" id="oAdd">+ Scena</button></div>
+ ${sc.length?`<div style="display:flex;flex-direction:column;gap:10px">${sc.map((c,i)=>{const b=c.head;const prev=c.blocks.filter(x=>x.t==='ac').map(x=>x.x).join(' ').slice(0,160);const who=[...new Set(c.blocks.filter(x=>x.t==='ch').map(x=>charName(x.x)).filter(Boolean))];
+ return`<div class="card scard" style="--col:${b.c||'var(--line)'}" data-id="${b.id}"><div class="row"><span class="muted" style="font-variant-numeric:tabular-nums">${i+1}</span><input class="i h grow" data-f="x" value="${esc(b.x)}" placeholder="INT. LUOGO - GIORNO" style="text-transform:uppercase;padding:6px 8px"></div>
+ <textarea class="i" data-f="s" placeholder="Cosa succede in questa scena…" style="margin-top:8px">${esc(b.s||'')}</textarea>
+ ${prev?`<div class="small muted" style="margin-top:6px">${esc(prev)}${prev.length>=160?'…':''}</div>`:''}
+ ${who.length?`<div style="margin-top:6px">${who.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}
+ <div class="row" style="margin-top:8px"><div class="colors grow">${COLORS.map(col=>`<button data-col="${col}" class="${(b.c||'')===col?'on':''}" style="background:${col||'transparent'}" title="Colore">${col?'':'∅'}</button>`).join('')}</div>
+ <button class="ib" data-mv="-1" title="Sposta su">${ic('up')}</button><button class="ib" data-mv="1" title="Sposta giù">${ic('down')}</button><button class="ib" data-open title="Apri nel copione">${ic('go')}</button><button class="ib" data-del title="Elimina scena">${ic('trash')}</button></div></div>`}).join('')}</div>`
+ :'<div class="empty">Nessuna scena ancora. Aggiungine una qui o scrivi INT./EST. nel copione.</div>'}</div>`;
+ $('#oAdd').onclick=async()=>{const x=await ask('Nuova scena','INT. ','INT. LUOGO - GIORNO');if(x===null)return;cur.blocks.push({id:uid(),t:'sh',x:x.toUpperCase()},{id:uid(),t:'ac',x:''});save();render()};
+ $$('.scard').forEach(card=>{const b=cur.blocks.find(x=>x.id===card.dataset.id);
+  $$('[data-f]',card).forEach(inp=>inp.oninput=()=>{b[inp.dataset.f]=inp.dataset.f==='x'?inp.value.toUpperCase():inp.value;save()});
+  $$('[data-col]',card).forEach(btn=>btn.onclick=()=>{if(btn.dataset.col)b.c=btn.dataset.col;else delete b.c;card.style.setProperty('--col',b.c||'var(--line)');$$('[data-col]',card).forEach(x=>x.classList.toggle('on',x===btn));save()});
+  $$('[data-mv]',card).forEach(btn=>btn.onclick=()=>{const all=chunks(cur);const i=all.findIndex(c=>c.head&&c.head.id===b.id);const j=i+ +btn.dataset.mv;if(j<1||j>=all.length)return;[all[i],all[j]]=[all[j],all[i]];cur.blocks=all.flatMap(c=>c.blocks);save();render();setTimeout(()=>$(`.scard[data-id="${b.id}"]`)?.scrollIntoView({block:'center'}),10)});
+  $('[data-open]',card).onclick=()=>{tab='script';render();subId=null;const el=ed.querySelector(`[data-id="${b.id}"]`);if(el){el.scrollIntoView({block:'start'});focusBlock(el,el.textContent.length)}};
+  $('[data-del]',card).onclick=async()=>{if(!await confirmBox('Eliminare la scena?','La scena e tutto il suo contenuto verranno rimossi dal copione.','Elimina'))return;const all=chunks(cur);cur.blocks=all.filter(c=>!(c.head&&c.head.id===b.id)).flatMap(c=>c.blocks);if(!cur.blocks.length)cur.blocks=[{id:uid(),t:'sh',x:''}];save();render()};
+ })}
+
+/* ---------- SOGGETTO ---------- */
+function viewStory(main){$('#hx').innerHTML='';const f=[['logline','Logline','In una frase: chi vuole cosa, cosa lo ostacola, cosa rischia.',0],['synopsisShort','Sinossi breve','Un paragrafo.',0],['synopsis','Sinossi','La storia completa in poche pagine.',1],['treatment','Trattamento','La storia scena per scena, al presente.',1],['research','Ricerca e appunti','Fonti, idee, riferimenti, musiche…',1]];
+ main.innerHTML=`<div class="wrap" style="max-width:760px">${f.map(([k,l,ph,big])=>`<label class="f"><span><b style="color:var(--ink);font-size:15px">${l}</b> <span class="muted" id="wc_${k}"></span></span><textarea class="i ${big?'big':''}" data-k="${k}" placeholder="${esc(ph)}">${esc(cur[k])}</textarea></label>`).join('')}
+ <div class="row"><button class="btn" id="tGen">Genera trattamento dalla scaletta</button><button class="btn" id="tPdf">PDF soggetto e trattamento</button></div></div>`;
+ const upd=k=>{const e=$('#wc_'+k);if(e)e.textContent=cur[k]?`· ${wc(cur[k])} parole`:''};
+ $$('[data-k]',main).forEach(t=>{upd(t.dataset.k);t.oninput=()=>{cur[t.dataset.k]=t.value;upd(t.dataset.k);save()}});
+ $('#tGen').onclick=async()=>{const sc=scenes(cur);if(!sc.length)return toast('Nessuna scena');if(cur.treatment&&!await confirmBox('Sostituire il trattamento?','Il testo attuale del trattamento verrà sostituito.','Sostituisci',false))return;
+  cur.treatment=sc.map((s,i)=>`${i+1}. ${s.b.x.toUpperCase()}\n${s.b.s||s.blocks.filter(b=>b.t==='ac').map(b=>b.x).join(' ').slice(0,400)}`).join('\n\n');save();render()};
+ $('#tPdf').onclick=()=>printDoc(storyDoc())}
+
+/* ---------- PERSONAGGI ---------- */
+const CFIELDS=[['Informazioni di base',[['role','Ruolo','sel'],['age','Età'],['gender','Genere'],['job','Professione'],['origin','Provenienza'],['quote','Frase tipica']]],
+ ['Aspetto',[['look','Aspetto fisico','ta'],['eyes','Occhi'],['hair','Capelli'],['height','Altezza e corporatura'],['style','Abbigliamento e stile','ta'],['marks','Tratti distintivi']]],
+ ['Biografia',[['bio','Storia personale','ta'],['family','Famiglia e relazioni','ta'],['past','Evento importante del passato','ta']]],
+ ['Psicologia',[['want','Obiettivo (cosa vuole)','ta'],['need','Bisogno (cosa gli serve davvero)','ta'],['fear','Paura più grande'],['flaw','Difetto'],['strength','Punto di forza'],['values','Valori e convinzioni','ta'],['arc','Arco di trasformazione','ta']]],
+ ['Note',[['notes','Note libere','ta']]]];
+function viewChars(main){$('#hx').innerHTML='';
+ if(subId){return charDetail(main,cur.characters.find(c=>c.id===subId))}
+ const stats=new Map(scriptCharacters(cur).map(c=>[c.name,c]));const missing=[...stats.keys()].filter(n=>!cur.characters.some(c=>c.name.toUpperCase()===n));
+ main.innerHTML=`<div class="wrap"><div class="row" style="margin-bottom:12px"><h2 class="grow" style="margin:0">Personaggi</h2>${missing.length?`<button class="btn" id="cImp">Aggiungi dal copione (${missing.length})</button>`:''}<button class="btn pri" id="cAdd">+ Personaggio</button></div>
+ ${cur.characters.length?`<div class="grid">${cur.characters.map(c=>{const s=stats.get(c.name.toUpperCase());return`<div class="card ccard" data-id="${c.id}"><div class="av">${c.photo?`<img src="${esc(c.photo)}" alt="">`:esc((c.name[0]||'?').toUpperCase())}</div><div class="grow"><div class="nm">${esc(c.name)}</div><div class="small muted">${esc(c.role||'')}${c.age?' · '+esc(c.age):''}</div><div class="small muted">${s?`${s.lines} battute · ${s.scenes.size} scene`:'non presente nel copione'}</div></div></div>`}).join('')}</div>`:'<div class="empty">Nessun personaggio. Creane uno o importali dal copione.</div>'}
+ ${missing.length?`<h3>Nel copione ma senza scheda</h3><div>${missing.map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div>`:''}</div>`;
+ $('#cAdd').onclick=async()=>{const n=await ask('Nuovo personaggio','','Nome');if(!n)return;if(cur.characters.some(c=>c.name.toUpperCase()===n.trim().toUpperCase()))return toast('Esiste già un personaggio con questo nome');const c={id:uid(),name:n.trim()};cur.characters.push(c);save();subId=c.id;render()};
+ const ci=$('#cImp');if(ci)ci.onclick=()=>{missing.forEach(n=>cur.characters.push({id:uid(),name:n.charAt(0)+n.slice(1).toLowerCase()}));save();render()};
+ $$('.ccard').forEach(c=>c.onclick=()=>{subId=c.dataset.id;render()})}
+function charDetail(main,c){if(!c){subId=null;return render()}const s=scriptCharacters(cur).find(x=>x.name===c.name.toUpperCase());
+ const lines=[];let last=null;cur.blocks.forEach((b,i)=>{if(b.t==='ch')last=charName(b.x)===c.name.toUpperCase()?b:null;else if(b.t==='di'&&last)lines.push(b);else if(b.t!=='pa')last=null});
+ const field=([k,l,ty])=>ty==='ta'?`<label class="f"><span>${l}</span><textarea class="i" data-k="${k}">${esc(c[k]||'')}</textarea></label>`:ty==='sel'?`<label class="f"><span>${l}</span><select class="i" data-k="${k}"><option value=""></option>${ROLES.map(r=>`<option ${c[k]===r?'selected':''}>${r}</option>`).join('')}</select></label>`:`<label class="f"><span>${l}</span><input class="i" data-k="${k}" value="${esc(c[k]||'')}"></label>`;
+ main.innerHTML=`<div class="wrap" style="max-width:720px"><button class="btn" id="cBack">← Tutti i personaggi</button>
+ <div class="row" style="margin:16px 0;gap:16px"><button class="av big" id="cPh" style="border:0;cursor:pointer" title="Cambia foto">${c.photo?`<img src="${esc(c.photo)}" alt="">`:esc((c.name[0]||'?').toUpperCase())}</button>
+ <div class="grow"><input class="i" id="cName" value="${esc(c.name)}" style="font-size:22px;font-weight:700;font-family:'Courier Prime',monospace;text-transform:uppercase"><div class="small muted" style="margin-top:6px">${s?`${s.lines} battute · ${s.words} parole · ${s.scenes.size} scene · prima apparizione scena ${s.first||'—'}`:'Non ancora presente nel copione'}</div>
+ <div class="row" style="margin-top:6px">${c.photo?'<button class="btn small" id="cPhX">Rimuovi foto</button>':''}<button class="btn dan small" id="cDel">Elimina</button></div></div></div>
+ ${CFIELDS.map(([t,fs],i)=>`<details class="sec" ${i===0?'open':''}><summary>${t}</summary>${fs.map(field).join('')}</details>`).join('')}
+ <details class="sec"><summary>Battute (${lines.length})</summary>${lines.length?lines.map(b=>`<p class="small" style="font-family:'Courier Prime',monospace;cursor:pointer" data-go="${b.id}">${esc(b.x)}</p>`).join(''):'<p class="muted small">Nessuna battuta.</p>'}</details></div>`;
+ $('#cBack').onclick=()=>{subId=null;render()};
+ $$('[data-k]',main).forEach(e=>e.oninput=e.onchange=()=>{c[e.dataset.k]=e.value;save()});
+ const nm=$('#cName');const oldName=c.name;nm.onchange=async()=>{const n=nm.value.trim();if(!n){nm.value=c.name;return}if(cur.characters.some(x=>x!==c&&x.name.toUpperCase()===n.toUpperCase())){toast('Nome già usato');nm.value=c.name;return}
+  const O=c.name.toUpperCase();const used=cur.blocks.some(b=>b.t==='ch'&&charName(b.x)===O);c.name=n;
+  if(used&&O!==n.toUpperCase()&&await confirmBox('Aggiornare il copione?',`Rinominare ${O} in ${n.toUpperCase()} in tutte le battute?`,'Aggiorna',false)){cur.blocks.forEach(b=>{if(b.t==='ch'&&charName(b.x)===O)b.x=b.x.toUpperCase().replace(O,n.toUpperCase())})}
+  save();render()};
+ $('#cPh').onclick=async()=>{const d=await pickImage();if(d){c.photo=d;save();render()}};
+ const px=$('#cPhX');if(px)px.onclick=()=>{delete c.photo;save();render()};
+ $('#cDel').onclick=async()=>{if(await confirmBox('Eliminare la scheda?','La scheda del personaggio verrà eliminata. Il copione non cambia.','Elimina')){cur.characters=cur.characters.filter(x=>x!==c);subId=null;save();render()}};
+ $$('[data-go]',main).forEach(p=>p.onclick=()=>{subId=p.dataset.go;tab='script';render()})}
+
+/* ---------- LUOGHI ---------- */
+function viewLocs(main){$('#hx').innerHTML='';const sl=new Map(scriptLocations(cur).map(l=>[l.name,l]));
+ if(subId){const l=cur.locations.find(x=>x.id===subId);if(!l){subId=null;return render()}const s=sl.get(l.name.toUpperCase());
+  main.innerHTML=`<div class="wrap" style="max-width:720px"><button class="btn" id="lBack">← Tutti i luoghi</button>
+  <div class="row" style="margin:16px 0;gap:16px"><button class="av big" id="lPh" style="border:0;border-radius:14px;cursor:pointer">${l.photo?`<img src="${esc(l.photo)}" alt="">`:'⌂'}</button><div class="grow"><input class="i" id="lName" value="${esc(l.name)}" style="font-size:20px;font-weight:700;font-family:'Courier Prime',monospace;text-transform:uppercase"><div class="small muted" style="margin-top:6px">${s?`Scene: ${s.scenes.join(', ')} · ${[...s.ie].join(', ')}`:'Non usato nel copione'}</div><div class="row" style="margin-top:6px"><button class="btn dan small" id="lDel">Elimina</button></div></div></div>
+  ${[['desc','Descrizione'],['mood','Atmosfera, luce, suoni'],['address','Location reale / indirizzo'],['notes','Note di produzione']].map(([k,t])=>`<label class="f"><span>${t}</span><textarea class="i" data-k="${k}">${esc(l[k]||'')}</textarea></label>`).join('')}</div>`;
+  $('#lBack').onclick=()=>{subId=null;render()};$$('[data-k]',main).forEach(e=>e.oninput=()=>{l[e.dataset.k]=e.value;save()});
+  $('#lName').onchange=e=>{const O=l.name.toUpperCase(),N=e.target.value.trim().toUpperCase();if(!N)return;l.name=e.target.value.trim();cur.blocks.forEach(b=>{if(b.t==='sh'&&parseHeading(b.x).loc===O)b.x=b.x.toUpperCase().replace(O,N)});save()};
+  $('#lPh').onclick=async()=>{const d=await pickImage();if(d){l.photo=d;save();render()}};
+  $('#lDel').onclick=async()=>{if(await confirmBox('Eliminare il luogo?','La scheda verrà eliminata. Il copione non cambia.','Elimina')){cur.locations=cur.locations.filter(x=>x!==l);subId=null;save();render()}};return}
+ const missing=[...sl.keys()].filter(n=>!cur.locations.some(l=>l.name.toUpperCase()===n));
+ main.innerHTML=`<div class="wrap"><div class="row" style="margin-bottom:12px"><h2 class="grow" style="margin:0">Luoghi</h2>${missing.length?`<button class="btn" id="lImp">Aggiungi dal copione (${missing.length})</button>`:''}<button class="btn pri" id="lAdd">+ Luogo</button></div>
+ ${cur.locations.length?`<div class="grid">${cur.locations.map(l=>{const s=sl.get(l.name.toUpperCase());return`<div class="card ccard" data-id="${l.id}"><div class="av" style="border-radius:12px">${l.photo?`<img src="${esc(l.photo)}" alt="">`:'⌂'}</div><div class="grow"><div class="nm">${esc(l.name)}</div><div class="small muted">${s?`${s.scenes.length} scene · ${[...s.ie].join(', ')}`:'non usato'}</div>${l.desc?`<div class="small muted">${esc(l.desc.slice(0,70))}</div>`:''}</div></div>`}).join('')}</div>`:'<div class="empty">Nessun luogo. Creane uno o importali dalle intestazioni di scena.</div>'}
+ ${missing.length?`<h3>Nel copione ma senza scheda</h3><div>${missing.map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div>`:''}</div>`;
+ $('#lAdd').onclick=async()=>{const n=await ask('Nuovo luogo','','Nome');if(!n)return;const l={id:uid(),name:n.trim().toUpperCase()};cur.locations.push(l);save();subId=l.id;render()};
+ const li=$('#lImp');if(li)li.onclick=()=>{missing.forEach(n=>cur.locations.push({id:uid(),name:n}));save();render()};
+ $$('.ccard').forEach(c=>c.onclick=()=>{subId=c.dataset.id;render()})}
+
+/* ---------- FRONTESPIZIO ---------- */
+function viewTitle(main){$('#hx').innerHTML='';const tp=cur.tp;
+ const F=[['title','Titolo'],['credit','Dicitura (es. Scritto da, Soggetto e sceneggiatura di)'],['author','Autori'],['source','Tratto da (opzionale)'],['contact','Contatti (in basso a sinistra)','ta'],['draft','Versione / stesura (in basso a destra)'],['date','Data']];
+ main.innerHTML=`<div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:start"><div>${F.map(([k,l,ta])=>ta?`<label class="f"><span>${l}</span><textarea class="i" data-k="${k}" style="min-height:80px">${esc(tp[k])}</textarea></label>`:`<label class="f"><span>${l}</span><input class="i" data-k="${k}" value="${esc(tp[k])}"></label>`).join('')}</div><div id="tpv"></div></div>`;
+ const pv=()=>{$('#tpv').innerHTML=`<div class="tp"><div class="c t">${esc(tp.title||cur.title)}</div><div class="c" style="margin-top:2em">${esc(tp.credit)}</div><div class="c" style="margin-top:1em;white-space:pre-wrap">${esc(tp.author)}</div>${tp.source?`<div class="c" style="margin-top:2em;white-space:pre-wrap">${esc(tp.source)}</div>`:''}<div class="bt"><span>${esc(tp.contact)}</span><span style="text-align:right">${esc([tp.draft,tp.date].filter(Boolean).join('\n'))}</span></div></div>`};pv();
+ $$('[data-k]',main).forEach(e=>e.oninput=()=>{tp[e.dataset.k]=e.value;pv();save()})}
+
+/* ---------- STATISTICHE ---------- */
+function viewStats(main){$('#hx').innerHTML='';const p=cur;const sc=scenes(p);const allText=p.blocks.filter(b=>b.t!=='no').map(b=>b.x).join('\n');
+ const words=wc(allText),chars=allText.replace(/\n/g,'').length,charsNS=allText.replace(/\s/g,'').length;
+ const dlg=p.blocks.filter(b=>b.t==='di'),act=p.blocks.filter(b=>b.t==='ac');const dw=dlg.reduce((a,b)=>a+wc(b.x),0),aw=act.reduce((a,b)=>a+wc(b.x),0);
+ const pg=pages(p);const cs=scriptCharacters(p);const ls=scriptLocations(p).sort((a,b)=>b.scenes.length-a.scenes.length);
+ const ie={INT:0,EST:0,'INT/EST':0},tm={};sc.forEach(s=>{const h=parseHeading(s.b.x);if(h.ie)ie[h.ie]++;if(h.time)tm[h.time]=(tm[h.time]||0)+1});
+ const bars=(arr,max)=>`<div class="bars">${arr.map(([l,v,t])=>`<div class="bar"><span class="l" title="${esc(l)}">${esc(l)}</span><span class="tr"><i style="width:${max?Math.round(v/max*100):0}%"></i></span><span class="v">${t??v}</span></div>`).join('')}</div>`;
+ const lens=sc.map((s,i)=>[`${i+1}. ${parseHeading(s.b.x).loc||'—'}`,lineCount({blocks:s.blocks})]);const maxL=Math.max(1,...lens.map(x=>x[1]));
+ main.innerHTML=`<div class="wrap"><h2>Statistiche</h2><div class="kpis">
+ <div class="kpi"><b>${pg}</b><span>pagine stimate</span></div><div class="kpi"><b>≈ ${Math.round(pg)}′</b><span>durata (1 pag. ≈ 1 min)</span></div>
+ <div class="kpi"><b>${sc.length}</b><span>scene</span></div><div class="kpi"><b>${words.toLocaleString('it')}</b><span>parole</span></div>
+ <div class="kpi"><b>${chars.toLocaleString('it')}</b><span>caratteri con spazi</span></div><div class="kpi"><b>${charsNS.toLocaleString('it')}</b><span>caratteri senza spazi</span></div>
+ <div class="kpi"><b>${dlg.length}</b><span>battute di dialogo</span></div><div class="kpi"><b>${dw+aw?Math.round(dw/(dw+aw)*100):0}%</b><span>dialogo sul totale</span></div></div>
+ <h3>Battute per personaggio</h3>${cs.length?bars(cs.slice(0,25).map(c=>[c.name,c.lines,`${c.lines}`]),cs[0].lines):'<p class="muted">Nessun dialogo.</p>'}
+ ${cs.length?`<h3>Dettaglio personaggi</h3><div class="card" style="padding:4px 10px;overflow-x:auto"><table class="t"><tr><th>Nome</th><th class="n">Battute</th><th class="n">Parole</th><th class="n">Scene</th><th class="n">Entra</th></tr>${cs.map(c=>`<tr><td style="font-family:'Courier Prime',monospace">${esc(c.name)}</td><td class="n">${c.lines}</td><td class="n">${c.words}</td><td class="n">${c.scenes.size}</td><td class="n">${c.first||'—'}</td></tr>`).join('')}</table></div>`:''}
+ <h3>Interni ed esterni</h3>${bars(Object.entries(ie).filter(x=>x[1]),sc.length)}
+ ${Object.keys(tm).length?`<h3>Momento del giorno</h3>${bars(Object.entries(tm).sort((a,b)=>b[1]-a[1]),sc.length)}`:''}
+ ${ls.length?`<h3>Luoghi più usati</h3>${bars(ls.slice(0,20).map(l=>[l.name,l.scenes.length]),ls[0].scenes.length)}`:''}
+ ${lens.length?`<h3>Lunghezza delle scene (in pagine)</h3>${bars(lens.map(([l,v])=>[l,v,(v/54).toFixed(1)]),maxL)}`:''}
+ </div>`}
+
+/* ---------- ESPORTA ---------- */
+async function viewExport(main){$('#hx').innerHTML='';const bs=(await DB.backups(cur.id)).sort((a,b)=>b.date-a.date);
+ main.innerHTML=`<div class="wrap" style="max-width:720px"><h2>Esporta</h2><div class="card"><div class="row">
+ <button class="btn pri" id="xPdf">PDF copione</button><button class="btn" id="xFtn">Fountain (.fountain)</button><button class="btn" id="xFdx">Final Draft (.fdx)</button><button class="btn" id="xTxt">Testo (.txt)</button><button class="btn" id="xStory">PDF soggetto e trattamento</button><button class="btn" id="xJson">Backup progetto (.json)</button></div>
+ <p class="small muted">Il PDF si crea con la stampa del browser: scegli <b>Salva come PDF</b> e, su computer, disattiva «Intestazioni e piè di pagina». Formato, numeri di scena e frontespizio si cambiano nelle Impostazioni.</p></div>
+ <h3>Importa nel progetto</h3><div class="card"><p class="small muted" style="margin-top:0">Sostituisce il copione di questo progetto con un file Fountain, Final Draft o testo. Prima viene creato un backup.</p><button class="btn" id="xImp">Importa e sostituisci copione</button></div>
+ <h3>Backup automatici</h3><div class="card"><p class="small muted" style="margin-top:0">Una copia ogni 10 minuti di lavoro, ultime 40 conservate.</p><button class="btn" id="xBk">Crea backup ora</button>
+ <div style="margin-top:10px">${bs.length?bs.map(b=>`<div class="row" style="border-top:1px solid var(--line);padding:8px 0"><div class="grow small">${fmtDate(b.date)} · ${b.pages} pag.${b.manual?' · manuale':''}</div><button class="btn small" data-rs="${b.bid}">Ripristina</button></div>`).join(''):'<p class="muted small">Ancora nessun backup.</p>'}</div></div></div>`;
+ $('#xPdf').onclick=()=>printScript(cur);$('#xStory').onclick=()=>printDoc(storyDoc());
+ $('#xFtn').onclick=()=>download(safeName(cur.title)+'.fountain',toFountain(cur));
+ $('#xTxt').onclick=()=>download(safeName(cur.title)+'.txt',toPlain(cur));
+ $('#xFdx').onclick=()=>download(safeName(cur.title)+'.fdx',toFDX(cur),'application/xml');
+ $('#xJson').onclick=()=>download(safeName(cur.title)+'.copione.json',JSON.stringify({app:'copione',v:1,projects:[cur]}),'application/json');
+ $('#xBk').onclick=async()=>{await autoBackup(true);toast('Backup creato');render()};
+ $('#xImp').onclick=async()=>{const f=await pickFile('.fountain,.spmd,.txt,.fdx,text/plain');if(!f)return;const t=await readText(f);const r=/\.fdx$/i.test(f.name)?parseFDX(t):parseFountain(t);if(!r.blocks.length)return toast('Nessun contenuto riconosciuto');
+  if(!await confirmBox('Sostituire il copione?',`Verranno importati ${r.blocks.length} blocchi. Il copione attuale finisce in un backup.`,'Importa',false))return;await autoBackup(true);cur.blocks=r.blocks;Object.entries(r.tp).forEach(([k,v])=>{if(v)cur.tp[k]=v});undoS=[];await saveNow();toast('Copione importato');tab='script';render()};
+ $$('[data-rs]').forEach(b=>b.onclick=async()=>{const bk=bs.find(x=>x.bid==b.dataset.rs);if(!await confirmBox('Ripristinare questo backup?',`Il progetto torna alla versione del ${fmtDate(bk.date)}. Lo stato attuale viene salvato in un nuovo backup.`,'Ripristina',false))return;await autoBackup(true);const p=fixProject(JSON.parse(bk.data));p.id=cur.id;cur=p;undoS=[];await saveNow();toast('Ripristinato');render()})}
+
+/* ---------- formati ---------- */
+function toFountain(p,bodyOnly){const out=[];const tp=p.tp||{};
+ if(!bodyOnly){const kv=[['Title',tp.title||p.title],['Credit',tp.credit],['Author',tp.author],['Source',tp.source],['Draft date',[tp.draft,tp.date].filter(Boolean).join(' ')],['Contact',tp.contact]].filter(x=>x[1]);
+  if(kv.length){kv.forEach(([k,v])=>{const ls=String(v).split('\n');out.push(ls.length>1?`${k}:\n`+ls.map(l=>'   '+l).join('\n'):`${k}: ${v}`)});out.push('')}}
+ let prev=null;for(const b of p.blocks){const x=b.x.trim();const tight=['pa','di','ly'].includes(b.t)&&prev&&['ch','pa','di','ly'].includes(prev);if(prev&&!tight)out.push('');
+  switch(b.t){case'sh':{const u=x.toUpperCase();out.push((/^(INT|EXT|EST|I\/E|INT\.\/EXT)[\.\s]/.test(u)?u:'.'+u)+(b.c?'':''));if(b.s){out.push('');out.push('= '+b.s.replace(/\n/g,' '))}break}
+   case'ch':out.push(/[A-Z]/.test(charName(x).replace(/[^A-Z]/g,''))&&/^[A-Z]/.test(charName(x))?x.toUpperCase():'@'+x.toUpperCase());break
+   case'pa':out.push('('+x.replace(/^\(|\)$/g,'')+')');break
+   case'di':out.push(x.split('\n').map(l=>l||'  ').join('\n'));break
+   case'ly':out.push(x.split('\n').map(l=>'~'+l).join('\n'));break
+   case'tr':out.push(/TO:$/.test(x.toUpperCase())?x.toUpperCase():'> '+x.toUpperCase());break
+   case'ct':out.push('>'+x+'<');break
+   case'no':out.push('[['+x+']]');break
+   case'sht':out.push('!'+x.toUpperCase());break
+   default:{const lines=x.split('\n');out.push(lines.map(l=>(l&&l===l.toUpperCase()&&/[A-Z]/.test(l))||/^(INT|EXT|EST)[\.\s]/i.test(l)||/^[\.>@~=#!]/.test(l)?'!'+l:l).join('\n'))}}
+  prev=b.t}
+ return out.join('\n')+'\n'}
+function toPlain(p){return toFountain(p,true).replace(/^[!@.>]\s?/gm,'').replace(/^~/gm,'').replace(/<$/gm,'').replace(/^= .*\n?/gm,'')}
+function parseFountain(src){src=src.replace(/\r\n?/g,'\n').replace(/\/\*[\s\S]*?\*\//g,'');const tp={};let body=src;
+ const first=src.split('\n\n')[0];if(/^(title|credit|author|authors|source|draft date|date|contact|copyright|notes)\s*:/im.test(first.split('\n')[0])){body=src.slice(first.length).replace(/^\n+/,'');
+  let key=null;const map={title:'title',credit:'credit',author:'author',authors:'author',source:'source','draft date':'draft',date:'date',contact:'contact'};
+  first.split('\n').forEach(l=>{const m=l.match(/^([A-Za-z ]+):\s*(.*)$/);if(m&&!/^\s/.test(l)){key=map[m[1].toLowerCase().trim()]||null;if(key)tp[key]=m[2].trim()}else if(key){tp[key]=(tp[key]?tp[key]+'\n':'')+l.trim()}});
+  if(tp.title)tp.title=tp.title.replace(/[_*]/g,'')}
+ const L=body.split('\n');const blocks=[];const push=(t,x)=>blocks.push({id:uid(),t,x});let i=0;
+ const blank=k=>k<0||k>=L.length||!L[k].trim();
+ while(i<L.length){let l=L[i];const tl=l.trim();if(!tl){i++;continue}
+  if(/^\[\[[\s\S]*\]\]$/.test(tl)){push('no',tl.slice(2,-2).trim());i++;continue}
+  if(/^\[\[/.test(tl)){let t=tl.slice(2);i++;while(i<L.length&&!L[i].includes(']]')){t+='\n'+L[i];i++}if(i<L.length){t+='\n'+L[i].split(']]')[0];i++}push('no',t.trim());continue}
+  if(/^#/.test(tl)){i++;continue}
+  if(/^=(?!==)/.test(tl)){const s=tl.replace(/^=\s*/,'');const lh=[...blocks].reverse().find(b=>b.t==='sh');if(lh)lh.s=(lh.s?lh.s+'\n':'')+s;i++;continue}
+  if(/^={3,}$/.test(tl)){i++;continue}
+  if(blank(i-1)&&(/^\.[^.]/.test(tl)||SH_RE.test(tl+' '))&&blank(i+1)){let x=tl.replace(/^\./,'').replace(/\s*#[^#]+#\s*$/,'');push('sh',x.toUpperCase());i++;continue}
+  if(/^>.*<$/.test(tl)){push('ct',tl.slice(1,-1).trim());i++;continue}
+  if(/^>/.test(tl)){push('tr',tl.slice(1).trim());i++;continue}
+  if(blank(i-1)&&blank(i+1)&&tl===tl.toUpperCase()&&/[A-Z]/.test(tl)&&/(TO:|A:|IN:)$/.test(tl)){push('tr',tl);i++;continue}
+  if(/^~/.test(tl)){const ls=[];while(i<L.length&&/^~/.test(L[i].trim())){ls.push(L[i].trim().slice(1).trim());i++}push('ly',ls.join('\n'));continue}
+  if(/^!/.test(tl)){const ls=[];while(i<L.length&&L[i].trim()){ls.push(L[i].replace(/^\s*!/,''));i++}push('ac',ls.join('\n'));continue}
+  const isChar=(/^@/.test(tl)||(tl===tl.toUpperCase()&&/\p{Lu}/u.test(tl.replace(/\(.*?\)/g,''))&&!/[.!?:]$/.test(tl.replace(/\s*\^$/,'')))||(tl===tl.toUpperCase()&&/\p{Lu}/u.test(tl)&&/\)$/.test(tl)))&&blank(i-1)&&!blank(i+1)&&tl.length<50;
+  if(isChar){push('ch',tl.replace(/^@/,'').replace(/\s*\^$/,''));i++;let d=[];
+   while(i<L.length&&(L[i].trim()||L[i]==='  ')){const t=L[i].trim();if(/^\(.*\)$/.test(t)){if(d.length){push('di',d.join('\n'));d=[]}push('pa',t.slice(1,-1))}else if(/^~/.test(t)){if(d.length){push('di',d.join('\n'));d=[]}push('ly',t.slice(1).trim())}else d.push(t);i++}
+   if(d.length)push('di',d.join('\n'));continue}
+  const ls=[];while(i<L.length&&L[i].trim()){ls.push(L[i].replace(/^\s+/,m=>m.length>2?'':''));i++}push('ac',ls.join('\n').replace(/\*\*|\*|_/g,''))}
+ return{blocks,tp}}
+function toFDX(p){const X=s=>esc(s);const TT={sh:'Scene Heading',ac:'Action',ch:'Character',pa:'Parenthetical',di:'Dialogue',tr:'Transition',sht:'Shot',ct:'Action',ly:'Dialogue',no:'Action'};
+ const par=b=>{const x=b.t==='pa'?'('+b.x.replace(/^\(|\)$/g,'')+')':b.x;const extra=b.t==='ct'?' Alignment="Center"':'';return`    <Paragraph Type="${TT[b.t]}"${extra}>${b.t==='sh'&&b.s?`<SceneProperties Title=""><Summary><Paragraph><Text>${X(b.s)}</Text></Paragraph></Summary></SceneProperties>`:''}<Text>${X(b.t==='no'?'[['+x+']]':x)}</Text></Paragraph>`};
+ const tp=p.tp;const tpar=(x,al='Center')=>`      <Paragraph Alignment="${al}" Type="General"><Text>${X(x)}</Text></Paragraph>`;
+ return`<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<FinalDraft DocumentType="Script" Template="No" Version="5">
+  <Content>
+${p.blocks.map(par).join('\n')}
+  </Content>
+  <TitlePage>
+    <Content>
+${[tp.title||p.title,'',tp.credit,'',tp.author,'',tp.source].map(x=>tpar(x||'')).join('\n')}
+${(tp.contact||'').split('\n').map(x=>tpar(x,'Left')).join('\n')}
+${tpar([tp.draft,tp.date].filter(Boolean).join(' '),'Right')}
+    </Content>
+  </TitlePage>
+</FinalDraft>`}
+function parseFDX(src){const doc=new DOMParser().parseFromString(src,'application/xml');const M={'Scene Heading':'sh','Action':'ac','Character':'ch','Parenthetical':'pa','Dialogue':'di','Transition':'tr','Shot':'sht','General':'ac','Cast List':'ac','New Act':'ct','End of Act':'ct','Lyrics':'ly'};
+ const content=doc.querySelector('FinalDraft > Content');const blocks=[];if(content)for(const p of content.children){if(p.nodeName!=='Paragraph')continue;const x=[...p.children].filter(c=>c.nodeName==='Text').map(c=>c.textContent).join('');let t=M[p.getAttribute('Type')]||'ac';if(t==='ac'&&p.getAttribute('Alignment')==='Center')t='ct';
+  const b={id:uid(),t,x:t==='pa'?x.replace(/^\(|\)$/g,''):x};const sum=p.querySelector('SceneProperties Summary');if(sum&&t==='sh')b.s=sum.textContent.trim();blocks.push(b)}
+ const tp={};const tpc=[...doc.querySelectorAll('TitlePage Paragraph')].map(p=>p.textContent.trim()).filter(Boolean);if(tpc[0])tp.title=tpc[0];
+ return{blocks,tp}}
+
+/* ---------- stampa / PDF ---------- */
+function printHTML(html,cls=''){const pr=$('#print');pr.className=cls;pr.innerHTML=html;document.documentElement.style.setProperty('--ps',S.page==='letter'?'letter':'A4');
+ let st=$('#pgsize');if(!st){st=document.createElement('style');st.id='pgsize';document.head.appendChild(st)}st.textContent=`@media print{@page{size:${S.page==='letter'?'letter':'A4'}}}`;
+ const done=()=>{pr.innerHTML=''};window.addEventListener('afterprint',done,{once:true});
+ (document.fonts?.ready||Promise.resolve()).then(()=>setTimeout(()=>{try{window.print()}catch(e){toast('Stampa non disponibile')}},120))}
+function titlePageHTML(p){const tp=p.tp;return`<div class="tpage"><div class="c tt">${esc(tp.title||p.title)}</div><div class="c" style="margin-top:24pt">${esc(tp.credit)}</div><div class="c" style="margin-top:12pt;white-space:pre-wrap">${esc(tp.author)}</div>${tp.source?`<div class="c" style="margin-top:36pt;white-space:pre-wrap">${esc(tp.source)}</div>`:''}<div class="bt"><span>${esc(tp.contact)}</span><span style="text-align:right">${esc([tp.draft,tp.date].filter(Boolean).join('\n'))}</span></div></div>`}
+function printScript(p){if(view==='project'&&tab==='script')syncFromDOM();let n=0,first=true;
+ const body=p.blocks.filter(b=>b.t!=='no'||S.printNotes).filter(b=>b.x.trim()||b.t==='sh').map(b=>{let inner=esc(b.x);
+  if(b.t==='sh'){n++;if(S.sceneNums)inner=`<span class="num">${n}</span>${inner}${S.numRight?`<span class="num2">${n}</span>`:''}`}
+  if(b.t==='pa')inner='('+esc(b.x.replace(/^\(|\)$/g,''))+')';if(b.t==='no')inner='[['+inner+']]';
+  const c=`p ${b.t}${first?' first':''}`;first=false;return`<p class="${c}">${inner}</p>`}).join('');
+ printHTML((S.titleInPdf?titlePageHTML(p):'')+`<div class="script">${body}</div>`,S.boldHeads?'bold':'')}
+function storyDoc(){const p=cur;const sec=(t,x)=>x?`<h2>${t}</h2><p>${esc(x)}</p>`:'';
+ return`<div class="doc"><h1>${esc(p.tp.title||p.title)}</h1>${p.tp.author?`<p style="text-align:center">${esc(p.tp.credit)} ${esc(p.tp.author)}</p>`:''}${sec('Logline',p.logline)}${sec('Sinossi breve',p.synopsisShort)}${sec('Sinossi',p.synopsis)}${p.treatment?`<div class="brk"></div>${sec('Trattamento',p.treatment)}`:''}
+ ${p.characters.length?`<div class="brk"></div><h2>Personaggi</h2>${p.characters.map(c=>`<p><b>${esc(c.name.toUpperCase())}</b>${c.role?' – '+esc(c.role):''}${c.age?', '+esc(c.age):''}${c.look||c.bio?'<br>'+esc([c.look,c.bio].filter(Boolean).join(' ')):''}</p>`).join('')}`:''}</div>`}
+function printDoc(html){if(view==='project'&&tab==='script')syncFromDOM();printHTML(html)}
+
+/* ---------- import / backup ---------- */
+async function exportAll(){await loadProjects();download(`copione-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'copione',v:1,date:Date.now(),projects}),'application/json')}
+async function importFile(){const f=await pickFile('.fountain,.spmd,.txt,.fdx,.json,application/json,text/plain');if(!f)return;let t;try{t=await readText(f)}catch(e){return toast('Impossibile leggere il file')}
+ try{if(/\.json$/i.test(f.name)||/^\s*\{/.test(t)){const d=JSON.parse(t);const list=d.projects||(d.blocks?[d]:[]);if(!list.length)throw 0;let n=0;
+   for(const p0 of list){const p=fixProject(p0);const ex=await DB.get(p.id);if(ex&&ex.updated>=p.updated)continue;if(ex){await DB.addBackup({pid:ex.id,date:Date.now(),pages:pages(fixProject(ex)),manual:true,data:JSON.stringify(ex)})}await DB.put(p);n++}
+   toast(n?`Importati ${n} progetti`:'Già aggiornati');go('home');return}
+  const r=/\.fdx$/i.test(f.name)||/<FinalDraft/.test(t)?parseFDX(t):parseFountain(t);if(!r.blocks.length)return toast('Nessun contenuto riconosciuto');
+  const p=newProject(r.tp.title||f.name.replace(/\.[^.]+$/,''));p.blocks=r.blocks;Object.entries(r.tp).forEach(([k,v])=>{if(v)p.tp[k]=v});p.title=p.tp.title||p.title;await DB.put(p);toast('Importato');openProject(p.id)}
+ catch(e){console.error(e);toast('File non valido')}}
+
+/* ---------- avvio ---------- */
+(async()=>{await DB.open();render();
+ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+window.__cp={get cur(){return cur},parseFountain,toFountain,toFDX,parseFDX,pages,scriptCharacters};
+}
+</script>
+</body>
+</html>
