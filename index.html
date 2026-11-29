@@ -290,7 +290,7 @@ const pages=p=>Math.max(1,Math.round(lineCount(p)/54*10)/10);
 
 
 /* ---------- spazio online cifrato (Firebase Realtime Database, senza account) ---------- */
-const CLOUD={db:''};
+const CLOUD={db:'https://sito-copioni-default-rtdb.europe-west1.firebasedatabase.app'};
 const ALPH='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const normCode=c=>(c||'').toUpperCase().replace(/[^23456789A-HJ-NP-Z]/g,'');
 const fmtCode=c=>normCode(c).match(/.{1,5}/g)?.join('-')||'';
