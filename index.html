@@ -430,11 +430,11 @@ async function renderHome(){await loadProjects();const list=projects.filter(p=>!
  app.innerHTML=`<header class="top"><h1>Copione <small>sceneggiature</small></h1>
  <button class="ib" id="syncB" hidden title="Il tuo spazio"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/></svg></button><button class="ib" id="hImp" title="Importa">${ic('imp')}</button><button class="ib" id="hMenu" title="Menu">${ic('dots')}</button></header>
  <main><div class="wrap">
- <div style="display:flex;justify-content:center;margin:6px 0 18px"><button class="btn pri" id="hNew">+ Nuovo progetto</button></div>
+ <div style="text-align:center;padding:${list.length?'14px 0 22px':'50px 0 30px'}"><p style="font-family:'Courier Prime',monospace;font-size:20px;margin:0 0 18px">DISSOLVENZA IN APERTURA:</p><button class="btn pri" id="hNew">+ Nuovo progetto</button></div>
  ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t">${esc(p.title||'Senza titolo')}</div>${p.share?'<div><span class="chip" style="background:var(--sel)">Condiviso</span></div>':''}
  <div class="muted small">${pages(p)} pag. · ${sc} scen${sc===1?'a':'e'} · ${p.characters.length||scriptCharacters(p).length} personaggi</div><div class="muted small">Modificato ${fmtDate(p.updated)}</div>
  <button class="ib m" data-m="${p.id}">${ic('dots')}</button></div>`}).join('')}</div>`
- :`<div class="empty"><p style="font-family:'Courier Prime',monospace;font-size:20px;color:var(--ink)">DISSOLVENZA IN APERTURA:</p></div>`}
+ :''}
  </div></main>`;
  $('#hNew').onclick=async()=>{const t=await ask('Nuovo progetto','','Titolo');if(t===null)return;const p=newProject(t.trim()||'Senza titolo');await DB.put(p);openProject(p.id)};
  $('#hImp').onclick=importFile;Sync.badge();$('#syncB').onclick=spacePanel;
