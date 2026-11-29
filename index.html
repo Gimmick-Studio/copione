@@ -279,9 +279,11 @@ const I={
 };
 const ic=(n)=>`<svg viewBox="0 0 24 24">${I[n]}</svg>`;
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),300)},2200)}
+function noAuto(r){$$('input:not([type=checkbox]):not([type=file]),textarea',r).forEach(e=>{e.setAttribute('autocomplete','off');e.setAttribute('autocorrect','off');e.setAttribute('data-lpignore','true');if(!e.name)e.name='f'+Math.random().toString(36).slice(2,8)})}
+const autoObs=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1||n.closest?.('#ed'))continue;if(n.matches('input,textarea'))noAuto(n.parentNode||n);else if(n.querySelector('input,textarea'))noAuto(n)}});autoObs.observe(document.body,{childList:true,subtree:true});
 function modal(title,body,buttons){return new Promise(res=>{const m=document.createElement('div');m.className='modal';
  m.innerHTML=`<div class="box" role="dialog"><h3>${esc(title)}</h3><div class="bd">${body}</div><div class="acts">${buttons.map((b,i)=>`<button class="btn ${b.cls||''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;
- document.body.appendChild(m);const inp=$('input,textarea',m);if(inp)setTimeout(()=>{inp.focus();inp.select&&inp.select()},50);
+ document.body.appendChild(m);noAuto(m);const inp=$('input:not([data-nofocus]),textarea',m);if(inp&&!m.querySelector('[data-nofocus]'))setTimeout(()=>{inp.focus();inp.select&&inp.select()},50);
  const done=v=>{m.remove();res(v)};
  m.addEventListener('click',e=>{if(e.target===m)done(null);const b=e.target.closest('[data-i]');if(b){const bt=buttons[+b.dataset.i];done(bt.value===undefined?bt.label:(typeof bt.value==='function'?bt.value(m):bt.value))}});
  m.addEventListener('keydown',e=>{if(e.key==='Escape')done(null);if(e.key==='Enter'&&e.target.tagName==='INPUT'){const p=buttons.findIndex(b=>b.cls&&b.cls.includes('pri'));if(p>=0){e.preventDefault();$(`[data-i="${p}"]`,m).click()}}});
@@ -529,7 +531,7 @@ async function renderHome(){await loadProjects();const list=projects.filter(p=>!
  <button class="ib m" data-m="${p.id}">${ic('dots')}</button></div>`}).join('')}</div>`
  :''}
  </div></main>`;
- $('#hNew').onclick=async()=>{const r=await modal('Nuovo progetto',`<label class="f" style="margin-top:0"><span>Tipo di progetto</span><select class="i" id="npK">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${k===(S.lastKind||'screenplay')?'selected':''}>${v.label}</option>`).join('')}</select></label><label class="f"><span>Titolo</span><input class="i" id="npT" placeholder="Titolo"></label><p class="small muted" style="margin:14px 0 6px">Oppure importa un copione esistente: Fountain (.fountain, .txt), Final Draft (.fdx) o un backup (.json).</p><button class="btn" id="npI" style="width:100%">Importa file…</button>`,[{label:'Annulla',value:null},{label:'Crea',cls:'pri',value:m=>({t:$('#npT',m).value,k:$('#npK',m).value})}]);
+ $('#hNew').onclick=async()=>{const r=await modal('Nuovo progetto',`<label class="f" style="margin-top:0"><span>Tipo di progetto</span><select class="i" id="npK">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${k===(S.lastKind||'screenplay')?'selected':''}>${v.label}</option>`).join('')}</select></label><label class="f"><span>Titolo</span><input class="i" id="npT" placeholder="Titolo" data-nofocus></label><p class="small muted" style="margin:14px 0 6px">Oppure importa un copione esistente: Fountain (.fountain, .txt), Final Draft (.fdx) o un backup (.json).</p><button class="btn" id="npI" style="width:100%">Importa file…</button>`,[{label:'Annulla',value:null},{label:'Crea',cls:'pri',value:m=>({t:$('#npT',m).value,k:$('#npK',m).value})}]);
   if(!r)return;S.lastKind=r.k;saveS();const p=newProject(r.t.trim()||'Senza titolo',r.k);p.tp.title=r.t.trim();await DB.put(p);Sync.schedule();openProject(p.id)};
  Sync.badge();$('#syncB').onclick=spacePanel;
  $('#hMenu').onclick=e=>popMenu(e.currentTarget,[{label:'Impostazioni',fn:()=>go('settings')},{label:'Cestino',fn:()=>go('trash')},{label:'Esporta backup completo (.json)',fn:exportAll},{label:'Importa file o backup',fn:importFile},{label:'Guida rapida',fn:help}]);
