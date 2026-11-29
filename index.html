@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="theme-color" content="#16171c">
-<title>Copione</title>
+<title>DefiniDraft</title>
+<meta name="apple-mobile-web-app-title" content="DefiniDraft">
+<meta name="application-name" content="DefiniDraft">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -36,6 +38,8 @@ main{flex:1;overflow:auto;position:relative}
 .btn{border:1px solid var(--line);background:var(--panel);padding:9px 14px;border-radius:10px;font-weight:500;min-height:42px}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.dan{color:#d33}
+.sbadge{position:absolute;right:3px;bottom:5px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 Inter,sans-serif;color:#fff;border:2px solid var(--panel);box-sizing:content-box}
+.sbadge.ok{background:#2e9d4f}.sbadge.no{background:#d33}.sbadge.busy{background:var(--accent)}
 .btn.pri.dan,.btn.pri{color:var(--accent-ink)}
 .btn.pri.dan{color:#fff}
 .btn:disabled{opacity:.5}
@@ -376,7 +380,9 @@ const Sync={
   if(!quiet&&!this.err)toast('Sincronizzato');
   if(this.again){this.again=false;setTimeout(()=>this.run(),300)}
   return !this.err},
- badge(){const b=$('#syncB');if(!b)return;b.hidden=!this.ready();b.title=!this.on()?'Il tuo spazio':this.busy?'Sincronizzazione…':this.err?'Errore: '+this.err:'Sincronizzato '+(this.st.lastOk?fmtDate(this.st.lastOk):'mai');b.style.color=this.err?'#d33':this.busy?'var(--accent)':'var(--ink)'}
+ badge(){const b=$('#syncB');if(!b)return;b.hidden=!this.ready();const st=$('#syncS');const ok=this.on()&&!this.err;
+  b.title=!this.on()?'Sincronizzazione non attiva: tocca per creare o collegare il tuo spazio':this.busy?'Sincronizzazione…':this.err?'Errore: '+this.err:'Sincronizzazione attiva · '+(this.st.lastOk?fmtDate(this.st.lastOk):'');
+  if(st){st.className='sbadge '+(this.busy&&this.on()?'busy':ok?'ok':'no');st.textContent=this.busy&&this.on()?'…':ok?'✓':'✕'}b.style.color='var(--ink)'},
 };
 Sync.schedule=debounce(()=>Sync.run(),8000);
 window.addEventListener('online',()=>Sync.run());
@@ -427,8 +433,8 @@ history.replaceState({},'');history.pushState({},'');
 /* ---------- home ---------- */
 async function loadProjects(){projects=(await DB.all()).map(fixProject).sort((a,b)=>b.updated-a.updated)}
 async function renderHome(){await loadProjects();const list=projects.filter(p=>!p.deleted);
- app.innerHTML=`<header class="top"><h1>Copione <small>sceneggiature</small></h1>
- <button class="ib" id="syncB" hidden title="Il tuo spazio"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/></svg></button><button class="ib" id="hImp" title="Importa">${ic('imp')}</button><button class="ib" id="hMenu" title="Menu">${ic('dots')}</button></header>
+ app.innerHTML=`<header class="top"><h1>DefiniDraft</h1>
+ <button class="ib" id="syncB" hidden title="Il tuo spazio" style="position:relative"><span class="sbadge" id="syncS"></span><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/></svg></button><button class="ib" id="hMenu" title="Menu">${ic('dots')}</button></header>
  <main><div class="wrap">
  <div style="text-align:center;padding:${list.length?'14px 0 22px':'50px 0 30px'}"><p style="font-family:'Courier Prime',monospace;font-size:20px;margin:0 0 18px">FADE IN:</p><button class="btn pri" id="hNew">+ Nuovo progetto</button></div>
  ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t">${esc(p.title||'Senza titolo')}</div>${p.share?'<div><span class="chip" style="background:var(--sel)">Condiviso</span></div>':''}
@@ -436,8 +442,9 @@ async function renderHome(){await loadProjects();const list=projects.filter(p=>!
  <button class="ib m" data-m="${p.id}">${ic('dots')}</button></div>`}).join('')}</div>`
  :''}
  </div></main>`;
- $('#hNew').onclick=async()=>{const t=await ask('Nuovo progetto','','Titolo');if(t===null)return;const p=newProject(t.trim()||'Senza titolo');await DB.put(p);openProject(p.id)};
- $('#hImp').onclick=importFile;Sync.badge();$('#syncB').onclick=spacePanel;
+ $('#hNew').onclick=async()=>{const r=await modal('Nuovo progetto',`<input class="i" id="npT" placeholder="Titolo"><p class="small muted" style="margin:14px 0 6px">Oppure importa un copione esistente: Fountain (.fountain, .txt), Final Draft (.fdx) o un backup (.json).</p><button class="btn" id="npI" style="width:100%">Importa file…</button>`,[{label:'Annulla',value:null},{label:'Crea',cls:'pri',value:m=>({t:$('#npT',m).value})}]);
+  if(!r)return;const p=newProject(r.t.trim()||'Senza titolo');await DB.put(p);Sync.schedule();openProject(p.id)};
+ Sync.badge();$('#syncB').onclick=spacePanel;
  $('#hMenu').onclick=e=>popMenu(e.currentTarget,[{label:'Il tuo spazio online',fn:spacePanel},{label:'Impostazioni',fn:()=>go('settings')},{label:'Cestino',fn:()=>go('trash')},{label:'Esporta backup completo (.json)',fn:exportAll},{label:'Importa file o backup',fn:importFile},{label:'Guida rapida',fn:help}]);
  $$('.proj').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-m]'))return;openProject(c.dataset.id)});
  $$('[data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=projects.find(x=>x.id===b.dataset.m);popMenu(b,[
@@ -820,6 +827,7 @@ async function wmPanel(){const w=cur.wm||{};const r=await modal('Filigrana nel P
  <div style="position:relative;background:#fff;border:1px solid var(--line);aspect-ratio:210/297;max-width:160px;margin:8px auto;overflow:hidden;border-radius:4px"><div id="wPv" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-38deg);font:700 18px Inter,sans-serif;white-space:nowrap;text-transform:uppercase"></div></div>`,
  [{label:'Annulla',value:null},{label:'Salva',cls:'pri',value:m=>({on:$('#wOn',m).checked,text:$('#wTx',m).value,op:+$('#wOp',m).value})}]);
  if(r){cur.wm=r;save();toast(r.on?'Filigrana attiva':'Filigrana disattivata');if(tab==='export')render()}}
+document.addEventListener('click',e=>{if(e.target.id==='npI'){e.target.closest('.modal').remove();importFile()}});
 document.addEventListener('input',e=>{const pv=$('#wPv');if(!pv)return;const t=$('#wTx')?.value||'';pv.textContent=t;pv.style.color=`rgba(0,0,0,${$('#wOp').value})`;pv.style.opacity=$('#wOn').checked?1:.25});
 document.addEventListener('change',e=>{if(e.target.id==='wOn'||e.target.id==='wOp')document.dispatchEvent(new Event('input'))});
 new MutationObserver(()=>{const pv=$('#wPv');if(pv&&!pv.textContent)document.dispatchEvent(new Event('input'))}).observe(document.body,{childList:true});
@@ -943,7 +951,7 @@ function storyDoc(){const p=cur;const sec=(t,x)=>x?`<h2>${t}</h2><p>${esc(x)}</p
 function printDoc(html){if(view==='project'&&tab==='script')syncFromDOM();printHTML(html)}
 
 /* ---------- import / backup ---------- */
-async function exportAll(){await loadProjects();download(`copione-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'copione',v:1,date:Date.now(),projects}),'application/json')}
+async function exportAll(){await loadProjects();download(`definidraft-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'copione',v:1,date:Date.now(),projects}),'application/json')}
 async function importFile(){const f=await pickFile('.fountain,.spmd,.txt,.fdx,.json,application/json,text/plain');if(!f)return;let t;try{t=await readText(f)}catch(e){return toast('Impossibile leggere il file')}
  try{if(/\.json$/i.test(f.name)||/^\s*\{/.test(t)){const d=JSON.parse(t);const list=d.projects||(d.blocks?[d]:[]);if(!list.length)throw 0;let n=0;
    for(const p0 of list){const p=fixProject(p0);const ex=await DB.get(p.id);if(ex&&ex.updated>=p.updated)continue;if(ex){await DB.addBackup({pid:ex.id,date:Date.now(),pages:pages(fixProject(ex)),manual:true,data:JSON.stringify(ex)})}await DB.put(p);n++}

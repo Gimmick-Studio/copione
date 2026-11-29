@@ -1,4 +1,4 @@
-# Copione
+# DefiniDraft
 
 App web installabile (PWA) per scrivere sceneggiature, per uso personale. Funziona offline e salva tutto nel browser del dispositivo.
 
