@@ -175,6 +175,8 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
   #print .doc h2{font-size:12pt;text-transform:uppercase;margin:24pt 0 8pt}
   #print .doc p{white-space:pre-wrap;margin:0 0 10pt;line-height:1.35}
   #print .brk{break-before:page}
+  #print .wm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-38deg);white-space:nowrap;font-family:Inter,Arial,sans-serif;font-weight:700;letter-spacing:.05em;z-index:5;pointer-events:none;text-transform:uppercase}
+  #print table.rep{width:100%;border-collapse:collapse;font-size:10pt;font-family:Inter,Arial,sans-serif}#print table.rep td,#print table.rep th{border-bottom:.5pt solid #999;padding:3pt 4pt;text-align:left;vertical-align:top}#print table.rep tr{break-inside:avoid}
   @page title{@top-right{content:none}}
   @page :first{@top-right{content:none}}
   @page{@top-right{content:counter(page) ".";font-family:"Courier Prime",monospace;font-size:12pt;vertical-align:bottom;padding-bottom:.25in;padding-right:.5in}}
@@ -298,57 +300,86 @@ function newCode(){const r=crypto.getRandomValues(new Uint8Array(20));return [..
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const unb64=t=>{const bin=atob(t);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
 async function streamBytes(u,ts){const st=new Blob([u]).stream().pipeThrough(ts);return new Uint8Array(await new Response(st).arrayBuffer())}
+const spaceCache=new Map();
+async function mkSpace(code){if(spaceCache.has(code))return spaceCache.get(code);const te=new TextEncoder();
+ const h=await crypto.subtle.digest('SHA-256',te.encode('copione-spazio:'+code));const sid=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const base=await crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('copione-chiave-v1'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ const sp={code,sid,key};spaceCache.set(code,sp);return sp}
 const Sync={
  st:(()=>{try{return JSON.parse(localStorage.getItem('cp_space')||'{}')}catch(e){return{}}})(),
- busy:false,last:0,err:'',key:null,sid:null,
+ busy:false,last:0,err:'',again:false,
  save(){try{localStorage.setItem('cp_space',JSON.stringify(this.st))}catch(e){}},
  ready(){return !!CLOUD.db},
  on(){return this.ready()&&!!this.st.code},
- files(){return this.st.files||(this.st.files={})},
- async prep(){if(this.key&&this.sid)return;const c=this.st.code;const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('copione-spazio:'+c));this.sid=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
-  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveKey']);
-  this.key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('copione-chiave-v1'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])},
- async seal(obj){let u=new TextEncoder().encode(JSON.stringify(obj));let z=false;if(window.CompressionStream){u=await streamBytes(u,new CompressionStream('gzip'));z=true}
-  const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},this.key,u));const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return{d:b64(out),z}},
- async open(d,z){const u=unb64(d);let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},this.key,u.slice(12)));if(z)pt=await streamBytes(pt,new DecompressionStream('gzip'));return JSON.parse(new TextDecoder().decode(pt))},
- url(path){return`${CLOUD.db.replace(/\/$/,'')}/spaces/${this.sid}/${path}.json`},
+ active(){return this.ready()&&(!!this.st.code||!!(this.st.shares||[]).length)},
+ fs(sp){const all=this.st.fs||(this.st.fs={});return all[sp.sid]||(all[sp.sid]={})},
+ async seal(sp,obj){let u=new TextEncoder().encode(JSON.stringify(obj));let z=false;if(window.CompressionStream){u=await streamBytes(u,new CompressionStream('gzip'));z=true}
+  const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},sp.key,u));const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return{d:b64(out),z}},
+ async open(sp,d,z){const u=unb64(d);let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},sp.key,u.slice(12)));if(z)pt=await streamBytes(pt,new DecompressionStream('gzip'));return JSON.parse(new TextDecoder().decode(pt))},
+ url(sp,path){return`${CLOUD.db.replace(/\/$/,'')}/spaces/${sp.sid}/${path}.json`},
  async req(url,opt={}){const r=await fetch(url,{...opt,cache:'no-store',headers:opt.body?{'Content-Type':'application/json'}:{}});
   if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw new Error(r.status===401||r.status===403?'Accesso negato dal server (regole del database)':`Server ${r.status} ${m||''}`)}const t=await r.text();return t?JSON.parse(t):null},
- async remoteList(){const d=await this.req(this.url('m'))||{};const m={};for(const[k,v]of Object.entries(d))if(v&&v.r)m[k]=v.r;return m},
- async download(id){const d=await this.req(this.url('p/'+id));const meta=await this.req(this.url('m/'+id));if(!d)throw new Error('Progetto mancante sul server');return{p:fixProject(await this.open(d.d,d.z)),rev:meta?.r}},
- async upload(p){const {d,z}=await this.seal(p);await this.req(this.url('p/'+p.id),{method:'PUT',body:JSON.stringify({d,z})});const rev=uid();await this.req(this.url('m/'+p.id),{method:'PUT',body:JSON.stringify({u:p.updated,r:rev})});this.files()[p.id]={rev,updated:p.updated};this.save()},
- remove(id){if(!this.on())return;const pend=new Set(this.st.pendingDel||[]);pend.add(id);this.st.pendingDel=[...pend];delete this.files()[id];this.save();this.run()},
+ put(sp,path,obj){return this.req(this.url(sp,path),{method:'PUT',body:JSON.stringify(obj)})},
+ del(sp,path){return this.req(this.url(sp,path),{method:'DELETE'})},
+ async remoteList(sp){const d=await this.req(this.url(sp,'m'))||{};const m={};for(const[k,v]of Object.entries(d))if(v&&v.r)m[k]=v.r;return m},
+ async download(sp,id){const d=await this.req(this.url(sp,'p/'+id));const meta=await this.req(this.url(sp,'m/'+id));if(!d)throw new Error('Progetto mancante sul server');return{p:fixProject(await this.open(sp,d.d,d.z)),rev:meta?.r}},
+ async upload(sp,p){const {d,z}=await this.seal(sp,p);await this.put(sp,'p/'+p.id,{d,z});const rev=uid();await this.put(sp,'m/'+p.id,{u:p.updated,r:rev});this.fs(sp)[p.id]={rev,updated:p.updated};this.save()},
+ async delProject(sp,id){await this.del(sp,'m/'+id).catch(()=>{});await this.del(sp,'p/'+id).catch(()=>{});delete this.fs(sp)[id]},
+ remove(p){if(!p||!this.ready())return;if(p.share){this.leave(p.share)}else if(this.on()){const pend=this.st.pendingDel||(this.st.pendingDel=[]);pend.push(p.id)}this.save();this.run()},
+ leave(code){const g=new Set(this.st.gone||[]);g.add(code);this.st.gone=[...g];this.st.shares=(this.st.shares||[]).filter(c=>c!==code);this.save()},
  async link(code,{merge=true}={}){code=normCode(code);if(code.length!==20)throw new Error('Il codice deve avere 20 caratteri');
-  this.st={code,files:{},pendingDel:[]};if(!merge){for(const p of await DB.all())await DB.del(p.id)}this.key=this.sid=null;this.save();return this.run(false)},
- unlink(){this.st={};this.key=this.sid=null;this.save()},
- async run(quiet=true){if(!this.on()||this.busy||!navigator.onLine)return;this.busy=true;this.err='';this.badge();let changed=false;
-  try{await this.prep();if(cur&&view==='project'&&tab==='script'&&$('#ed'))syncFromDOM();if(cur)await DB.put(cur);
-   const remote=await this.remoteList();const F=this.files();
-   for(const id of this.st.pendingDel||[]){if(remote[id]){await this.req(this.url('m/'+id),{method:'DELETE'}).catch(()=>{});await this.req(this.url('p/'+id),{method:'DELETE'}).catch(()=>{});delete remote[id]}}
-   this.st.pendingDel=[];this.save();
-   const local=new Map((await DB.all()).map(p=>[p.id,p]));const ids=new Set([...local.keys(),...Object.keys(remote)]);
-   for(const id of ids){const L=local.get(id),R=remote[id],f=F[id];
-    if(L&&!R){if(f){if(!(cur&&cur.id===id)){await DB.del(id);changed=true}delete F[id]}else await this.upload(L);continue}
-    if(!L&&R){const {p,rev}=await this.download(id);await DB.put(p);F[id]={rev,updated:p.updated};changed=true;continue}
-    const localChanged=!f||L.updated>f.updated, remoteChanged=!f||f.rev!==R;
-    if(remoteChanged&&!localChanged){const {p,rev}=await this.download(id);await DB.put(p);F[id]={rev,updated:p.updated};if(cur&&cur.id===id)cur=p;changed=true}
-    else if(localChanged&&!remoteChanged){await this.upload(L)}
-    else if(localChanged&&remoteChanged){const {p:P,rev}=await this.download(id);
-     if(P.updated>L.updated){await DB.addBackup({pid:id,date:Date.now(),pages:pages(fixProject(L)),manual:true,data:JSON.stringify(L)});await DB.put(P);F[id]={rev,updated:P.updated};if(cur&&cur.id===id)cur=P;changed=true}
-     else if(P.updated<L.updated){await DB.addBackup({pid:id,date:Date.now(),pages:pages(P),manual:true,data:JSON.stringify(P)});await this.upload(L)}
-     else F[id]={rev,updated:L.updated}}}
+  this.st={...this.st,code,pendingDel:[]};if(!merge){for(const p of await DB.all())await DB.del(p.id);this.st.fs={};this.st.shares=[]}this.save();return this.run(false)},
+ unlink(){delete this.st.code;delete this.st.pendingDel;this.save()},
+ async syncSpace(sp,mine,allLocal,{personal,share}){let changed=false;const remote=await this.remoteList(sp);const F=this.fs(sp);const local=new Map(mine.map(p=>[p.id,p]));
+  const ids=new Set([...local.keys(),...Object.keys(remote)]);
+  for(const id of ids){const L=local.get(id),R=remote[id],f=F[id];
+   if(!L&&R&&personal&&allLocal.get(id)?.share){await this.delProject(sp,id);continue}
+   if(L&&!R){if(f){if(!(cur&&cur.id===id)){await DB.del(id);changed=true}delete F[id]}else await this.upload(sp,L);continue}
+   if(!L&&R){const {p,rev}=await this.download(sp,id);if(share)p.share=share;else delete p.share;await DB.put(p);F[id]={rev,updated:p.updated};changed=true;continue}
+   const localChanged=!f||L.updated>f.updated, remoteChanged=!f||f.rev!==R;
+   if(remoteChanged&&!localChanged){const {p,rev}=await this.download(sp,id);if(share)p.share=share;await DB.put(p);F[id]={rev,updated:p.updated};if(cur&&cur.id===id)cur=p;changed=true}
+   else if(localChanged&&!remoteChanged){await this.upload(sp,L)}
+   else if(localChanged&&remoteChanged){const {p:P,rev}=await this.download(sp,id);if(share)P.share=share;
+    if(P.updated>L.updated){await DB.addBackup({pid:id,date:Date.now(),pages:pages(fixProject(L)),manual:true,data:JSON.stringify(L)});await DB.put(P);F[id]={rev,updated:P.updated};if(cur&&cur.id===id)cur=P;changed=true}
+    else if(P.updated<L.updated){await DB.addBackup({pid:id,date:Date.now(),pages:pages(P),manual:true,data:JSON.stringify(P)});await this.upload(sp,L)}
+    else F[id]={rev,updated:L.updated}}}
+  this.save();return changed},
+ async run(quiet=true){if(!this.active()||!navigator.onLine)return;if(this.busy){this.again=true;return}this.busy=true;this.err='';this.badge();let changed=false;
+  try{if(cur&&view==='project'&&tab==='script'&&$('#ed'))syncFromDOM();if(cur)await DB.put(cur);
+   let all=await DB.all();const gone=new Set(this.st.gone||[]);
+   // progetti abbandonati: rimuovili da questo dispositivo
+   for(const p of all)if(p.share&&gone.has(p.share)&&!(cur&&cur.id===p.id)){await DB.del(p.id);changed=true}
+   all=all.filter(p=>!(p.share&&gone.has(p.share)));
+   const shares=new Set((this.st.shares||[]).filter(c=>!gone.has(c)));all.forEach(p=>{if(p.share)shares.add(p.share)});
+   let me=null;
+   if(this.on()){me=await mkSpace(this.st.code);
+    if(this.st.files){this.st.fs=this.st.fs||{};this.st.fs[me.sid]=this.st.files;delete this.st.files}
+    const rs=await this.req(this.url(me,'s'))||{};const known=new Map();
+    for(const[h,v]of Object.entries(rs)){try{const c=await this.open(me,v.d,v.z);known.set(c,{h,gone:!!v.x});if(v.x){gone.add(c);shares.delete(c)}else if(!gone.has(c))shares.add(c)}catch(e){}}
+    for(const c of gone){const sp=await mkSpace(c);const k=known.get(c);if(!k||!k.gone)await this.put(me,'s/'+sp.sid,{...(await this.seal(me,c)),x:true})}
+    for(const c of shares){if(!known.has(c)){const sp=await mkSpace(c);await this.put(me,'s/'+sp.sid,await this.seal(me,c))}}
+    for(const p of all)if(p.share&&gone.has(p.share)&&!(cur&&cur.id===p.id)){await DB.del(p.id);changed=true}
+    all=all.filter(p=>!(p.share&&gone.has(p.share)));
+    for(const id of this.st.pendingDel||[])await this.delProject(me,id);this.st.pendingDel=[];}
+   this.st.shares=[...shares];this.save();
+   const allMap=new Map(all.map(p=>[p.id,p]));
+   if(me&&await this.syncSpace(me,all.filter(p=>!p.share),allMap,{personal:true}))changed=true;
+   for(const c of shares){const sp=await mkSpace(c);if(await this.syncSpace(sp,all.filter(p=>p.share===c),allMap,{share:c}))changed=true}
    this.last=Date.now();this.st.lastOk=this.last;this.save();
   }catch(e){this.err=e.message||String(e);if(!quiet)toast('Sincronizzazione: '+this.err)}
   finally{this.busy=false;this.badge()}
   if(changed&&(view==='home'||view==='trash'||(view==='project'&&tab!=='script')))render();
-  else if(changed&&view==='project'&&tab==='script'&&ed){const id=curBlock()?.dataset.id;ed.innerHTML=cur.blocks.map(blockHTML).join('');const el=id&&ed.querySelector(`[data-id="${id}"]`);if(el&&document.activeElement===ed)focusBlock(el)}
-  if(!quiet&&!this.err)toast('Sincronizzato');return !this.err},
+  else if(changed&&view==='project'&&tab==='script'&&ed){const id=curBlock()?.dataset.id,off=id?caretOff(curBlock()):0;ed.innerHTML=cur.blocks.map(blockHTML).join('');const el=id&&ed.querySelector(`[data-id="${id}"]`);if(el&&document.activeElement===ed)focusBlock(el,off)}
+  if(!quiet&&!this.err)toast('Sincronizzato');
+  if(this.again){this.again=false;setTimeout(()=>this.run(),300)}
+  return !this.err},
  badge(){const b=$('#syncB');if(!b)return;b.hidden=!this.ready();b.title=!this.on()?'Il tuo spazio':this.busy?'Sincronizzazione…':this.err?'Errore: '+this.err:'Sincronizzato '+(this.st.lastOk?fmtDate(this.st.lastOk):'mai');b.style.color=this.err?'#d33':this.busy?'var(--accent)':'var(--ink)'}
 };
 Sync.schedule=debounce(()=>Sync.run(),8000);
 window.addEventListener('online',()=>Sync.run());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Sync.run();else if(Date.now()-Sync.last>30e3)Sync.run()});
-setInterval(()=>{if(!document.hidden&&view!=='project'&&Date.now()-Sync.last>60e3)Sync.run()},15e3);
+setInterval(()=>{if(document.hidden)return;if(view==='project'&&cur?.share){if(Date.now()-Sync.last>20e3)Sync.run()}else if(view!=='project'&&Date.now()-Sync.last>60e3)Sync.run()},10e3);
 let qrLib=null;
 function loadQR(){return qrLib||(qrLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='qrcode.js';sc.onload=()=>res(window.qrcode);sc.onerror=()=>{qrLib=null;rej()};document.head.appendChild(sc)}))}
 const spaceLink=()=>location.origin+location.pathname+'#k='+Sync.st.code;
@@ -398,7 +429,7 @@ async function renderHome(){await loadProjects();const list=projects.filter(p=>!
  <button class="ib" id="syncB" hidden title="Il tuo spazio"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/></svg></button><button class="ib" id="hImp" title="Importa">${ic('imp')}</button><button class="ib" id="hMenu" title="Menu">${ic('dots')}</button></header>
  <main><div class="wrap">
  <div class="row" style="margin-bottom:14px"><button class="btn pri" id="hNew">+ Nuova sceneggiatura</button><span class="grow"></span><span class="muted small">${list.length} progett${list.length===1?'o':'i'}</span></div>
- ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t">${esc(p.title||'Senza titolo')}</div>
+ ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t">${esc(p.title||'Senza titolo')}</div>${p.share?'<div><span class="chip" style="background:var(--sel)">Condiviso</span></div>':''}
  <div class="muted small">${pages(p)} pag. · ${sc} scen${sc===1?'a':'e'} · ${p.characters.length||scriptCharacters(p).length} personaggi</div><div class="muted small">Modificato ${fmtDate(p.updated)}</div>
  <button class="ib m" data-m="${p.id}">${ic('dots')}</button></div>`}).join('')}</div>`
  :`<div class="empty"><p style="font-family:'Courier Prime',monospace;font-size:20px;color:var(--ink)">DISSOLVENZA IN APERTURA:</p><p>Nessuna sceneggiatura. Creane una o importa un file Fountain, Final Draft (.fdx) o un backup.</p></div>`}
@@ -412,10 +443,11 @@ async function renderHome(){await loadProjects();const list=projects.filter(p=>!
  $$('[data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=projects.find(x=>x.id===b.dataset.m);popMenu(b,[
   {label:'Apri',fn:()=>openProject(p.id)},
   {label:'Rinomina',fn:async()=>{const t=await ask('Rinomina',p.title);if(t){p.title=t;p.tp.title=p.tp.title||t;p.updated=Date.now();await DB.put(p);Sync.schedule();render()}}},
-  {label:'Duplica',fn:async()=>{const c=JSON.parse(JSON.stringify(p));c.id=uid();c.title+=' (copia)';c.created=c.updated=Date.now();await DB.put(c);Sync.schedule();render()}},
+  {label:'Duplica',fn:async()=>{const c=JSON.parse(JSON.stringify(p));c.id=uid();delete c.share;c.title+=' (copia)';c.created=c.updated=Date.now();await DB.put(c);Sync.schedule();render()}},
   {label:'Esporta Fountain',fn:()=>download(safeName(p.title)+'.fountain',toFountain(p))},
   {label:'Esporta backup progetto (.json)',fn:()=>download(safeName(p.title)+'.copione.json',JSON.stringify({app:'copione',v:1,projects:[p]}),'application/json')},
-  {label:'Sposta nel cestino',dan:1,fn:async()=>{p.deleted=p.updated=Date.now();await DB.put(p);Sync.schedule();toast('Spostato nel cestino');render()}}])});
+  p.share?{label:'Esci dalla condivisione',dan:1,fn:async()=>{if(!await confirmBox('Uscire dalla condivisione?','Il progetto sparisce dai tuoi dispositivi. Gli altri collaboratori continuano ad averlo. Se vuoi tenerne una copia, prima usa Duplica.','Esci'))return;await DB.del(p.id);Sync.remove(p);render()}}
+  :{label:'Sposta nel cestino',dan:1,fn:async()=>{p.deleted=p.updated=Date.now();await DB.put(p);Sync.schedule();toast('Spostato nel cestino');render()}}])});
 }
 async function openProject(id){const p=await DB.get(id);if(!p)return;cur=fixProject(p);view='project';tab='script';undoS=[];redoS=[];render()}
 async function renderTrash(){await loadProjects();const list=projects.filter(p=>p.deleted);
@@ -423,8 +455,8 @@ async function renderTrash(){await loadProjects();const list=projects.filter(p=>
  ${list.length?list.map(p=>`<div class="card row" style="margin-bottom:8px"><div class="grow"><b>${esc(p.title)}</b><div class="muted small">Eliminato ${fmtDate(p.deleted)}</div></div><button class="btn" data-r="${p.id}">Ripristina</button><button class="btn dan" data-d="${p.id}">Elimina</button></div>`).join(''):'<div class="empty">Il cestino è vuoto.</div>'}</div></main>`;
  $('#bk').onclick=()=>go('home');
  $$('[data-r]').forEach(b=>b.onclick=async()=>{const p=projects.find(x=>x.id===b.dataset.r);p.deleted=false;p.updated=Date.now();await DB.put(p);Sync.schedule();render()});
- $$('[data-d]').forEach(b=>b.onclick=async()=>{if(await confirmBox('Eliminare definitivamente?','Il progetto e i suoi backup verranno cancellati per sempre.','Elimina')){await DB.del(b.dataset.d);Sync.remove(b.dataset.d);render()}});
- const e=$('#empt');if(e)e.onclick=async()=>{if(await confirmBox('Svuotare il cestino?','Tutti i progetti nel cestino verranno cancellati per sempre.','Svuota')){for(const p of list){await DB.del(p.id);Sync.remove(p.id)}render()}};
+ $$('[data-d]').forEach(b=>b.onclick=async()=>{if(await confirmBox('Eliminare definitivamente?','Il progetto e i suoi backup verranno cancellati per sempre.','Elimina')){const pp=projects.find(x=>x.id===b.dataset.d);await DB.del(b.dataset.d);Sync.remove(pp);render()}});
+ const e=$('#empt');if(e)e.onclick=async()=>{if(await confirmBox('Svuotare il cestino?','Tutti i progetti nel cestino verranno cancellati per sempre.','Svuota')){for(const p of list){await DB.del(p.id);Sync.remove(p)}render()}};
 }
 function renderSettings(){
  app.innerHTML=`<header class="top"><button class="ib" id="bk">${ic('back')}</button><h1>Impostazioni</h1></header><main><div class="wrap" style="max-width:560px">
@@ -458,14 +490,15 @@ function help(){modal('Guida rapida',`<div class="small">
 <p>Per installarla: menu del browser → <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</p></div>`,[{label:'Chiudi',cls:'pri'}])}
 
 /* ---------- progetto ---------- */
-const TABS=[['script','Copione'],['outline','Scaletta'],['story','Soggetto'],['chars','Personaggi'],['locs','Luoghi'],['title','Frontespizio'],['stats','Statistiche'],['export','Esporta']];
+const TABS=[['script','Copione'],['outline','Scaletta'],['story','Soggetto'],['chars','Personaggi'],['locs','Luoghi'],['title','Frontespizio'],['stats','Statistiche'],['report','Riepilogo'],['export','Esporta']];
 function renderProject(){
- app.innerHTML=`<header class="top"><button class="ib" id="bk" title="Progetti">${ic('back')}</button><h1 id="ptitle">${esc(cur.title)}</h1><span id="hx" class="row" style="gap:0"></span></header>
+ app.innerHTML=`<header class="top"><button class="ib" id="bk" title="Progetti">${ic('back')}</button><h1 id="ptitle">${esc(cur.title)}</h1><span id="hx" class="row" style="gap:0"></span><button class="ib" id="pMenu" title="Opzioni progetto">${ic('dots')}</button></header>
  <nav class="tabs">${TABS.map(([k,l])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</nav><main id="main"></main>`;
  $('#bk').onclick=()=>{if(subId){subId=null;return render()}if(tab==='script'&&$('#ed'))syncFromDOM();const sv=saveNow();cur=null;go('home');sv.then(()=>Sync.run())};
  $('#ptitle').onclick=async()=>{const t=await ask('Titolo del progetto',cur.title);if(t){if(!cur.tp.title||cur.tp.title===cur.title)cur.tp.title=t;cur.title=t;save();$('#ptitle').textContent=t}};
  $$('[data-tab]').forEach(b=>b.onclick=()=>{if(tab==='script'&&$('#ed'))syncFromDOM();tab=b.dataset.tab;subId=null;save();render()});
- const v={script:viewScript,outline:viewOutline,story:viewStory,chars:viewChars,locs:viewLocs,title:viewTitle,stats:viewStats,export:viewExport}[tab];v($('#main'));
+ const v={script:viewScript,outline:viewOutline,story:viewStory,chars:viewChars,locs:viewLocs,title:viewTitle,stats:viewStats,report:viewReport,export:viewExport}[tab];v($('#main'));
+ $('#pMenu').onclick=e=>popMenu(e.currentTarget,[{label:cur.share?'Condivisione (attiva)':'Condividi progetto',fn:sharePanel},{label:'Filigrana PDF…',fn:wmPanel},{label:'Riepilogo scene, personaggi, luoghi',fn:()=>{if(tab==='script'&&$('#ed'))syncFromDOM();tab='report';subId=null;render()}},{label:'Esporta PDF copione',fn:()=>printScript(cur)},{label:'Rinomina',fn:()=>$('#ptitle').click()}]);
  $('.tabs .on')?.scrollIntoView({inline:'nearest',block:'nearest'});
 }
 
@@ -742,10 +775,11 @@ async function viewExport(main){$('#hx').innerHTML='';const bs=(await DB.backups
  main.innerHTML=`<div class="wrap" style="max-width:720px"><h2>Esporta</h2><div class="card"><div class="row">
  <button class="btn pri" id="xPdf">PDF copione</button><button class="btn" id="xFtn">Fountain (.fountain)</button><button class="btn" id="xFdx">Final Draft (.fdx)</button><button class="btn" id="xTxt">Testo (.txt)</button><button class="btn" id="xStory">PDF soggetto e trattamento</button><button class="btn" id="xJson">Backup progetto (.json)</button></div>
  <p class="small muted">Il PDF si crea con la stampa del browser: scegli <b>Salva come PDF</b> e, su computer, disattiva «Intestazioni e piè di pagina». Formato, numeri di scena e frontespizio si cambiano nelle Impostazioni.</p></div>
+ <h3>Filigrana</h3><div class="card row"><span class="grow small">${cur.wm?.on?`Attiva: «${esc(cur.wm.text)}» su tutte le pagine del PDF`:'Nessuna filigrana'}</span><button class="btn" id="xWm">Imposta filigrana</button></div>
  <h3>Importa nel progetto</h3><div class="card"><p class="small muted" style="margin-top:0">Sostituisce il copione di questo progetto con un file Fountain, Final Draft o testo. Prima viene creato un backup.</p><button class="btn" id="xImp">Importa e sostituisci copione</button></div>
  <h3>Backup automatici</h3><div class="card"><p class="small muted" style="margin-top:0">Una copia ogni 10 minuti di lavoro, ultime 40 conservate.</p><button class="btn" id="xBk">Crea backup ora</button>
  <div style="margin-top:10px">${bs.length?bs.map(b=>`<div class="row" style="border-top:1px solid var(--line);padding:8px 0"><div class="grow small">${fmtDate(b.date)} · ${b.pages} pag.${b.manual?' · manuale':''}</div><button class="btn small" data-rs="${b.bid}">Ripristina</button></div>`).join(''):'<p class="muted small">Ancora nessun backup.</p>'}</div></div></div>`;
- $('#xPdf').onclick=()=>printScript(cur);$('#xStory').onclick=()=>printDoc(storyDoc());
+ $('#xPdf').onclick=()=>printScript(cur);$('#xWm').onclick=wmPanel;$('#xStory').onclick=()=>printDoc(storyDoc());
  $('#xFtn').onclick=()=>download(safeName(cur.title)+'.fountain',toFountain(cur));
  $('#xTxt').onclick=()=>download(safeName(cur.title)+'.txt',toPlain(cur));
  $('#xFdx').onclick=()=>download(safeName(cur.title)+'.fdx',toFDX(cur),'application/xml');
@@ -754,6 +788,75 @@ async function viewExport(main){$('#hx').innerHTML='';const bs=(await DB.backups
  $('#xImp').onclick=async()=>{const f=await pickFile('.fountain,.spmd,.txt,.fdx,text/plain');if(!f)return;const t=await readText(f);const r=/\.fdx$/i.test(f.name)?parseFDX(t):parseFountain(t);if(!r.blocks.length)return toast('Nessun contenuto riconosciuto');
   if(!await confirmBox('Sostituire il copione?',`Verranno importati ${r.blocks.length} blocchi. Il copione attuale finisce in un backup.`,'Importa',false))return;await autoBackup(true);cur.blocks=r.blocks;Object.entries(r.tp).forEach(([k,v])=>{if(v)cur.tp[k]=v});undoS=[];await saveNow();toast('Copione importato');tab='script';render()};
  $$('[data-rs]').forEach(b=>b.onclick=async()=>{const bk=bs.find(x=>x.bid==b.dataset.rs);if(!await confirmBox('Ripristinare questo backup?',`Il progetto torna alla versione del ${fmtDate(bk.date)}. Lo stato attuale viene salvato in un nuovo backup.`,'Ripristina',false))return;await autoBackup(true);const p=fixProject(JSON.parse(bk.data));p.id=cur.id;cur=p;undoS=[];await saveNow();toast('Ripristinato');render()})}
+
+
+/* ---------- condivisione di un progetto ---------- */
+const shareLink=code=>location.origin+location.pathname+'#s='+code;
+async function qrSVG(text){try{const q=(await loadQR())(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){return'<p class="small muted">QR non disponibile offline.</p>'}}
+async function sharePanel(){if(!Sync.ready())return toast('Spazio online non disponibile');
+ if(tab==='script'&&$('#ed'))syncFromDOM();
+ if(!cur.share){const ok=await modal('Condividi progetto',`<p class="small" style="margin-top:0">Verrà creato un link segreto per <b>${esc(cur.title)}</b>. Chi lo apre può leggere e modificare questo progetto, senza registrarsi; gli altri tuoi copioni restano privati.</p><p class="small muted">Le modifiche si sincronizzano ogni pochi secondi. Se due persone modificano nello stesso momento vince la versione più recente, e l'altra finisce nei backup del progetto.</p>`,[{label:'Annulla',value:false},{label:'Crea link',cls:'pri',value:true}]);
+  if(!ok)return;cur.share=newCode();const sh=new Set(Sync.st.shares||[]);sh.add(cur.share);Sync.st.shares=[...sh];Sync.save();await saveNow();await Sync.run(false)}
+ const link=shareLink(cur.share);const qr=await qrSVG(link);
+ const r=await modal('Progetto condiviso',`<p class="small" style="margin-top:0">Manda questo link a chi vuoi far collaborare. Chiunque abbia il link può modificare il progetto.</p>
+ <div style="background:#fff;border-radius:12px;padding:8px;max-width:220px;margin:8px auto">${qr}</div>
+ <input class="i" readonly value="${esc(link)}" style="font-size:13px">`,
+ [{label:'Esci dalla condivisione',value:'leave'},{label:'Copia link',value:'copy'},...(navigator.share?[{label:'Invia…',value:'send'}]:[]),{label:'Chiudi',cls:'pri',value:null}]);
+ if(r==='copy'){try{await navigator.clipboard.writeText(link);toast('Link copiato')}catch(e){toast('Copia il link dal campo')}}
+ if(r==='send'){try{await navigator.share({title:cur.title,text:`Collabora al copione «${cur.title}»`,url:link})}catch(e){}}
+ if(r==='leave'){const k=await modal('Esci dalla condivisione',`<p class="small">Gli altri collaboratori continuano ad avere il progetto. Su questo dispositivo puoi tenerne una copia privata.</p>`,[{label:'Annulla',value:null},{label:'Elimina da qui',value:'del'},{label:'Tieni una copia',cls:'pri',value:'copy'}]);
+  if(!k)return;const old=cur;if(k==='copy'){const c=JSON.parse(JSON.stringify(old));c.id=uid();delete c.share;c.updated=Date.now();await DB.put(c)}
+  await DB.del(old.id);Sync.leave(old.share);cur=null;go('home');Sync.run();toast(k==='copy'?'Copia privata creata':'Rimosso')}}
+async function joinShare(code){code=normCode(code);if(code.length!==20)return toast('Link non valido');
+ const ex=(await DB.all()).find(p=>p.share===code);if(ex)return openProject(ex.id);
+ Sync.st.gone=(Sync.st.gone||[]).filter(c=>c!==code);const sh=new Set(Sync.st.shares||[]);sh.add(code);Sync.st.shares=[...sh];Sync.save();
+ toast('Apro il progetto condiviso…');await Sync.run(false);const p=(await DB.all()).find(p=>p.share===code);
+ if(p){openProject(p.id)}else{toast('Progetto non trovato: il link potrebbe non essere più valido');Sync.leave(code)}}
+
+/* ---------- filigrana ---------- */
+async function wmPanel(){const w=cur.wm||{};const r=await modal('Filigrana nel PDF',`<label class="row f"><input type="checkbox" id="wOn" ${w.on?'checked':''}> Mostra la filigrana su tutte le pagine</label>
+ <label class="f"><span>Testo</span><input class="i" id="wTx" value="${esc(w.text||'BOZZA')}" placeholder="es. BOZZA, RISERVATO, il tuo nome"></label>
+ <label class="f"><span>Intensità</span><select class="i" id="wOp">${[['.07','Leggera'],['.12','Media'],['.2','Forte']].map(([v,l])=>`<option value="${v}" ${String(w.op||'.12')===v?'selected':''}>${l}</option>`).join('')}</select></label>
+ <div style="position:relative;background:#fff;border:1px solid var(--line);aspect-ratio:210/297;max-width:160px;margin:8px auto;overflow:hidden;border-radius:4px"><div id="wPv" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-38deg);font:700 18px Inter,sans-serif;white-space:nowrap;text-transform:uppercase"></div></div>`,
+ [{label:'Annulla',value:null},{label:'Salva',cls:'pri',value:m=>({on:$('#wOn',m).checked,text:$('#wTx',m).value,op:+$('#wOp',m).value})}]);
+ if(r){cur.wm=r;save();toast(r.on?'Filigrana attiva':'Filigrana disattivata');if(tab==='export')render()}}
+document.addEventListener('input',e=>{const pv=$('#wPv');if(!pv)return;const t=$('#wTx')?.value||'';pv.textContent=t;pv.style.color=`rgba(0,0,0,${$('#wOp').value})`;pv.style.opacity=$('#wOn').checked?1:.25});
+document.addEventListener('change',e=>{if(e.target.id==='wOn'||e.target.id==='wOp')document.dispatchEvent(new Event('input'))});
+new MutationObserver(()=>{const pv=$('#wPv');if(pv&&!pv.textContent)document.dispatchEvent(new Event('input'))}).observe(document.body,{childList:true});
+
+/* ---------- riepilogo: scene, personaggi, luoghi ---------- */
+let repSeg='scenes',repQ='';
+function breakdown(p){const sc=scenes(p);const cards=p.characters.map(c=>({c,N:c.name.toUpperCase(),re:new RegExp('(^|[^\\p{L}])'+c.name.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\p{L}])','u')}));
+ const rows=sc.map((s,i)=>{const h=parseHeading(s.b.x);const speak=new Set(s.blocks.filter(b=>b.t==='ch').map(b=>charName(b.x)).filter(Boolean));const act=s.blocks.filter(b=>b.t==='ac'||b.t==='sh').map(b=>b.x.toUpperCase()).join('\n');
+  cards.forEach(({N,re})=>{if(!speak.has(N)&&re.test(act))speak.add(N)});
+  return{n:i+1,id:s.b.id,x:s.b.x,loc:h.loc,ie:h.ie,time:h.time,chars:[...speak],pg:lineCount({blocks:s.blocks})/54,c:s.b.c,syn:s.b.s||''}});
+ const chars=new Map();scriptCharacters(p).forEach(c=>chars.set(c.name,{name:c.name,lines:c.lines,words:c.words}));p.characters.forEach(c=>{const N=c.name.toUpperCase();if(!chars.has(N))chars.set(N,{name:N,lines:0,words:0});chars.get(N).card=c});
+ for(const c of chars.values())c.sc=rows.filter(r=>r.chars.includes(c.name)).map(r=>r.n);
+ const locs=new Map();rows.forEach(r=>{if(!r.loc)return;if(!locs.has(r.loc))locs.set(r.loc,{name:r.loc,ie:new Set(),times:new Set(),sc:[],pg:0});const L=locs.get(r.loc);r.ie&&L.ie.add(r.ie);r.time&&L.times.add(r.time);L.sc.push(r.n);L.pg+=r.pg});
+ p.locations.forEach(l=>{const N=l.name.toUpperCase();if(!locs.has(N))locs.set(N,{name:N,ie:new Set(),times:new Set(),sc:[],pg:0});locs.get(N).card=l});
+ return{rows,chars:[...chars.values()].sort((a,b)=>b.sc.length-a.sc.length||b.lines-a.lines),locs:[...locs.values()].sort((a,b)=>b.sc.length-a.sc.length)}}
+const scList=a=>a.length?a.join(', '):'—';
+function viewReport(main){$('#hx').innerHTML='';const B=breakdown(cur);const q=repQ.toUpperCase();
+ const segs=[['scenes',`Scene (${B.rows.length})`],['chars',`Personaggi (${B.chars.length})`],['locs',`Luoghi (${B.locs.length})`]];
+ let body='';
+ if(repSeg==='scenes'){const rs=B.rows.filter(r=>!q||(r.x+' '+r.chars.join(' ')+' '+r.syn).toUpperCase().includes(q));
+  body=rs.length?`<div class="card" style="padding:4px 10px;overflow-x:auto"><table class="t"><tr><th class="n">#</th><th>Scena</th><th>Personaggi</th><th class="n">Pag.</th></tr>${rs.map(r=>`<tr data-go="${r.id}" style="cursor:pointer"><td class="n"><span class="dot" style="background:${r.c||'transparent'};margin:0 4px 0 0"></span>${r.n}</td><td><div style="font-family:'Courier Prime',monospace;text-transform:uppercase;font-weight:700">${esc(r.x||'—')}</div>${r.syn?`<div class="small muted">${esc(r.syn.slice(0,140))}</div>`:''}</td><td class="small">${r.chars.map(c=>`<span class="chip">${esc(c)}</span>`).join('')||'—'}</td><td class="n">${r.pg.toFixed(1)}</td></tr>`).join('')}</table></div>`:'<div class="empty">Nessuna scena.</div>'}
+ if(repSeg==='chars'){const cs=B.chars.filter(c=>!q||c.name.includes(q));
+  body=cs.length?`<div class="card" style="padding:4px 10px;overflow-x:auto"><table class="t"><tr><th>Personaggio</th><th>Ruolo</th><th class="n">Battute</th><th>Scene</th></tr>${cs.map(c=>`<tr ${c.card?`data-ch="${c.card.id}" style="cursor:pointer"`:''}><td style="font-family:'Courier Prime',monospace">${esc(c.name)}</td><td class="small">${esc(c.card?.role||'')}</td><td class="n">${c.lines}</td><td class="small">${scList(c.sc)}</td></tr>`).join('')}</table></div>`:'<div class="empty">Nessun personaggio.</div>'}
+ if(repSeg==='locs'){const ls=B.locs.filter(l=>!q||l.name.includes(q));
+  body=ls.length?`<div class="card" style="padding:4px 10px;overflow-x:auto"><table class="t"><tr><th>Luogo</th><th>Tipo</th><th>Momenti</th><th class="n">Pag.</th><th>Scene</th></tr>${ls.map(l=>`<tr ${l.card?`data-lo="${l.card.id}" style="cursor:pointer"`:''}><td style="font-family:'Courier Prime',monospace">${esc(l.name)}</td><td class="small">${[...l.ie].join(', ')||'—'}</td><td class="small">${esc([...l.times].join(', '))||'—'}</td><td class="n">${l.pg.toFixed(1)}</td><td class="small">${scList(l.sc)}</td></tr>`).join('')}</table></div>`:'<div class="empty">Nessun luogo.</div>'}
+ main.innerHTML=`<div class="wrap"><div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Riepilogo</h2><button class="btn" id="rPdf">PDF riepilogo</button></div>
+ <div class="row" style="margin-bottom:10px">${segs.map(([k,l])=>`<button class="btn ${k===repSeg?'pri':''}" data-seg="${k}">${l}</button>`).join('')}</div>
+ <input class="i" id="rQ" placeholder="Filtra…" value="${esc(repQ)}" style="margin-bottom:10px">${body}</div>`;
+ $$('[data-seg]').forEach(b=>b.onclick=()=>{repSeg=b.dataset.seg;render()});
+ const rq=$('#rQ');rq.oninput=debounce(()=>{repQ=rq.value;render();const n=$('#rQ');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250);
+ $$('[data-go]').forEach(r=>r.onclick=()=>{subId=r.dataset.go;tab='script';render()});
+ $$('[data-ch]').forEach(r=>r.onclick=()=>{tab='chars';render();subId=r.dataset.ch;render()});
+ $$('[data-lo]').forEach(r=>r.onclick=()=>{tab='locs';render();subId=r.dataset.lo;render()});
+ $('#rPdf').onclick=()=>{const B=breakdown(cur);printDoc(`<div class="doc"><h1>${esc(cur.tp.title||cur.title)} – Riepilogo</h1>
+ <h2>Scene (${B.rows.length})</h2><table class="rep"><tr><th>#</th><th>Scena</th><th>Personaggi</th><th>Pag.</th></tr>${B.rows.map(r=>`<tr><td>${r.n}</td><td>${esc(r.x.toUpperCase())}${r.syn?`<br><i>${esc(r.syn)}</i>`:''}</td><td>${esc(r.chars.join(', '))}</td><td>${r.pg.toFixed(1)}</td></tr>`).join('')}</table>
+ <div class="brk"></div><h2>Personaggi (${B.chars.length})</h2><table class="rep"><tr><th>Personaggio</th><th>Ruolo</th><th>Battute</th><th>Scene</th></tr>${B.chars.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.card?.role||'')}</td><td>${c.lines}</td><td>${scList(c.sc)}</td></tr>`).join('')}</table>
+ <div class="brk"></div><h2>Luoghi (${B.locs.length})</h2><table class="rep"><tr><th>Luogo</th><th>Tipo</th><th>Momenti</th><th>Pag.</th><th>Scene</th></tr>${B.locs.map(l=>`<tr><td>${esc(l.name)}</td><td>${[...l.ie].join(', ')}</td><td>${esc([...l.times].join(', '))}</td><td>${l.pg.toFixed(1)}</td><td>${scList(l.sc)}</td></tr>`).join('')}</table></div>`)}}
 
 /* ---------- formati ---------- */
 function toFountain(p,bodyOnly){const out=[];const tp=p.tp||{};
@@ -821,12 +924,14 @@ function parseFDX(src){const doc=new DOMParser().parseFromString(src,'applicatio
  return{blocks,tp}}
 
 /* ---------- stampa / PDF ---------- */
-function printHTML(html,cls=''){const pr=$('#print');pr.className=cls;pr.innerHTML=html;document.documentElement.style.setProperty('--ps',S.page==='letter'?'letter':'A4');
+function wmHTML(p){const w=p?.wm;if(!w||!w.on||!w.text?.trim())return'';const t=w.text.trim();const fs=Math.max(28,Math.min(96,Math.round(900/Math.max(4,t.length))));return`<div class="wm" style="font-size:${fs}pt;color:rgba(0,0,0,${w.op||.12})">${esc(t)}</div>`}
+function printHTML(html,cls=''){const pr=$('#print');pr.className=cls;pr.innerHTML=wmHTML(printProj||cur)+html;printProj=null;document.documentElement.style.setProperty('--ps',S.page==='letter'?'letter':'A4');
  let st=$('#pgsize');if(!st){st=document.createElement('style');st.id='pgsize';document.head.appendChild(st)}st.textContent=`@media print{@page{size:${S.page==='letter'?'letter':'A4'}}}`;
  const done=()=>{pr.innerHTML=''};window.addEventListener('afterprint',done,{once:true});
  (document.fonts?.ready||Promise.resolve()).then(()=>setTimeout(()=>{try{window.print()}catch(e){toast('Stampa non disponibile')}},120))}
 function titlePageHTML(p){const tp=p.tp;return`<div class="tpage"><div class="c tt">${esc(tp.title||p.title)}</div><div class="c" style="margin-top:24pt">${esc(tp.credit)}</div><div class="c" style="margin-top:12pt;white-space:pre-wrap">${esc(tp.author)}</div>${tp.source?`<div class="c" style="margin-top:36pt;white-space:pre-wrap">${esc(tp.source)}</div>`:''}<div class="bt"><span>${esc(tp.contact)}</span><span style="text-align:right">${esc([tp.draft,tp.date].filter(Boolean).join('\n'))}</span></div></div>`}
-function printScript(p){if(view==='project'&&tab==='script')syncFromDOM();let n=0,first=true;
+let printProj=null;
+function printScript(p){printProj=p;if(view==='project'&&tab==='script')syncFromDOM();let n=0,first=true;
  const body=p.blocks.filter(b=>b.t!=='no'||S.printNotes).filter(b=>b.x.trim()||b.t==='sh').map(b=>{let inner=esc(b.x);
   if(b.t==='sh'){n++;if(S.sceneNums)inner=`<span class="num">${n}</span>${inner}${S.numRight?`<span class="num2">${n}</span>`:''}`}
   if(b.t==='pa')inner='('+esc(b.x.replace(/^\(|\)$/g,''))+')';if(b.t==='no')inner='[['+inner+']]';
@@ -849,7 +954,7 @@ async function importFile(){const f=await pickFile('.fountain,.spmd,.txt,.fdx,.j
 
 /* ---------- avvio ---------- */
 (async()=>{await DB.open();
- const hk=location.hash.match(/^#k=([\w-]+)/);if(hk){history.replaceState(null,'',location.pathname);render();if(Sync.ready())try{await linkFlow(hk[1])}catch(e){toast(e.message)}}else{render();Sync.run()}
+ const hs=location.hash.match(/^#s=([\w-]+)/);const hk=location.hash.match(/^#k=([\w-]+)/);if(hs){history.replaceState(null,'',location.pathname);render();if(Sync.ready())await joinShare(hs[1])}else if(hk){history.replaceState(null,'',location.pathname);render();if(Sync.ready())try{await linkFlow(hk[1])}catch(e){toast(e.message)}}else{render();Sync.run()}
  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 window.__cp={get cur(){return cur},parseFountain,toFountain,toFDX,parseFDX,pages,scriptCharacters};
