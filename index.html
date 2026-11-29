@@ -289,52 +289,89 @@ function lineCount(p){let n=0;p.blocks.forEach((b,i)=>{if(b.t==='no')return;cons
 const pages=p=>Math.max(1,Math.round(lineCount(p)/54*10)/10);
 
 
-/* ---------- sincronizzazione con un repository GitHub privato ---------- */
+/* ---------- spazio online cifrato (Firebase Firestore, senza account) ---------- */
+const CLOUD={apiKey:'',projectId:''};
+const ALPH='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const normCode=c=>(c||'').toUpperCase().replace(/[^23456789A-HJ-NP-Z]/g,'');
+const fmtCode=c=>normCode(c).match(/.{1,5}/g)?.join('-')||'';
+function newCode(){const r=crypto.getRandomValues(new Uint8Array(20));return [...r].map(x=>ALPH[x%32]).join('')}
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const unb64=t=>{const bin=atob(t);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
+async function streamBytes(u,ts){const st=new Blob([u]).stream().pipeThrough(ts);return new Uint8Array(await new Response(st).arrayBuffer())}
 const Sync={
- st:(()=>{try{return JSON.parse(localStorage.getItem('cp_sync')||'{}')}catch(e){return{}}})(),
- busy:false,last:0,err:'',
- save(){try{localStorage.setItem('cp_sync',JSON.stringify(this.st))}catch(e){}},
- on(){return !!(this.st.repo&&this.st.token)},
+ st:(()=>{try{return JSON.parse(localStorage.getItem('cp_space')||'{}')}catch(e){return{}}})(),
+ busy:false,last:0,err:'',key:null,sid:null,
+ save(){try{localStorage.setItem('cp_space',JSON.stringify(this.st))}catch(e){}},
+ ready(){return !!(CLOUD.apiKey&&CLOUD.projectId)},
+ on(){return this.ready()&&!!this.st.code},
  files(){return this.st.files||(this.st.files={})},
- async api(path,opt={}){const r=await fetch(`https://api.github.com/repos/${this.st.repo}/${path}`,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+this.st.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}});
-  if(r.status===404&&opt.ok404)return null;
-  if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw new Error(r.status===401?'Token non valido o scaduto':r.status===403?'Il token non ha i permessi di scrittura su questo repository':r.status===404?'Repository non trovato (controlla nome e permessi del token)':`GitHub ${r.status} ${m}`)}
-  return r.status===204?null:r.json()},
- enc(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)},
- dec(b64){const bin=atob(b64.replace(/\n/g,''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u)},
- async remoteList(){const d=await this.api('contents/projects',{ok404:true});const m={};(d||[]).forEach(f=>{const x=f.name.match(/^(.+)\.json$/);if(x)m[x[1]]=f.sha});return m},
- async download(sha){const d=await this.api('git/blobs/'+sha);return fixProject(JSON.parse(this.dec(d.content)))},
- async upload(p,sha){const body={message:`${p.deleted?'Cestino':'Salva'}: ${p.title}`,content:this.enc(JSON.stringify(p))};if(sha)body.sha=sha;const r=await this.api(`contents/projects/${p.id}.json`,{method:'PUT',body:JSON.stringify(body)});this.files()[p.id]={sha:r.content.sha,updated:p.updated};this.save()},
- async remove(id){if(!this.on())return;const f=this.files()[id];const pend=new Set(this.st.pendingDel||[]);pend.add(id);this.st.pendingDel=[...pend];delete this.files()[id];this.save();this.run()},
+ async prep(){if(this.key&&this.sid)return;const c=this.st.code;const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('copione-spazio:'+c));this.sid=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveKey']);
+  this.key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('copione-chiave-v1'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])},
+ async seal(obj){let u=new TextEncoder().encode(JSON.stringify(obj));let z=false;if(window.CompressionStream){u=await streamBytes(u,new CompressionStream('gzip'));z=true}
+  const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},this.key,u));const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return{d:b64(out),z}},
+ async open(d,z){const u=unb64(d);let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},this.key,u.slice(12)));if(z)pt=await streamBytes(pt,new DecompressionStream('gzip'));return JSON.parse(new TextDecoder().decode(pt))},
+ url(path=''){return`https://firestore.googleapis.com/v1/projects/${CLOUD.projectId}/databases/(default)/documents/spaces/${this.sid}/p${path}`},
+ async req(url,opt={}){const r=await fetch(url+(url.includes('?')?'&':'?')+'key='+CLOUD.apiKey,{...opt,cache:'no-store',headers:opt.body?{'Content-Type':'application/json'}:{}});
+  if(r.status===404&&opt.ok404)return null;if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error(r.status===403?'Accesso negato dal server (regole del database)':`Server ${r.status} ${m}`)}return r.status===204?null:r.json()},
+ async remoteList(){const m={};let tok='';do{const d=await this.req(this.url('?pageSize=300&mask.fieldPaths=u'+(tok?'&pageToken='+encodeURIComponent(tok):'')),{ok404:true});(d?.documents||[]).forEach(x=>{m[x.name.split('/').pop()]=x.updateTime});tok=d?.nextPageToken||''}while(tok);return m},
+ async download(id){const d=await this.req(this.url('/'+id));return{p:fixProject(await this.open(d.fields.d.stringValue,d.fields.z?.booleanValue)),rev:d.updateTime}},
+ async upload(p){const {d,z}=await this.seal(p);const r=await this.req(this.url('/'+p.id),{method:'PATCH',body:JSON.stringify({fields:{u:{integerValue:String(p.updated)},d:{stringValue:d},z:{booleanValue:z}}})});this.files()[p.id]={rev:r.updateTime,updated:p.updated};this.save()},
+ remove(id){if(!this.on())return;const pend=new Set(this.st.pendingDel||[]);pend.add(id);this.st.pendingDel=[...pend];delete this.files()[id];this.save();this.run()},
+ async link(code,{merge=true}={}){code=normCode(code);if(code.length!==20)throw new Error('Il codice deve avere 20 caratteri');
+  this.st={code,files:{},pendingDel:[]};if(!merge){for(const p of await DB.all())await DB.del(p.id)}this.key=this.sid=null;this.save();return this.run(false)},
+ unlink(){this.st={};this.key=this.sid=null;this.save()},
  async run(quiet=true){if(!this.on()||this.busy||!navigator.onLine)return;this.busy=true;this.err='';this.badge();let changed=false;
-  try{if(cur&&view==='project'&&tab==='script'&&$('#ed'))syncFromDOM();if(cur)await DB.put(cur);
+  try{await this.prep();if(cur&&view==='project'&&tab==='script'&&$('#ed'))syncFromDOM();if(cur)await DB.put(cur);
    const remote=await this.remoteList();const F=this.files();
-   for(const id of this.st.pendingDel||[]){if(remote[id]){await this.api(`contents/projects/${id}.json`,{method:'DELETE',body:JSON.stringify({message:'Elimina progetto',sha:remote[id]})}).catch(()=>{});delete remote[id]}}
+   for(const id of this.st.pendingDel||[]){if(remote[id]){await this.req(this.url('/'+id),{method:'DELETE'}).catch(()=>{});delete remote[id]}}
    this.st.pendingDel=[];this.save();
-   const local=new Map((await DB.all()).map(p=>[p.id,p]));
-   const ids=new Set([...local.keys(),...Object.keys(remote)]);
+   const local=new Map((await DB.all()).map(p=>[p.id,p]));const ids=new Set([...local.keys(),...Object.keys(remote)]);
    for(const id of ids){const L=local.get(id),R=remote[id],f=F[id];
     if(L&&!R){if(f){if(!(cur&&cur.id===id)){await DB.del(id);changed=true}delete F[id]}else await this.upload(L);continue}
-    if(!L&&R){await DB.put(await this.download(R));F[id]={sha:R,updated:0};const p=await DB.get(id);F[id].updated=p.updated;changed=true;continue}
-    const localChanged=!f||L.updated>f.updated, remoteChanged=!f||f.sha!==R;
-    if(remoteChanged&&!localChanged){const P=await this.download(R);await DB.put(P);F[id]={sha:R,updated:P.updated};if(cur&&cur.id===id){cur=P;changed=true}changed=true}
-    else if(localChanged&&!remoteChanged){await this.upload(L,R)}
-    else if(localChanged&&remoteChanged){const P=await this.download(R);
-     if(P.updated>L.updated){await DB.addBackup({pid:id,date:Date.now(),pages:pages(fixProject(L)),manual:true,data:JSON.stringify(L)});await DB.put(P);F[id]={sha:R,updated:P.updated};if(cur&&cur.id===id)cur=P;changed=true}
-     else{await DB.addBackup({pid:id,date:Date.now(),pages:pages(P),manual:true,data:JSON.stringify(P)});await this.upload(L,R)}}
-   }
-   this.save();this.last=Date.now();this.st.lastOk=this.last;this.save();
+    if(!L&&R){const {p,rev}=await this.download(id);await DB.put(p);F[id]={rev,updated:p.updated};changed=true;continue}
+    const localChanged=!f||L.updated>f.updated, remoteChanged=!f||f.rev!==R;
+    if(remoteChanged&&!localChanged){const {p,rev}=await this.download(id);await DB.put(p);F[id]={rev,updated:p.updated};if(cur&&cur.id===id)cur=p;changed=true}
+    else if(localChanged&&!remoteChanged){await this.upload(L)}
+    else if(localChanged&&remoteChanged){const {p:P,rev}=await this.download(id);
+     if(P.updated>L.updated){await DB.addBackup({pid:id,date:Date.now(),pages:pages(fixProject(L)),manual:true,data:JSON.stringify(L)});await DB.put(P);F[id]={rev,updated:P.updated};if(cur&&cur.id===id)cur=P;changed=true}
+     else if(P.updated<L.updated){await DB.addBackup({pid:id,date:Date.now(),pages:pages(P),manual:true,data:JSON.stringify(P)});await this.upload(L)}
+     else F[id]={rev,updated:L.updated}}}
+   this.last=Date.now();this.st.lastOk=this.last;this.save();
   }catch(e){this.err=e.message||String(e);if(!quiet)toast('Sincronizzazione: '+this.err)}
   finally{this.busy=false;this.badge()}
   if(changed&&(view==='home'||view==='trash'||(view==='project'&&tab!=='script')))render();
-  else if(changed&&view==='project'&&tab==='script'){const caret=curBlock();const id=caret?.dataset.id;ed.innerHTML=cur.blocks.map(blockHTML).join('');const el=id&&ed.querySelector(`[data-id="${id}"]`);if(el&&document.activeElement===ed)focusBlock(el)}
+  else if(changed&&view==='project'&&tab==='script'&&ed){const id=curBlock()?.dataset.id;ed.innerHTML=cur.blocks.map(blockHTML).join('');const el=id&&ed.querySelector(`[data-id="${id}"]`);if(el&&document.activeElement===ed)focusBlock(el)}
   if(!quiet&&!this.err)toast('Sincronizzato');return !this.err},
- schedule:null,
- badge(){const b=$('#syncB');if(!b)return;b.hidden=!this.on();b.title=this.busy?'Sincronizzazione…':this.err?'Errore: '+this.err:'Sincronizzato '+(this.st.lastOk?fmtDate(this.st.lastOk):'mai');b.style.color=this.err?'#d33':this.busy?'var(--accent)':'var(--muted)'}
+ badge(){const b=$('#syncB');if(!b)return;b.hidden=!this.ready();b.title=!this.on()?'Il tuo spazio':this.busy?'Sincronizzazione…':this.err?'Errore: '+this.err:'Sincronizzato '+(this.st.lastOk?fmtDate(this.st.lastOk):'mai');b.style.color=this.err?'#d33':this.busy?'var(--accent)':'var(--ink)'}
 };
-Sync.schedule=debounce(()=>Sync.run(),20000);
+Sync.schedule=debounce(()=>Sync.run(),8000);
 window.addEventListener('online',()=>Sync.run());
-document.addEventListener('visibilitychange',()=>{if(document.hidden)Sync.on()&&Sync.run();else if(Date.now()-Sync.last>60e3)Sync.run()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)Sync.run();else if(Date.now()-Sync.last>30e3)Sync.run()});
+setInterval(()=>{if(!document.hidden&&view!=='project'&&Date.now()-Sync.last>60e3)Sync.run()},15e3);
+let qrLib=null;
+function loadQR(){return qrLib||(qrLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='qrcode.js';sc.onload=()=>res(window.qrcode);sc.onerror=()=>{qrLib=null;rej()};document.head.appendChild(sc)}))}
+const spaceLink=()=>location.origin+location.pathname+'#k='+Sync.st.code;
+async function spacePanel(){
+ if(!Sync.ready())return modal('Spazio online non attivo',`<p class="small">Il database online non è ancora configurato su questo sito. Per ora i copioni restano solo su questo dispositivo.</p>`,[{label:'Chiudi',cls:'pri'}]);
+ if(!Sync.on()){const r=await modal('Il tuo spazio online',`<p class="small">Crea uno spazio: riceverai un <b>codice segreto</b> che contiene i tuoi copioni. Nessuna registrazione. Chi conosce il codice (o il QR) vede e modifica gli stessi copioni.</p><p class="small">Hai già un codice? Inseriscilo per collegare questo dispositivo.</p><input class="i" id="lc" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" autocapitalize="characters" spellcheck="false">`,
+  [{label:'Annulla',value:null},{label:'Collega',value:m=>({link:$('#lc',m).value})},{label:'Crea nuovo spazio',cls:'pri',value:{create:1}}]);
+  if(!r)return;if(r.create){Sync.st={code:newCode(),files:{},pendingDel:[]};Sync.key=Sync.sid=null;Sync.save();await Sync.run(false);return spacePanel()}
+  if(r.link){try{await linkFlow(r.link)}catch(e){toast(e.message)}return}return}
+ const code=Sync.st.code;let qr='';try{const q=(await loadQR())(0,'M');q.addData(spaceLink());q.make();qr=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){qr='<p class="small muted">QR non disponibile offline.</p>'}
+ const r=await modal('Il tuo spazio online',`<p class="small" style="margin-top:0">Inquadra il QR con la fotocamera di un altro dispositivo, oppure inserisci lì il codice. <b>Conservalo</b>: senza codice i copioni online non si recuperano.</p>
+ <div style="background:#fff;border-radius:12px;padding:8px;max-width:240px;margin:8px auto">${qr}</div>
+ <p style="font-family:'Courier Prime',monospace;font-size:19px;text-align:center;letter-spacing:.5px;user-select:all">${esc(fmtCode(code))}</p>
+ <p class="small muted" style="text-align:center">${Sync.err?'Errore: '+esc(Sync.err):'Ultima sincronizzazione: '+(Sync.st.lastOk?fmtDate(Sync.st.lastOk):'mai')}</p>`,
+  [{label:'Scollega dispositivo',value:'off'},{label:'Copia link',value:'copy'},{label:'Sincronizza ora',value:'sync'},{label:'Chiudi',cls:'pri',value:null}]);
+ if(r==='copy'){try{await navigator.clipboard.writeText(spaceLink());toast('Link copiato')}catch(e){toast(spaceLink())}}
+ if(r==='sync'){await Sync.run(false)}
+ if(r==='off'&&await confirmBox('Scollegare questo dispositivo?','I copioni restano su questo dispositivo e nello spazio online, ma qui non si sincronizzano più.','Scollega')){Sync.unlink();render()}
+}
+async function linkFlow(code){code=normCode(code);if(code.length!==20)throw new Error('Codice non valido: servono 20 caratteri');if(code===Sync.st.code)return toast('Già collegato a questo spazio');
+ const local=(await DB.all()).length;let merge=true;
+ if(local){const r=await modal('Collegare questo dispositivo?',`<p class="small">Su questo dispositivo ci sono già ${local} progett${local===1?'o':'i'}.</p>`,[{label:'Annulla',value:null},{label:'Usa solo lo spazio',value:'replace'},{label:'Unisci i progetti',cls:'pri',value:'merge'}]);if(!r)return;merge=r==='merge'}
+ const ok=await Sync.link(code,{merge});cur=null;go('home');if(ok)toast('Dispositivo collegato')}
 
 /* ---------- stato ---------- */
 let projects=[],cur=null,view='home',tab='script',subId=null;
@@ -358,18 +395,19 @@ history.replaceState({},'');history.pushState({},'');
 async function loadProjects(){projects=(await DB.all()).map(fixProject).sort((a,b)=>b.updated-a.updated)}
 async function renderHome(){await loadProjects();const list=projects.filter(p=>!p.deleted);
  app.innerHTML=`<header class="top"><h1>Copione <small>sceneggiature</small></h1>
- <button class="ib" id="syncB" hidden title="Sincronizza"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 01-14 5.3M4 12a8 8 0 0114-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button><button class="ib" id="hImp" title="Importa">${ic('imp')}</button><button class="ib" id="hMenu" title="Menu">${ic('dots')}</button></header>
+ <button class="ib" id="syncB" hidden title="Il tuo spazio"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/></svg></button><button class="ib" id="hImp" title="Importa">${ic('imp')}</button><button class="ib" id="hMenu" title="Menu">${ic('dots')}</button></header>
  <main><div class="wrap">
  <div class="row" style="margin-bottom:14px"><button class="btn pri" id="hNew">+ Nuova sceneggiatura</button><span class="grow"></span><span class="muted small">${list.length} progett${list.length===1?'o':'i'}</span></div>
  ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t">${esc(p.title||'Senza titolo')}</div>
  <div class="muted small">${pages(p)} pag. · ${sc} scen${sc===1?'a':'e'} · ${p.characters.length||scriptCharacters(p).length} personaggi</div><div class="muted small">Modificato ${fmtDate(p.updated)}</div>
  <button class="ib m" data-m="${p.id}">${ic('dots')}</button></div>`}).join('')}</div>`
  :`<div class="empty"><p style="font-family:'Courier Prime',monospace;font-size:20px;color:var(--ink)">DISSOLVENZA IN APERTURA:</p><p>Nessuna sceneggiatura. Creane una o importa un file Fountain, Final Draft (.fdx) o un backup.</p></div>`}
- <p class="muted small" style="margin-top:30px">I dati restano solo su questo dispositivo. Esporta un backup ogni tanto dal menu ⋮.</p>
+ <p class="muted small" style="margin-top:30px" id="homeNote"></p>
  </div></main>`;
  $('#hNew').onclick=async()=>{const t=await ask('Nuova sceneggiatura','','Titolo');if(t===null)return;const p=newProject(t.trim()||'Senza titolo');await DB.put(p);openProject(p.id)};
- $('#hImp').onclick=importFile;Sync.badge();$('#syncB').onclick=()=>Sync.run(false);
- $('#hMenu').onclick=e=>popMenu(e.currentTarget,[{label:'Impostazioni',fn:()=>go('settings')},{label:'Cestino',fn:()=>go('trash')},{label:'Esporta backup completo (.json)',fn:exportAll},{label:'Importa file o backup',fn:importFile},{label:'Guida rapida',fn:help}]);
+ $('#homeNote').textContent=Sync.on()?'Spazio online attivo: i copioni si sincronizzano sui dispositivi collegati (icona ☁).':Sync.ready()?'I copioni sono solo su questo dispositivo. Tocca ☁ per creare il tuo spazio online e collegare altri dispositivi.':'I dati restano su questo dispositivo. Esporta un backup ogni tanto dal menu ⋮.';
+ $('#hImp').onclick=importFile;Sync.badge();$('#syncB').onclick=spacePanel;
+ $('#hMenu').onclick=e=>popMenu(e.currentTarget,[{label:'Il tuo spazio online',fn:spacePanel},{label:'Impostazioni',fn:()=>go('settings')},{label:'Cestino',fn:()=>go('trash')},{label:'Esporta backup completo (.json)',fn:exportAll},{label:'Importa file o backup',fn:importFile},{label:'Guida rapida',fn:help}]);
  $$('.proj').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-m]'))return;openProject(c.dataset.id)});
  $$('[data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=projects.find(x=>x.id===b.dataset.m);popMenu(b,[
   {label:'Apri',fn:()=>openProject(p.id)},
@@ -400,21 +438,14 @@ function renderSettings(){
  <label class="row f"><input type="checkbox" id="sTitle"> Frontespizio nel PDF</label>
  <label class="row f"><input type="checkbox" id="sNotes"> Includi le note nel PDF</label>
  </div>
- <h3>Sincronizzazione tra dispositivi</h3><div class="card"><p class="small muted" style="margin-top:0">I progetti vengono salvati come file in un <b>tuo repository GitHub privato</b>, così li ritrovi su telefono e computer. Il token resta solo su questo dispositivo.</p>
- <label class="f"><span>Repository (utente/nome)</span><input class="i" id="gRepo" placeholder="Gimmick-Studio/copione-dati" autocapitalize="off" spellcheck="false"></label>
- <label class="f"><span>Token di accesso GitHub</span><input class="i" id="gTok" type="password" placeholder="github_pat_…" autocapitalize="off" spellcheck="false"></label>
- <div class="row"><button class="btn pri" id="gSave">Collega e sincronizza</button><button class="btn" id="gOff">Scollega</button></div><p class="small muted" id="gInfo"></p></div>
- <h3>Dati</h3><div class="card"><p class="small muted" style="margin-top:0">Tutto è salvato nel browser di questo dispositivo. Per spostare i progetti su un altro dispositivo esporta un backup completo e importalo lì.</p>
+ <h3>Spazio online</h3><div class="card"><p class="small muted" style="margin-top:0">I copioni si salvano online, cifrati con il tuo codice segreto, e si sincronizzano su tutti i dispositivi collegati con lo stesso codice o QR. Nessuna registrazione.</p><button class="btn pri" id="gSpace">Il tuo spazio e codice</button></div>
+ <h3>Dati</h3><div class="card"><p class="small muted" style="margin-top:0">Tutto è salvato nel browser di questo dispositivo. Puoi sempre esportare un backup completo come copia di sicurezza.</p>
  <div class="row"><button class="btn" id="sExp">Esporta backup completo</button><button class="btn" id="sImp">Importa backup</button></div><p class="small muted" id="sQuota"></p></div>
  </div></main>`;
  $('#bk').onclick=()=>go('home');
  const bind=(id,k,num)=>{const e=$(id);if(e.type==='checkbox'){e.checked=!!S[k];e.onchange=()=>{S[k]=e.checked;saveS()}}else{e.value=String(S[k]);e.onchange=()=>{S[k]=num?+e.value:e.value;saveS()}}};
  bind('#sTheme','theme');bind('#sFs','fontSize',1);bind('#sPage','page');bind('#sNum','sceneNums');bind('#sNumR','numRight');bind('#sBold','boldHeads');bind('#sTitle','titleInPdf');bind('#sNotes','printNotes');
- $('#gRepo').value=Sync.st.repo||'';$('#gTok').value=Sync.st.token||'';
- const gi=()=>{$('#gInfo').textContent=Sync.on()?(Sync.err?'Errore: '+Sync.err:Sync.busy?'Sincronizzazione in corso…':'Collegato. Ultima sincronizzazione: '+(Sync.st.lastOk?fmtDate(Sync.st.lastOk):'mai')):'Non collegato.'};gi();
- $('#gSave').onclick=async()=>{const r=$('#gRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,''),t=$('#gTok').value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(r)||!t)return toast('Inserisci repository e token');
-  if(Sync.st.repo!==r){Sync.st.files={};Sync.st.pendingDel=[]}Sync.st.repo=r;Sync.st.token=t;Sync.save();$('#gInfo').textContent='Sincronizzazione in corso…';await Sync.run(false);gi()};
- $('#gOff').onclick=()=>{Sync.st={};Sync.save();$('#gRepo').value='';$('#gTok').value='';gi();toast('Scollegato')};
+ $('#gSpace').onclick=spacePanel;
  $('#sExp').onclick=exportAll;$('#sImp').onclick=importFile;
  navigator.storage?.estimate?.().then(e=>{$('#sQuota').textContent=`Spazio usato: ${(e.usage/1048576).toFixed(1)} MB`}).catch(()=>{});
 }
@@ -431,7 +462,7 @@ const TABS=[['script','Copione'],['outline','Scaletta'],['story','Soggetto'],['c
 function renderProject(){
  app.innerHTML=`<header class="top"><button class="ib" id="bk" title="Progetti">${ic('back')}</button><h1 id="ptitle">${esc(cur.title)}</h1><span id="hx" class="row" style="gap:0"></span></header>
  <nav class="tabs">${TABS.map(([k,l])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</nav><main id="main"></main>`;
- $('#bk').onclick=()=>{if(subId){subId=null;return render()}if(tab==='script'&&$('#ed'))syncFromDOM();saveNow();cur=null;go('home')};
+ $('#bk').onclick=()=>{if(subId){subId=null;return render()}if(tab==='script'&&$('#ed'))syncFromDOM();const sv=saveNow();cur=null;go('home');sv.then(()=>Sync.run())};
  $('#ptitle').onclick=async()=>{const t=await ask('Titolo del progetto',cur.title);if(t){if(!cur.tp.title||cur.tp.title===cur.title)cur.tp.title=t;cur.title=t;save();$('#ptitle').textContent=t}};
  $$('[data-tab]').forEach(b=>b.onclick=()=>{if(tab==='script'&&$('#ed'))syncFromDOM();tab=b.dataset.tab;subId=null;save();render()});
  const v={script:viewScript,outline:viewOutline,story:viewStory,chars:viewChars,locs:viewLocs,title:viewTitle,stats:viewStats,export:viewExport}[tab];v($('#main'));
@@ -817,7 +848,8 @@ async function importFile(){const f=await pickFile('.fountain,.spmd,.txt,.fdx,.j
  catch(e){console.error(e);toast('File non valido')}}
 
 /* ---------- avvio ---------- */
-(async()=>{await DB.open();render();Sync.run();
+(async()=>{await DB.open();
+ const hk=location.hash.match(/^#k=([\w-]+)/);if(hk){history.replaceState(null,'',location.pathname);render();if(Sync.ready())try{await linkFlow(hk[1])}catch(e){toast(e.message)}}else{render();Sync.run()}
  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 window.__cp={get cur(){return cur},parseFountain,toFountain,toFDX,parseFDX,pages,scriptCharacters};

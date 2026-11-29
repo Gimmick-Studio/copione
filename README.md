@@ -10,5 +10,6 @@ App web installabile (PWA) per scrivere sceneggiature, per uso personale. Funzio
 - Frontespizio, statistiche, cerca e sostituisci, annulla/ripeti
 - Esporta PDF, Fountain, Final Draft (.fdx), testo; importa Fountain, FDX, backup JSON
 - Backup automatici e cestino
+- Spazio online senza registrazione: un codice segreto (o QR) collega i dispositivi; i copioni sono cifrati nel browser prima di essere salvati su Firebase Firestore (regole in `firestore.rules`)
 
 Pubblicazione: Settings → Pages → Deploy from a branch → `main` / root.

@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Ogni spazio è identificato dall'impronta (64 caratteri) del codice segreto.
+    // I contenuti arrivano già cifrati dal browser: il database non può leggerli.
+    match /spaces/{sid}/p/{pid} {
+      allow get, list, delete: if sid.size() == 64;
+      allow create, update: if sid.size() == 64
+        && request.resource.data.keys().hasOnly(['u', 'd', 'z'])
+        && request.resource.data.d is string;
+    }
+  }
+}
