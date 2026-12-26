@@ -140,6 +140,8 @@ button.nq{cursor:pointer}
 .note{border-top:1px solid var(--line);padding:12px 0}.note.ok>div:not(:last-child),.note.ok .nq{color:var(--muted);text-decoration:line-through}
 .note .btn.small{min-height:36px;padding:6px 10px}
 .tb.rbar{display:flex;align-items:center;gap:10px;padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+.kofi{margin-top:auto;padding:44px 0 8px;text-align:center}.kofi p{margin:0 0 10px}.kofi .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;min-height:44px}.kofi svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.home{display:flex;flex-direction:column;min-height:calc(100dvh - 60px - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 .gcard{background:var(--panel2);border-radius:14px;padding:14px;margin-top:12px}.gacc{display:flex;align-items:center;gap:12px}.gtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.gtwo .btn{min-height:46px;background:var(--panel)}
 .glinks{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 32px;margin-top:10px}.glinks>*{border:0;background:none;color:var(--muted);font:inherit;font-size:14px;min-height:44px;display:inline-flex;align-items:center;padding:0;text-decoration:none;cursor:pointer}
 .gav{width:42px;height:42px;border-radius:50%;background:var(--panel);display:grid;place-items:center;flex:none}.gav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
@@ -322,7 +324,7 @@ const I={
  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
  up:'<path d="M18 15l-6-6-6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',go:'<path d="M5 12h14M13 6l6 6-6 6"/>',
- x:'<path d="M6 6l12 12M18 6L6 18"/>',cloud:'<path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/>',swap:'<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>',out:'<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',cup:'<path d="M5 9h11v6a4 4 0 01-4 4H9a4 4 0 01-4-4zM16 10h1.5a2.5 2.5 0 010 5H16M8.5 3v3M12.5 3v3"/>',cloud:'<path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/>',swap:'<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>',out:'<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>',
  chev:'<path d="M9 6l6 6-6 6"/>',
  note:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
  imp:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'
@@ -725,16 +727,17 @@ history.replaceState({},'');history.pushState({},'');
 async function loadProjects(){projects=(await DB.all()).map(fixProject).sort((a,b)=>b.updated-a.updated)}
 // una formula da sceneggiatura diversa a ogni apertura e a ogni ritorno alla pagina iniziale
 let opening='';function newOpening(){let i,l=-1;try{l=+(localStorage.getItem('cp_open')??-1)}catch(e){}do i=Math.floor(Math.random()*OPENINGS.length);while(i===l);opening=OPENINGS[i];try{localStorage.setItem('cp_open',i)}catch(e){}}newOpening();
+const kofi=()=>`<div class="kofi"><p class="small muted">${_t('DefiniDraft è gratuito. Se ti è utile, puoi sostenerlo.')}</p><a class="btn" href="https://ko-fi.com/gimmick_studio" target="_blank" rel="noopener">${ic('cup')}<span>${_t('Offrimi un caffè su Ko-fi')}</span></a></div>`;
 async function renderHome(){await loadProjects();const list=projects.filter(p=>!p.deleted);
  app.innerHTML=`<header class="top"><h1>DefiniDraft</h1>
  <button class="ib" id="syncB" hidden title="${_t('Il tuo spazio')}" style="position:relative"><span class="sbadge" id="syncS"></span><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/></svg></button><button class="ib" id="hMenu" title="Menu">${ic('dots')}</button></header>
- <main><div class="wrap">
+ <main><div class="wrap home">
  <div style="text-align:center;padding:${list.length?'14px 0 22px':'50px 0 30px'}"><p style="font-family:'Courier Prime',monospace;font-size:20px;margin:0 0 18px" id="hOpen">${esc(opening)}</p><button class="btn pri" id="hNew">${_t('+ Nuovo progetto')}</button></div>
  ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t" style="${['book','thesis','free'].includes(p.type)?'text-transform:none;font-family:Literata,Georgia,serif':''}">${esc(p.title||_t('Senza titolo'))}</div><div><span class="chip">${KI(p).short}</span>${p.share?`<span class="chip" style="background:var(--sel)">${ro(p)?ROLE[roleOf(p)][0]:_t('Condiviso')}</span>`:''}</div>
  <div class="muted small">${_t('{0} pag.{1}{2}',pages(p),(p.type==='free'?'':` · ${sc} ${sc===1?KI(p).unit:KI(p).units}`),(['book','thesis','free'].includes(p.type)?' · '+wc(textOf(p)).toLocaleString(LOC)+(' '+_t('parole')):' · '+(p.characters.length||scriptCharacters(p).length)+(' '+_t('personaggi'))))}</div><div class="muted small">${_t('Modificato {0}',fmtDate(p.updated))}</div>
  <button class="ib m" data-m="${p.id}">${ic('dots')}</button></div>`}).join('')}</div>`
  :''}
- </div></main>`;
+ ${kofi()}</div></main>`;
  $('#hNew').onclick=async()=>{const r=await modal(_t('Nuovo progetto'),`<label class="f" style="margin-top:0"><span>${_t('Tipo di progetto')}</span><select class="i" id="npK">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${k===(S.lastKind||'screenplay')?'selected':''}>${v.label}</option>`).join('')}</select></label><label class="f"><span>${_t('Titolo')}</span><input class="i" id="npT" placeholder="${_t('Titolo')}" data-nofocus></label><p class="small muted" style="margin:14px 0 6px">${_t('Oppure importa un copione esistente: Fountain (.fountain, .txt), Final Draft (.fdx) o un backup (.json).')}</p><button class="btn" id="npI" style="width:100%">${_t('Importa file…')}</button>`,[{label:_t('Annulla'),value:null},{label:_t('Crea'),cls:'pri',value:m=>({t:$('#npT',m).value,k:$('#npK',m).value})}]);
   if(!r)return;S.lastKind=r.k;saveS();const p=newProject(r.t.trim()||_t('Senza titolo'),r.k);p.tp.title=r.t.trim();await DB.put(p);Sync.schedule();openProject(p.id)};
  Sync.badge();$('#syncB').onclick=spacePanel;
@@ -774,7 +777,7 @@ function renderSettings(){
  <h3>${_t('Salvataggio online')}</h3><div class="card"><p class="small muted" style="margin-top:0">${_t('I copioni si salvano nel tuo Google Drive, nella cartella DefiniDraft, e li ritrovi su ogni dispositivo collegato allo stesso account. I progetti condivisi con un link sono conservati cifrati. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>')}</p><button class="btn pri" id="gSpace">Google Drive</button></div>
  <h3>${_t('Dati')}</h3><div class="card"><p class="small muted" style="margin-top:0">${_t('Tutto è salvato nel browser di questo dispositivo. Puoi sempre esportare un backup completo come copia di sicurezza.')}</p>
  <div class="row"><button class="btn" id="sExp">${_t('Esporta backup completo')}</button><button class="btn" id="sImp">${_t('Importa backup')}</button></div><p class="small muted" id="sQuota"></p></div>
- </div></main>`;
+ ${kofi()}</div></main>`;
  $('#bk').onclick=()=>go('home');
  $('#sLang').value=S.lang||'';$('#sLang').onchange=e=>{S.lang=e.target.value;saveS();location.reload()};
  const bind=(id,k,num)=>{const e=$(id);if(e.type==='checkbox'){e.checked=!!S[k];e.onchange=()=>{S[k]=e.checked;saveS()}}else{e.value=String(S[k]);e.onchange=()=>{S[k]=num?+e.value:e.value;saveS()}}};

@@ -1,0 +1,644 @@
+##1
+Cancelar
+OK
+Confirmar
+Espaço esgotado
+Cena
+Ação
+Personagem
+Parêntese
+Diálogo
+Transição
+Plano
+Centralizado
+Texto cantado
+Nota
+DIA
+NOITE
+MANHÃ
+TARDE
+ANOITECER
+AMANHECER
+PÔR DO SOL
+CONTÍNUO
+MAIS TARDE
+MESMO MOMENTO
+CORTA PARA:
+CORTE SECO PARA:
+FUSÃO PARA:
+FADE IN:
+FADE OUT.
+FADE PARA PRETO.
+CORTE POR ANALOGIA PARA:
+FIM
+(CONT.)
+(AO TELEFONE)
+(SUSSURRANDO)
+Roteiro de cinema
+Roteiro
+Roteiro
+Escaleta
+cena
+cenas
+INT.
+INT. LUGAR - DIA
+Peça de teatro
+Teatro
+Ato
+Rubrica
+Indicação
+Fala
+CENA
+CENA 1
+Escrita livre
+Texto livre
+Texto
+página
+páginas
+Livro
+Capítulo
+Seção
+Parágrafo
+Citação
+Separador
+Capítulos
+capítulo
+capítulos
+Título do capítulo
+Tese
+Título sem número
+Subseção
+Sub-subseção
+Bibliografia
+Sigla
+Estrutura
+PRIMEIRO ATO
+Capítulo 1
+Introdução
+Sem título
+Escrito por
+Trabalho de conclusão de curso
+Reconecte o Google Drive: toque na nuvem
+Só quem criou o link pode parar o compartilhamento
+Não consigo parar agora: tente de novo
+Compartilhamento indisponível (
+Este link não permite escrever aqui
+O projeto compartilhado “
+” é grande demais
+Notas indisponíveis (
+Lista indisponível (
+Você atingiu o máximo de 200 links para este projeto
+Alteração não salva: tente de novo
+Há notas demais
+O Google não responde, tento de novo daqui a pouco
+Seu Google Drive está cheio
+O Google Drive não responde (
+##96
+Conexão com o Google Drive cancelada
+Conexão expirada: tente de novo
+É preciso a permissão do Google Drive: tente de novo e deixe-a marcada
+O Google não confirmou o acesso: tente de novo
+Você continua usando
+Google Drive conectado:
+Falha na conexão:
+Sua permissão mudou:
+“{0}” não é mais compartilhado: você fica com a sua cópia
+“{0}” não é mais compartilhado com você
+Lista de compartilhados (não apagar).json
+Arquivo não reconhecido no Drive
+Você está offline: tento de novo quando a rede voltar
+Sem conexão ou conexão instável
+Sincronizado
+Google Drive não conectado: toque para conectar
+Sincronizando…
+Erro:
+reconecte o Google Drive
+Salvo no Google Drive ·
+Espaço antigo inacessível
+Código inválido: são necessários 20 caracteres
+Recuperar com o código antigo
+Digite o código de 20 caracteres que você usava antes. Os roteiros são copiados para cá; o espaço antigo não é alterado.
+Recuperar
+Recuperando…
+Nenhum roteiro encontrado com este código
+compartilhados
+{0} roteiros recuperados{1}
+Conexão expirada
+Tudo salvo · {0}
+Ainda não salvo
+Seus roteiros estão seguros neste dispositivo: reconecte para voltar a salvá-los online.
+Conecte seu Google Drive: os roteiros são salvos numa pasta <b>DefiniDraft</b> e você os encontra em todos os seus dispositivos.
+O DefiniDraft só vê os arquivos que ele cria, não o resto do seu Drive. <a href="privacy.html" target="_blank" rel="noopener">Privacidade</a>
+O Google Drive ainda não está configurado neste site: os roteiros ficam neste dispositivo.
+Reconectar
+Salvar agora
+Conectar Google Drive
+Trocar de Google Drive
+Recuperar com um código antigo
+Desconectar
+Salvamento online
+Fechar
+Desconectar este dispositivo?
+Os roteiros continuam neste dispositivo e no Google Drive, mas daqui não serão mais salvos online.
+Trocar de Google Drive?
+De <b>{0}</b><br>para <b>{1}</b>
+O que faço com os roteiros deste dispositivo ({0})?
+Preparando a troca…
+O Google Drive não foi trocado
+{0}Alguns roteiros não constam como salvos no Drive antigo ({1}): deixá-los lá seria perdê-los. Tente de novo ou escolha copiá-los.
+Agora você usa o Drive de {0}. Os roteiros anteriores ficam no Drive de {1}.
+Roteiros movidos para o Drive de {0}. Os do Drive antigo ficam 30 dias na lixeira dele.
+Roteiros copiados para o Drive de {0}, mas não consegui tirá-los do antigo.
+Roteiros copiados para o Drive de {0}. No Drive antigo ficam as cópias anteriores.
+Google Drive trocado
+Troca não concluída
+Seus roteiros estão seguros neste dispositivo: continuo a salvá-los no novo Drive assim que possível.
+Se você usa o DefiniDraft em outros dispositivos, troque a conta lá também.
+Compartilhado
+palavras
+personagens
+{0} págs.{1}{2}
+Modificado {0}
+Seu espaço
++ Novo projeto
+Novo projeto
+Tipo de projeto
+Título
+Ou importe um roteiro existente: Fountain (.fountain, .txt), Final Draft (.fdx) ou um backup (.json).
+Importar arquivo…
+Criar
+Configurações
+Lixeira
+Exportar backup completo (.json)
+Importar arquivo ou backup
+Guia rápido
+Abrir
+Renomear
+Duplicar
+(cópia)
+Exportar Fountain
+Exportar backup do projeto (.json)
+Parar de compartilhar
+Sair do compartilhamento
+Mover para a lixeira
+Movido para a lixeira
+Esvaziar
+Excluído {0}
+Restaurar
+Excluir
+A lixeira está vazia.
+Excluir definitivamente?
+O projeto e seus backups serão apagados para sempre.
+Esvaziar a lixeira?
+Todos os projetos na lixeira serão apagados para sempre.
+Idioma
+Automático (idioma do dispositivo)
+Tema
+Automático
+Claro
+Escuro
+Tamanho do texto no editor
+Automático
+Formato da página do PDF
+A4 (Europa)
+Carta (EUA)
+Números de cena
+Números de cena também à direita no PDF
+Cabeçalhos de cena em negrito
+Folha de rosto no PDF
+Incluir as notas no PDF
+Os roteiros são salvos no seu Google Drive, na pasta DefiniDraft, e você os encontra em cada dispositivo conectado à mesma conta. Os projetos compartilhados por link são guardados criptografados. <a href="privacy.html" target="_blank" rel="noopener">Privacidade</a>
+Dados
+Tudo é salvo no navegador deste dispositivo. Você sempre pode exportar um backup completo como cópia de segurança.
+Exportar backup completo
+Importar backup
+Espaço usado: {0} MB
+<b>Enter</b> cria o bloco seguinte no tipo lógico (Cena → Ação, Personagem → Diálogo, Diálogo → Ação). Enter num bloco vazio muda o tipo (Ação vazia → Personagem).
+<b>Tab</b> (ou a tecla ⇥ embaixo) muda o tipo do bloco. No celular, use a barra inferior.
+Escreva <b>INT.</b> ou <b>EXT.</b> no início de uma ação e ela vira cabeçalho de cena. Escreva <b>(</b> num diálogo para um parêntese.
+Sugestões automáticas de personagens, lugares, momentos do dia e transições.
+<b>Ctrl+Z / Ctrl+Y</b> desfazer e refazer, <b>Ctrl+F</b> buscar e substituir.
+<b>Livro e tese</b>: escreva <b>((texto))</b> para uma nota de rodapé, <b>*itálico*</b> e <b>**negrito**</b>. Na tese os títulos se numeram sozinhos (Capítulo 1, 1.1, 1.1.1) e o sumário é criado no PDF e no arquivo Word.
+<b>Teatro</b>: Ato → Cena → Rubrica → Personagem → Fala. Escreva <b>(</b> abaixo do nome para uma indicação de tom.
+Para instalar: menu do navegador → <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>
+Sumário
+Rodapé
+Argumento
+Personagens
+Lugares
+Folha de rosto
+Estatísticas
+Resumo
+Exportar
+Ambientes
+Projetos
+Opções do projeto
+Título do projeto
+Compartilhamento (ativo)
+Compartilhar projeto
+Marca-d’água do PDF…
+Resumo de cenas, personagens e lugares
+Exportar PDF
+Exportar Word (.docx)
+Nota de rodapé
+Nota de rodapé
+Mudar tipo (Tab)
+Refazer
+Buscar
+Cenas
+Toque primeiro no ponto do texto onde vai a nota
+Escreva a nota entre os parênteses duplos
+Nada para desfazer
+SEGUNDO ATO
+TERCEIRO ATO
+QUARTO ATO
+ATO ÚNICO
+PRÓLOGO
+EPÍLOGO
+EXT.
+INT./EXT.
+(sem título)
+Comece um bloco com INT. ou EXT.
+Adicione um título pela barra inferior.
+Ainda não há nada para mostrar. {0}
+Substituir por
+Maiúsc.
+Substituir
+Todos
+0 resultados
+{0} substituições
+Anotações: tema, fontes, o que demonstrar…
+O que acontece nesta cena…
+O que acontece neste capítulo…
+Cor
+Mover para cima
+Mover para baixo
+Abrir no roteiro
+Excluir cena
+uma cena
+um capítulo
+Ainda vazio. Adicione {0} aqui ou no texto.
+Novo:
+Excluir?
+O título e todo o texto que ele contém serão removidos.
+Logline
+Numa frase: quem quer o quê, o que atrapalha, o que está em risco.
+Sinopse curta
+Um parágrafo.
+Sinopse
+A história completa em poucas páginas.
+Tratamento
+A história cena por cena, no presente.
+Pesquisa e anotações
+Fontes, ideias, referências, músicas…
+Gerar tratamento a partir da escaleta
+PDF do argumento e do tratamento
+· {0} palavras
+Nenhuma cena
+Substituir o tratamento?
+O texto atual do tratamento será substituído.
+Informações básicas
+Papel
+Descrição curta (para a lista de personagens)
+Idade
+Gênero
+Profissão
+Origem
+Frase típica
+Aparência
+Aparência física
+Olhos
+Cabelo
+Altura e porte
+Roupas e estilo
+Traços marcantes
+Biografia
+História pessoal
+Família e relações
+Acontecimento importante do passado
+Psicologia
+Objetivo (o que quer)
+Necessidade (do que realmente precisa)
+Maior medo
+Defeito
+Ponto forte
+Valores e convicções
+Arco de transformação
+Notas
+Notas livres
+Adicionar do roteiro ({0})
+{0} falas · {1} cenas
+não está no roteiro
+Nenhum personagem. Crie um ou importe-os do roteiro.
+No roteiro, mas sem ficha
++ Personagem
+Novo personagem
+Nome
+Já existe um personagem com este nome
+{0} falas · {1} palavras · {2} cenas · primeira aparição na cena {3}
+Ainda não está no roteiro
+Remover foto
+Nenhuma fala.
+← Todos os personagens
+Trocar foto
+Falas ({0})
+Nome já usado
+Atualizar o roteiro?
+Renomear {0} para {1} em todas as falas?
+Atualizar
+Excluir a ficha?
+A ficha do personagem será excluída. O roteiro não muda.
+Cenas: {0} · {1}
+Não usado no roteiro
+Descrição
+Atmosfera, luz, sons
+Locação real / endereço
+Notas de produção
+← Todos os lugares
+Excluir o lugar?
+A ficha será excluída. O roteiro não muda.
+{0} cenas · {1}
+não usado
+Nenhum lugar. Crie um ou importe-os dos cabeçalhos de cena.
++ Lugar
+Novo lugar
+Cabeçalho completo (Universidade / Instituto)
+Unidade (Faculdade, Departamento, cidade)
+Título do trabalho
+Subtítulo
+Tipo (ex.: Dissertação de mestrado)
+Estudante (Nome e sobrenome)
+Orientador (Prof. Nome e sobrenome)
+Ano letivo (ex.: 2025-2026)
+Epígrafe: citação de abertura (opcional)
+Crédito (ex.: Escrito por, Argumento e roteiro de)
+Crédito (ex.: de, Comédia em dois atos de)
+Autores
+Baseado em (opcional)
+Contato (embaixo à esquerda)
+Versão / tratamento (embaixo à direita)
+Data
+Substituir folha de rosto
+Importar folha de rosto
+Usar a gerada
+Trocar logo
+Adicionar logo
+Remover
+Já tem a folha de rosto?
+Se a sua universidade fornece uma folha de rosto (PDF ou imagem), importe-a: ela substitui a gerada abaixo.
+Logo da universidade
+Aparece acima do nome da universidade.
+A lista de personagens impressa após a folha de rosto usa as fichas de Personagens (nome e “Descrição curta”).
+Folha de rosto importada
+Cabeçalho
+Unidade
+Nome e sobrenome
+Prof. Nome e sobrenome
+Estudante:
+Orientador:
+ano letivo {0}
+notas
+itens de bibliografia
+Palavras por {0}
+caracteres com espaços
+caracteres sem espaços
+laudas (1800 caracteres)
+páginas estimadas
+tempo de leitura
+Nenhum diálogo.
+Detalhes dos personagens
+Falas
+Palavras
+Entra
+Interiores e exteriores
+Momento do dia
+Lugares mais usados
+Duração das cenas (em páginas)
+duração (1 pág. ≈ 1 min)
+falas de diálogo
+diálogo sobre o total
+Falas por personagem
+No PDF, as notas (escritas no texto entre parênteses duplos, assim: ((texto da nota))) aparecem no fim de cada capítulo e o sumário não tem números de página. No arquivo Word (.docx) são notas de rodapé de verdade e o sumário tem números de página: ao abrir, o Word pede para atualizá-lo (no LibreOffice: Ferramentas → Atualizar → Atualizar tudo).
+Ativa: “{0}” em todas as páginas do PDF
+Sem marca-d’água
+Importar no projeto
+Substitui o roteiro deste projeto por um arquivo Fountain, Final Draft, de texto ou backup (.json). Antes é criado um backup.
+Importar e substituir roteiro
+· manual
+{0} · {1} págs.{2}
+Ainda não há backups.
+Texto (.txt)
+Backup do projeto (.json)
+O PDF é criado com a impressão do navegador: escolha <b>Salvar como PDF</b> e, no computador, desative “Cabeçalhos e rodapés”. Formato, números de cena e folha de rosto mudam nas Configurações.
+Marca-d’água
+Definir marca-d’água
+Backups automáticos
+Uma cópia a cada 10 minutos de trabalho; as últimas 40 são mantidas.
+Criar backup agora
+Backup criado
+O backup não é um roteiro de cinema
+Arquivo inválido
+Nenhum conteúdo reconhecido
+Substituir o roteiro?
+Serão importados {0} blocos. O roteiro atual vai para um backup.
+Importar
+Roteiro importado
+Restaurar este backup?
+O projeto volta à versão de {0}. O estado atual é salvo num novo backup.
+Restaurado
+QR indisponível offline.
+Somente leitura
+Quem abre o link lê todo o projeto, mas não pode mudar nada.
+Somente notas
+Quem abre o link lê tudo e pode adicionar notas, sem mexer no texto.
+Pode editar
+Quem abre o link pode mudar tudo, como você.
+Excluir também o arquivo
+O projeto some também dos dispositivos de quem o abriu, assim que se conectarem.
+Tirar só o acesso
+Quem já abriu fica com a última versão recebida, sem outras atualizações. Quem não podia editar continua sem poder.
+Copiar
+Vão também para o novo Drive. No antigo ficam as cópias atuais.
+Mover
+Vão para o novo Drive e saem do antigo, onde ficam 30 dias na lixeira.
+Não transferir
+Ficam no Drive antigo e somem deste dispositivo. Você verá só os do novo.
+Permissão
+Espaço online indisponível
+Seu acesso
+Projeto compartilhado
+Este é o seu link: quem o recebe de você tem o mesmo acesso que você.
+Este projeto usa os links antigos, iguais para todos. Para compartilhar com nome e permissões de cada pessoa, pare de compartilhar e compartilhe de novo.
+Compartilhar
+Copiar link
+Link
+Link copiado:
+Mantenha o link pressionado para copiá-lo
+Leia “{0}”
+Leia “{0}” e deixe suas notas
+Colabore em “{0}”
+É preciso conexão: tente de novo
+Já compartilhado com
+Compartilhar com
+Nome, por exemplo Marcos
+Permissões
+Criar link
+Digite primeiro um nome
+Você já compartilhou com {0}: toque no nome abaixo
+Criando o link…
+Link pronto.
+Não consigo colocar o projeto online: tente de novo
+Link para
+Tirar acesso
+Voltar
+Salvando a permissão…
+Permissão alterada. O link continua o mesmo.
+Link copiado.
+Mantenha o link pressionado para copiá-lo.
+Tirar o acesso de {0}?
+O link deixa de funcionar, também para quem o recebeu de {0}. Os outros links continuam ativos.
+E o arquivo que já foi aberto?
+Acesso de {0} retirado.
+O projeto não é mais compartilhado.
+Parar de compartilhar?
+Sair do compartilhamento?
+Os links deixam de funcionar para todos. Você fica com tudo.
+E quem já abriu o projeto?
+O projeto some dos seus dispositivos. Os outros continuam a vê-lo.
+Você saiu do compartilhamento
+Compartilhamento encerrado: os outros ficam com uma cópia
+Compartilhamento encerrado
+Link inválido
+Abrindo o projeto compartilhado…
+Este projeto não é mais compartilhado, ou o link está incompleto
+Não consigo abri-lo agora: tento de novo assim que possível
+Toque numa linha e adicione sua nota
++ Nota
+Notas dos colaboradores
+Editar nota
+Nova nota
+Nota geral, não ligada a uma linha.
+Escreva a nota
+Seu nome, visível para quem lê as notas
+Salvar nota
+Sem nome
+Nota atualizada
+Nota adicionada
++ Adicionar nota
+Ir para este ponto
+Reabrir
+Resolvida
+Editar
+Ainda não há notas.
+Excluir a nota?
+Ela some para todos.
+Esse ponto do texto não existe mais
+Marca-d’água no PDF
+RASCUNHO
+Leve
+Média
+Forte
+Mostrar a marca-d’água em todas as páginas
+ex.: RASCUNHO, CONFIDENCIAL, seu nome
+Intensidade
+Salvar
+Marca-d’água ativada
+Marca-d’água desativada
+Cenas ({0})
+Personagens ({0})
+Lugares ({0})
+Pág.
+Nenhuma cena.
+Nenhum personagem.
+Lugar
+Tipo
+Momentos
+Nenhum lugar.
+PDF do resumo
+Filtrar…
+{0} – Resumo
+Máquina de escrever
+Normal
+Título 1
+Título 2
+Título 3
+Negrito
+Itálico
+Sublinhado
+Tachado
+Alinhar à esquerda
+Centralizar
+Alinhar à direita
+Justificar
+Lista com marcadores
+• Lista
+Lista numerada
+1. Lista
+Diminuir recuo
+Aumentar recuo
+Linha
+Limpar formatação
+Seções (1.1)
+Subseções (1.1.1)
+Sub-subseções (1.1.1.1)
+Seções dos capítulos
+Capítulos e títulos sem número
+O sumário é criado sozinho a partir dos títulos do texto e aparece no PDF e no arquivo Word.
+Posição
+No início, depois da folha de rosto
+No fim do texto
+Sem sumário
+Números de página ao lado dos itens
+Itens a incluir
+Calcular os números de página
+Prévia
+Sumário desativado.
+Ainda não há títulos no texto.
+Calculando…
+Números de página calculados pelo PDF
+À esquerda
+No centro
+À direita
+Embaixo no centro
+Embaixo à direita
+Embaixo à esquerda
+Nenhum
+Texto no rodapé de cada página (opcional)
+ex.: Laura Rossi – Trabalho de conclusão de curso
+Posição do texto
+Número de página
+A folha de rosto não tem rodapé. Vale para o PDF e para o arquivo Word.
+Notas de rodapé
+Para inserir uma nota de rodapé, toque em <b>Nota de rodapé</b> na barra inferior ou escreva entre parênteses duplos <code>((texto da nota))</code>
+No arquivo Word viram notas de rodapé de verdade; no PDF aparecem no fim de cada capítulo.
+Imagem ilegível
+Importando…
+Não é possível ler o arquivo: use um PDF ou uma imagem
+anos
+PERSONAGENS
+[nota: $1]
+Biblioteca do Word indisponível offline
+A marca-d’água fica só no PDF
+Ao abrir o arquivo, confirme a atualização do sumário
+backup de {0}, aqui {1}
+Você já tem este projeto
+Você já tem estes projetos
+e outros {0}
+“Substituir” volta ao backup; a versão atual fica nos backups do projeto, na aba Exportar.
+Neste dispositivo há uma versão mais recente que a do backup:
+“Importar como cópia” mantém as duas.{0}
+Importar como cópia
+(backup)
+Este backup já está aqui, idêntico
+Nenhum projeto no arquivo
+Projeto importado
+{0} projetos importados
+Não é possível ler o arquivo
+Não há projetos do DefiniDraft no arquivo
+Importado
+Protagonista
+Antagonista
+Coprotagonista
+Secundário
+Coadjuvante
+Figurante

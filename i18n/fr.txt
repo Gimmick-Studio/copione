@@ -1,0 +1,644 @@
+##1
+Annuler
+OK
+Confirmer
+Espace saturé
+Scène
+Action
+Personnage
+Didascalie
+Dialogue
+Transition
+Plan
+Centré
+Texte chanté
+Note
+JOUR
+NUIT
+MATIN
+APRÈS-MIDI
+SOIR
+AUBE
+CRÉPUSCULE
+CONTINU
+PLUS TARD
+MÊME MOMENT
+COUPE SUR :
+COUPE FRANCHE SUR :
+FONDU ENCHAÎNÉ SUR :
+OUVERTURE EN FONDU :
+FERMETURE EN FONDU.
+FONDU AU NOIR.
+RACCORD SUR :
+FIN
+(SUITE)
+(AU TÉLÉPHONE)
+(EN CHUCHOTANT)
+Scénario de film
+Scénario
+Scénario
+Séquencier
+scène
+scènes
+INT.
+INT. LIEU - JOUR
+Pièce de théâtre
+Théâtre
+Acte
+Didascalie
+Indication
+Réplique
+SCÈNE
+SCÈNE 1
+Écriture libre
+Texte libre
+Texte
+page
+pages
+Livre
+Chapitre
+Section
+Paragraphe
+Citation
+Séparateur
+Chapitres
+chapitre
+chapitres
+Titre du chapitre
+Mémoire
+Titre sans numéro
+Sous-section
+Sous-sous-section
+Bibliographie
+Sigle
+Structure
+ACTE PREMIER
+Chapitre 1
+Introduction
+Sans titre
+Écrit par
+Mémoire de licence
+Reconnectez Google Drive : touchez le nuage
+Seule la personne qui a créé le lien peut arrêter le partage
+Impossible d’arrêter maintenant : réessayez
+Partage indisponible (
+Ce lien ne permet pas d’écrire ici
+Le projet partagé «
+» est trop volumineux
+Notes indisponibles (
+Liste indisponible (
+Vous avez atteint le maximum de 200 liens pour ce projet
+Modification non enregistrée : réessayez
+Il y a trop de notes
+Google ne répond pas, nouvel essai dans un instant
+Votre Google Drive est plein
+Google Drive ne répond pas (
+##96
+Connexion à Google Drive annulée
+Connexion expirée : réessayez
+L’autorisation Google Drive est nécessaire : réessayez et laissez-la cochée
+Google n’a pas confirmé l’accès : réessayez
+Vous utilisez toujours
+Google Drive connecté :
+Échec de la connexion :
+Votre autorisation a changé :
+« {0} » n’est plus partagé : vous gardez votre copie
+« {0} » n’est plus partagé avec vous
+Liste des partages (ne pas supprimer).json
+Fichier non reconnu sur Drive
+Hors ligne : nouvel essai au retour du réseau
+Connexion absente ou instable
+Synchronisé
+Google Drive non connecté : touchez pour le connecter
+Synchronisation…
+Erreur :
+reconnectez Google Drive
+Enregistré sur Google Drive ·
+Ancien espace inaccessible
+Code non valide : il faut 20 caractères
+Récupérer avec l’ancien code
+Saisissez le code de 20 caractères que vous utilisiez avant. Les scénarios sont copiés ici ; l’ancien espace n’est pas modifié.
+Récupérer
+Récupération…
+Aucun scénario trouvé avec ce code
+partagés
+{0} scénarios récupérés{1}
+Connexion expirée
+Tout est enregistré · {0}
+Pas encore enregistré
+Vos scénarios sont en sécurité sur cet appareil : reconnectez-vous pour reprendre l’enregistrement en ligne.
+Connectez votre Google Drive : les scénarios sont enregistrés dans un dossier <b>DefiniDraft</b> et vous les retrouvez sur tous vos appareils.
+DefiniDraft ne voit que les fichiers qu’il crée, pas le reste de votre Drive. <a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a>
+Google Drive n’est pas encore configuré sur ce site : les scénarios restent sur cet appareil.
+Reconnecter
+Enregistrer maintenant
+Connecter Google Drive
+Changer de Google Drive
+Récupérer avec un ancien code
+Déconnecter
+Enregistrement en ligne
+Fermer
+Déconnecter cet appareil ?
+Les scénarios restent sur cet appareil et sur Google Drive, mais ne seront plus enregistrés en ligne d’ici.
+Changer de Google Drive ?
+De <b>{0}</b><br>à <b>{1}</b>
+Que faire des scénarios de cet appareil ({0}) ?
+Préparation du changement…
+Google Drive n’a pas été changé
+{0}Certains scénarios ne semblent pas enregistrés sur l’ancien Drive ({1}) : les y laisser les ferait perdre. Réessayez, ou choisissez de les copier.
+Vous utilisez maintenant le Drive de {0}. Les anciens scénarios restent sur le Drive de {1}.
+Scénarios déplacés vers le Drive de {0}. Ceux de l’ancien Drive restent 30 jours dans sa corbeille.
+Scénarios copiés sur le Drive de {0}, mais impossible de les retirer de l’ancien.
+Scénarios copiés sur le Drive de {0}. L’ancien Drive garde les copies précédentes.
+Google Drive changé
+Changement incomplet
+Vos scénarios sont en sécurité sur cet appareil : ils seront enregistrés sur le nouveau Drive dès que possible.
+Si vous utilisez DefiniDraft sur d’autres appareils, changez aussi de compte là-bas.
+Partagé
+mots
+personnages
+{0} p.{1}{2}
+Modifié {0}
+Votre espace
++ Nouveau projet
+Nouveau projet
+Type de projet
+Titre
+Ou importez un scénario existant : Fountain (.fountain, .txt), Final Draft (.fdx) ou une sauvegarde (.json).
+Importer un fichier…
+Créer
+Réglages
+Corbeille
+Exporter une sauvegarde complète (.json)
+Importer un fichier ou une sauvegarde
+Guide rapide
+Ouvrir
+Renommer
+Dupliquer
+(copie)
+Exporter en Fountain
+Exporter la sauvegarde du projet (.json)
+Arrêter le partage
+Quitter le partage
+Mettre à la corbeille
+Mis à la corbeille
+Vider
+Supprimé {0}
+Restaurer
+Supprimer
+La corbeille est vide.
+Supprimer définitivement ?
+Le projet et ses sauvegardes seront supprimés pour toujours.
+Vider la corbeille ?
+Tous les projets de la corbeille seront supprimés pour toujours.
+Langue
+Automatique (langue de l’appareil)
+Thème
+Automatique
+Clair
+Sombre
+Taille du texte dans l’éditeur
+Automatique
+Format de page du PDF
+A4 (Europe)
+Letter (États-Unis)
+Numéros de scène
+Numéros de scène aussi à droite dans le PDF
+En-têtes de scène en gras
+Page de titre dans le PDF
+Inclure les notes dans le PDF
+Les scénarios sont enregistrés dans votre Google Drive, dans le dossier DefiniDraft, et vous les retrouvez sur chaque appareil connecté au même compte. Les projets partagés par lien sont conservés chiffrés. <a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a>
+Données
+Tout est enregistré dans le navigateur de cet appareil. Vous pouvez toujours exporter une sauvegarde complète par sécurité.
+Exporter une sauvegarde complète
+Importer une sauvegarde
+Espace utilisé : {0} Mo
+<b>Entrée</b> crée le bloc suivant avec le type logique (Scène → Action, Personnage → Dialogue, Dialogue → Action). Entrée sur un bloc vide change de type (Action vide → Personnage).
+<b>Tab</b> (ou la touche ⇥ en bas) change le type du bloc. Sur téléphone, utilisez la barre du bas.
+Écrivez <b>INT.</b> ou <b>EXT.</b> au début d’une action et elle devient un en-tête de scène. Écrivez <b>(</b> dans un dialogue pour une didascalie.
+Suggestions automatiques pour les personnages, les lieux, les moments de la journée et les transitions.
+<b>Ctrl+Z / Ctrl+Y</b> annuler et rétablir, <b>Ctrl+F</b> rechercher et remplacer.
+<b>Livre et mémoire</b> : écrivez <b>((texte))</b> pour une note de bas de page, <b>*italique*</b> et <b>**gras**</b>. Dans le mémoire, les titres se numérotent tout seuls (Chapitre 1, 1.1, 1.1.1) et la table des matières est créée dans le PDF et le fichier Word.
+<b>Théâtre</b> : Acte → Scène → Didascalie → Personnage → Réplique. Écrivez <b>(</b> sous le nom pour une indication de ton.
+Pour l’installer : menu du navigateur → <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>
+Table des matières
+Pied de page
+Sujet
+Personnages
+Lieux
+Page de titre
+Statistiques
+Récapitulatif
+Exporter
+Décors
+Projets
+Options du projet
+Titre du projet
+Partage (actif)
+Partager le projet
+Filigrane PDF…
+Récapitulatif des scènes, personnages et lieux
+Exporter en PDF
+Exporter en Word (.docx)
+Note de bas de page
+Note de bas
+Changer de type (Tab)
+Rétablir
+Rechercher
+Scènes
+Touchez d’abord l’endroit du texte où placer la note
+Écrivez la note entre les doubles parenthèses
+Rien à annuler
+ACTE II
+ACTE III
+ACTE IV
+ACTE UNIQUE
+PROLOGUE
+ÉPILOGUE
+EXT.
+INT./EXT.
+(sans titre)
+Commencez un bloc par INT. ou EXT.
+Ajoutez un titre depuis la barre du bas.
+Rien à afficher pour l’instant. {0}
+Remplacer par
+Casse
+Remplacer
+Tous
+0 résultat
+{0} remplacements
+Notes : sujet, sources, ce qu’il faut démontrer…
+Ce qui se passe dans cette scène…
+Ce qui se passe dans ce chapitre…
+Couleur
+Monter
+Descendre
+Ouvrir dans le scénario
+Supprimer la scène
+une scène
+un chapitre
+Encore vide. Ajoutez {0} ici ou dans le texte.
+Nouveau :
+Supprimer ?
+Le titre et tout le texte qu’il contient seront supprimés.
+Logline
+En une phrase : qui veut quoi, ce qui l’en empêche, ce qu’il risque.
+Synopsis court
+Un paragraphe.
+Synopsis
+Toute l’histoire en quelques pages.
+Traitement
+L’histoire scène par scène, au présent.
+Recherche et notes
+Sources, idées, références, musiques…
+Générer le traitement depuis le séquencier
+PDF du sujet et du traitement
+· {0} mots
+Aucune scène
+Remplacer le traitement ?
+Le texte actuel du traitement sera remplacé.
+Informations de base
+Rôle
+Description courte (pour la liste des personnages)
+Âge
+Genre
+Profession
+Origine
+Phrase typique
+Apparence
+Apparence physique
+Yeux
+Cheveux
+Taille et corpulence
+Vêtements et style
+Signes distinctifs
+Biographie
+Histoire personnelle
+Famille et relations
+Événement marquant du passé
+Psychologie
+Objectif (ce qu’il veut)
+Besoin (ce qu’il lui faut vraiment)
+Plus grande peur
+Défaut
+Point fort
+Valeurs et convictions
+Arc de transformation
+Notes
+Notes libres
+Ajouter depuis le scénario ({0})
+{0} répliques · {1} scènes
+absent du scénario
+Aucun personnage. Créez-en un ou importez-les du scénario.
+Dans le scénario mais sans fiche
++ Personnage
+Nouveau personnage
+Nom
+Un personnage porte déjà ce nom
+{0} répliques · {1} mots · {2} scènes · première apparition scène {3}
+Pas encore présent dans le scénario
+Retirer la photo
+Aucune réplique.
+← Tous les personnages
+Changer la photo
+Répliques ({0})
+Nom déjà utilisé
+Mettre à jour le scénario ?
+Renommer {0} en {1} dans toutes les répliques ?
+Mettre à jour
+Supprimer la fiche ?
+La fiche du personnage sera supprimée. Le scénario ne change pas.
+Scènes : {0} · {1}
+Non utilisé dans le scénario
+Description
+Atmosphère, lumière, sons
+Lieu de tournage réel / adresse
+Notes de production
+← Tous les lieux
+Supprimer le lieu ?
+La fiche sera supprimée. Le scénario ne change pas.
+{0} scènes · {1}
+non utilisé
+Aucun lieu. Créez-en un ou importez-les des en-têtes de scène.
++ Lieu
+Nouveau lieu
+En-tête complet (Université / Institut)
+Établissement (Faculté, Département, ville)
+Titre du travail
+Sous-titre
+Type (ex. Mémoire de master)
+Étudiant (Prénom Nom)
+Directeur (Prof. Prénom Nom)
+Année universitaire (ex. 2025-2026)
+Épigraphe : citation d’ouverture (facultatif)
+Mention (ex. Écrit par, Sujet et scénario de)
+Mention (ex. de, Comédie en deux actes de)
+Auteurs
+D’après (facultatif)
+Contact (en bas à gauche)
+Version (en bas à droite)
+Date
+Remplacer la page de titre
+Importer une page de titre
+Utiliser celle générée
+Changer le logo
+Ajouter un logo
+Retirer
+Vous avez déjà une page de titre ?
+Si votre université vous fournit une page de titre (PDF ou image), importez-la : elle remplace celle générée ci-dessous.
+Logo de l’université
+Il apparaît au-dessus du nom de l’université.
+La liste des personnages imprimée après la page de titre utilise les fiches Personnages (nom et “Description courte”).
+Page de titre importée
+En-tête
+Établissement
+Prénom Nom
+Prof. Prénom Nom
+Étudiant :
+Directeur :
+année universitaire {0}
+notes
+entrées de bibliographie
+Mots par {0}
+caractères espaces compris
+caractères sans espaces
+feuillets (1800 signes)
+pages estimées
+temps de lecture
+Aucun dialogue.
+Détail des personnages
+Répliques
+Mots
+Entrée
+Intérieurs et extérieurs
+Moment de la journée
+Lieux les plus utilisés
+Longueur des scènes (en pages)
+durée (1 page ≈ 1 min)
+répliques de dialogue
+part du dialogue
+Répliques par personnage
+Dans le PDF, les notes (écrites dans le texte entre doubles parenthèses, comme ceci : ((texte de la note))) apparaissent à la fin de chaque chapitre et la table des matières n’a pas de numéros de page. Dans le fichier Word (.docx), ce sont de vraies notes de bas de page et la table a des numéros de page : à l’ouverture, Word demande de la mettre à jour (dans LibreOffice : Outils → Actualiser → Tout actualiser).
+Actif : « {0} » sur toutes les pages du PDF
+Aucun filigrane
+Importer dans le projet
+Remplace le scénario de ce projet par un fichier Fountain, Final Draft, texte ou une sauvegarde (.json). Une sauvegarde est créée avant.
+Importer et remplacer le scénario
+· manuelle
+{0} · {1} p.{2}
+Aucune sauvegarde pour l’instant.
+Texte (.txt)
+Sauvegarde du projet (.json)
+Le PDF est créé avec l’impression du navigateur : choisissez <b>Enregistrer au format PDF</b> et, sur ordinateur, désactivez « En-têtes et pieds de page ». Le format, les numéros de scène et la page de titre se changent dans les Réglages.
+Filigrane
+Définir le filigrane
+Sauvegardes automatiques
+Une copie toutes les 10 minutes de travail, les 40 dernières sont conservées.
+Créer une sauvegarde
+Sauvegarde créée
+Cette sauvegarde n’est pas un scénario de film
+Fichier non valide
+Aucun contenu reconnu
+Remplacer le scénario ?
+{0} blocs seront importés. Le scénario actuel est placé dans une sauvegarde.
+Importer
+Scénario importé
+Restaurer cette sauvegarde ?
+Le projet revient à la version du {0}. L’état actuel est enregistré dans une nouvelle sauvegarde.
+Restauré
+QR indisponible hors ligne.
+Lecture seule
+Toute personne qui ouvre le lien lit tout le projet, mais ne peut rien changer.
+Notes seules
+Toute personne qui ouvre le lien lit tout et peut ajouter des notes, sans toucher au texte.
+Peut modifier
+Toute personne qui ouvre le lien peut tout changer, comme vous.
+Supprimer aussi le fichier
+Le projet disparaît aussi des appareils de ceux qui l’ont ouvert, dès qu’ils se connectent.
+Retirer seulement l’accès
+Ceux qui l’ont déjà ouvert gardent la dernière version reçue, sans autres mises à jour. Ceux qui ne pouvaient pas modifier ne le peuvent toujours pas.
+Copier
+Ils vont aussi sur le nouveau Drive. L’ancien garde les copies actuelles.
+Déplacer
+Ils vont sur le nouveau Drive et quittent l’ancien, où ils restent 30 jours dans la corbeille.
+Ne pas transférer
+Ils restent sur l’ancien Drive et disparaissent de cet appareil. Vous ne verrez que ceux du nouveau.
+Autorisation
+Espace en ligne indisponible
+Votre accès
+Projet partagé
+Voici votre lien : la personne à qui vous le donnez a le même accès que vous.
+Ce projet utilise les anciens liens, identiques pour tous. Pour partager avec un nom et des autorisations par personne, arrêtez le partage puis partagez de nouveau.
+Partager
+Copier le lien
+Lien
+Lien copié :
+Appuyez longuement sur le lien pour le copier
+Lisez « {0} »
+Lisez « {0} » et laissez vos notes
+Collaborez à « {0} »
+Connexion nécessaire : réessayez
+Déjà partagé avec
+Partager avec
+Nom, par exemple Marc
+Autorisations
+Créer le lien
+Saisissez d’abord un nom
+Déjà partagé avec {0} : touchez son nom ci-dessous
+Création du lien…
+Lien prêt.
+Impossible de mettre le projet en ligne : réessayez
+Lien pour
+Retirer l’accès
+Retour
+Enregistrement de l’autorisation…
+Autorisation changée. Le lien reste le même.
+Lien copié.
+Appuyez longuement sur le lien pour le copier.
+Retirer l’accès à {0} ?
+Son lien cesse de fonctionner, aussi pour ceux qui l’ont reçu de {0}. Les autres liens restent actifs.
+Et le fichier déjà ouvert ?
+Accès retiré à {0}.
+Le projet n’est plus partagé.
+Arrêter le partage ?
+Quitter le partage ?
+Les liens cessent de fonctionner pour tous. Vous gardez tout.
+Et ceux qui ont déjà ouvert le projet ?
+Le projet disparaît de vos appareils. Les autres continuent à le voir.
+Vous avez quitté le partage
+Partage arrêté : les autres gardent une copie
+Partage arrêté
+Lien non valide
+Ouverture du projet partagé…
+Ce projet n’est plus partagé, ou le lien est incomplet
+Impossible de l’ouvrir maintenant : nouvel essai dès que possible
+Touchez une ligne, puis ajoutez votre note
++ Note
+Notes des collaborateurs
+Modifier la note
+Nouvelle note
+Note générale, non liée à une ligne.
+Écrivez la note
+Votre nom, visible par ceux qui lisent les notes
+Enregistrer la note
+Sans nom
+Note mise à jour
+Note ajoutée
++ Ajouter une note
+Aller à ce point
+Rouvrir
+Résolue
+Modifier
+Aucune note pour l’instant.
+Supprimer la note ?
+Elle disparaît pour tous.
+Cet endroit du texte n’existe plus
+Filigrane dans le PDF
+BROUILLON
+Légère
+Moyenne
+Forte
+Afficher le filigrane sur toutes les pages
+ex. BROUILLON, CONFIDENTIEL, votre nom
+Intensité
+Enregistrer
+Filigrane activé
+Filigrane désactivé
+Scènes ({0})
+Personnages ({0})
+Lieux ({0})
+Page
+Aucune scène.
+Aucun personnage.
+Lieu
+Type
+Moments
+Aucun lieu.
+PDF du récapitulatif
+Filtrer…
+{0} – Récapitulatif
+Machine à écrire
+Normal
+Titre 1
+Titre 2
+Titre 3
+Gras
+Italique
+Souligné
+Barré
+Aligner à gauche
+Centrer
+Aligner à droite
+Justifier
+Liste à puces
+• Liste
+Liste numérotée
+1. Liste
+Réduire le retrait
+Augmenter le retrait
+Ligne
+Effacer la mise en forme
+Sections (1.1)
+Sous-sections (1.1.1)
+Sous-sous-sections (1.1.1.1)
+Sections des chapitres
+Chapitres et titres sans numéro
+La table des matières se crée toute seule à partir des titres du texte et apparaît dans le PDF et le fichier Word.
+Position
+Au début, après la page de titre
+À la fin du texte
+Pas de table des matières
+Numéros de page à côté des entrées
+Entrées à inclure
+Calculer les numéros de page
+Aperçu
+Table des matières désactivée.
+Aucun titre dans le texte pour l’instant.
+Calcul…
+Numéros de page calculés sur le PDF
+À gauche
+Au centre
+À droite
+En bas au centre
+En bas à droite
+En bas à gauche
+Aucun
+Texte en bas de chaque page (facultatif)
+ex. Laura Rossi – Mémoire de licence
+Position du texte
+Numéro de page
+La page de titre n’a pas de pied de page. Valable pour le PDF et le fichier Word.
+Notes de bas de page
+Pour insérer une note de bas de page, appuyez sur <b>Note de bas</b> dans la barre du bas ou écrivez entre doubles parenthèses <code>((texte de la note))</code>
+Dans le fichier Word, elles deviennent de vraies notes de bas de page ; dans le PDF, elles apparaissent à la fin de chaque chapitre.
+Image illisible
+Importation…
+Impossible de lire le fichier : utilisez un PDF ou une image
+ans
+PERSONNAGES
+[note : $1]
+Bibliothèque Word indisponible hors ligne
+Le filigrane n’est que dans le PDF
+À l’ouverture du fichier, confirmez la mise à jour de la table des matières
+sauvegarde du {0}, ici {1}
+Vous avez déjà ce projet
+Vous avez déjà ces projets
+et {0} autres
+« Remplacer » revient à la sauvegarde ; la version actuelle reste dans les sauvegardes du projet, dans l’onglet Exporter.
+Cet appareil a une version plus récente que celle de la sauvegarde :
+« Importer comme copie » garde les deux.{0}
+Importer comme copie
+(sauvegarde)
+Cette sauvegarde est déjà ici, identique
+Aucun projet dans le fichier
+Projet importé
+{0} projets importés
+Impossible de lire le fichier
+Le fichier ne contient aucun projet DefiniDraft
+Importé
+Protagoniste
+Antagoniste
+Coprotagoniste
+Secondaire
+Second rôle
+Figurant

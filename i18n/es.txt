@@ -1,0 +1,644 @@
+##1
+Cancelar
+OK
+Confirmar
+Espacio agotado
+Escena
+Acción
+Personaje
+Acotación
+Diálogo
+Transición
+Plano
+Centrado
+Texto cantado
+Nota
+DÍA
+NOCHE
+MAÑANA
+TARDE
+ATARDECER
+AMANECER
+PUESTA DE SOL
+CONTINUO
+MÁS TARDE
+MISMO MOMENTO
+CORTE A:
+CORTE SECO A:
+ENCADENA A:
+FUNDE DE NEGRO:
+FUNDE A NEGRO.
+FUNDIDO A NEGRO.
+CORTE POR ANALOGÍA A:
+FIN
+(CONT.)
+(AL TELÉFONO)
+(SUSURRANDO)
+Guion cinematográfico
+Guion
+Guion
+Escaleta
+escena
+escenas
+INT.
+INT. LUGAR - DÍA
+Obra de teatro
+Teatro
+Acto
+Didascalia
+Indicación
+Réplica
+ESCENA
+ESCENA 1
+Escritura libre
+Texto libre
+Texto
+página
+páginas
+Libro
+Capítulo
+Sección
+Párrafo
+Cita
+Separador
+Capítulos
+capítulo
+capítulos
+Título del capítulo
+Tesis
+Título sin número
+Subapartado
+Sub-subapartado
+Bibliografía
+Sigla
+Estructura
+ACTO PRIMERO
+Capítulo 1
+Introducción
+Sin título
+Escrito por
+Trabajo de fin de grado
+Vuelve a conectar Google Drive: toca la nube
+Solo quien creó el enlace puede dejar de compartir
+No puedo detenerlo ahora: inténtalo de nuevo
+Proyecto compartido no disponible (
+Este enlace no permite escribir aquí
+El proyecto compartido «
+» es demasiado grande
+Notas no disponibles (
+Lista no disponible (
+Has alcanzado el máximo de 200 enlaces para este proyecto
+Cambio no guardado: inténtalo de nuevo
+Hay demasiadas notas
+Google no responde, vuelvo a intentarlo en breve
+Tu Google Drive está lleno
+Google Drive no responde (
+##96
+Conexión con Google Drive cancelada
+Conexión caducada: inténtalo de nuevo
+Hace falta el permiso de Google Drive: inténtalo de nuevo y déjalo seleccionado
+Google no ha confirmado el acceso: inténtalo de nuevo
+Sigues usando
+Google Drive conectado:
+Conexión fallida:
+Tu permiso ha cambiado:
+«{0}» ya no está compartido: conservas tu copia
+«{0}» ya no está compartido contigo
+Lista de compartidos (no borrar).json
+Archivo no reconocido en Drive
+Sin conexión: vuelvo a intentarlo cuando haya red
+Sin conexión o conexión inestable
+Sincronizado
+Google Drive no conectado: toca para conectarlo
+Sincronizando…
+Error:
+vuelve a conectar Google Drive
+Guardado en Google Drive ·
+Espacio anterior no disponible
+Código no válido: hacen falta 20 caracteres
+Recuperar con el código antiguo
+Introduce el código de 20 caracteres que usabas antes. Los guiones se copian aquí; el espacio antiguo no se toca.
+Recuperar
+Recuperando…
+No se ha encontrado ningún guion con este código
+compartidos
+{0} guiones recuperados{1}
+Conexión caducada
+Todo guardado · {0}
+Todavía sin guardar
+Tus guiones están a salvo en este dispositivo: vuelve a conectar para seguir guardándolos en línea.
+Conecta tu Google Drive: los guiones se guardan en una carpeta <b>DefiniDraft</b> y los encuentras en todos tus dispositivos.
+DefiniDraft solo ve los archivos que crea, no el resto de tu Drive. <a href="privacy.html" target="_blank" rel="noopener">Privacidad</a>
+Google Drive aún no está configurado en este sitio: los guiones se quedan en este dispositivo.
+Volver a conectar
+Guardar ahora
+Conectar Google Drive
+Cambiar Google Drive
+Recuperar con un código antiguo
+Desconectar
+Guardado en línea
+Cerrar
+¿Desconectar este dispositivo?
+Los guiones siguen en este dispositivo y en Google Drive, pero desde aquí ya no se guardarán en línea.
+¿Cambiar Google Drive?
+De <b>{0}</b><br>a <b>{1}</b>
+¿Qué hago con los guiones de este dispositivo ({0})?
+Preparo el cambio…
+No he cambiado Google Drive
+{0}Algunos guiones no constan como guardados en el Drive anterior ({1}): si los dejas ahí, se perderían. Inténtalo de nuevo o elige copiarlos.
+Ahora usas el Drive de {0}. Los guiones de antes siguen en el Drive de {1}.
+Guiones movidos al Drive de {0}. Los del Drive anterior están en su papelera durante 30 días.
+Guiones copiados al Drive de {0}, pero no he podido quitarlos del anterior.
+Guiones copiados al Drive de {0}. En el Drive anterior quedan las copias de antes.
+Google Drive cambiado
+Cambio no completado
+Tus guiones están a salvo en este dispositivo: seguiré guardándolos en el nuevo Drive en cuanto sea posible.
+Si usas DefiniDraft en otros dispositivos, cambia la cuenta también allí.
+Compartido
+palabras
+personajes
+{0} págs.{1}{2}
+Modificado {0}
+Tu espacio
++ Nuevo proyecto
+Nuevo proyecto
+Tipo de proyecto
+Título
+O importa un guion existente: Fountain (.fountain, .txt), Final Draft (.fdx) o una copia de seguridad (.json).
+Importar archivo…
+Crear
+Ajustes
+Papelera
+Exportar copia de seguridad completa (.json)
+Importar archivo o copia de seguridad
+Guía rápida
+Abrir
+Cambiar nombre
+Duplicar
+(copia)
+Exportar Fountain
+Exportar copia del proyecto (.json)
+Dejar de compartir
+Salir del proyecto compartido
+Mover a la papelera
+Movido a la papelera
+Vaciar
+Eliminado {0}
+Restaurar
+Eliminar
+La papelera está vacía.
+¿Eliminar definitivamente?
+El proyecto y sus copias de seguridad se borrarán para siempre.
+¿Vaciar la papelera?
+Todos los proyectos de la papelera se borrarán para siempre.
+Idioma
+Automático (idioma del dispositivo)
+Tema
+Automático
+Claro
+Oscuro
+Tamaño del texto en el editor
+Automático
+Formato de página del PDF
+A4 (Europa)
+Letter (EE. UU.)
+Números de escena
+Números de escena también a la derecha en el PDF
+Encabezados de escena en negrita
+Portada en el PDF
+Incluir las notas en el PDF
+Los guiones se guardan en tu Google Drive, en la carpeta DefiniDraft, y los encuentras en cualquier dispositivo conectado a la misma cuenta. Los proyectos compartidos con un enlace se conservan cifrados. <a href="privacy.html" target="_blank" rel="noopener">Privacidad</a>
+Datos
+Todo se guarda en el navegador de este dispositivo. Siempre puedes exportar una copia de seguridad completa.
+Exportar copia completa
+Importar copia
+Espacio usado: {0} MB
+<b>Intro</b> crea el bloque siguiente con el tipo lógico (Escena → Acción, Personaje → Diálogo, Diálogo → Acción). Intro en un bloque vacío cambia el tipo (Acción vacía → Personaje).
+<b>Tab</b> (o la tecla ⇥ de abajo) cambia el tipo del bloque. En el teléfono usa la barra inferior.
+Escribe <b>INT.</b> o <b>EXT.</b> al principio de una acción y se convierte en encabezado de escena. Escribe <b>(</b> en un diálogo para una acotación.
+Sugerencias automáticas de personajes, lugares, momentos del día y transiciones.
+<b>Ctrl+Z / Ctrl+Y</b> deshacer y rehacer, <b>Ctrl+F</b> buscar y reemplazar.
+<b>Libro y tesis</b>: escribe <b>((texto))</b> para una nota al pie, <b>*cursiva*</b> y <b>**negrita**</b>. En la tesis los títulos se numeran solos (Capítulo 1, 1.1, 1.1.1) y el índice se crea en el PDF y en el archivo Word.
+<b>Teatro</b>: Acto → Escena → Didascalia → Personaje → Réplica. Escribe <b>(</b> debajo del nombre para una indicación de tono.
+Para instalarla: menú del navegador → <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>
+Índice
+Pie de página
+Argumento
+Personajes
+Lugares
+Portada
+Estadísticas
+Resumen
+Exportar
+Ambientes
+Proyectos
+Opciones del proyecto
+Título del proyecto
+Compartido (activo)
+Compartir proyecto
+Marca de agua del PDF…
+Resumen de escenas, personajes y lugares
+Exportar PDF
+Exportar Word (.docx)
+Nota al pie de página
+Nota al pie
+Cambiar tipo (Tab)
+Rehacer
+Buscar
+Escenas
+Toca primero el punto del texto donde va la nota
+Escribe la nota entre los dobles paréntesis
+Nada que deshacer
+ACTO SEGUNDO
+ACTO TERCERO
+ACTO CUARTO
+ACTO ÚNICO
+PRÓLOGO
+EPÍLOGO
+EXT.
+INT./EXT.
+(sin título)
+Empieza un bloque con INT. o EXT.
+Añade un título desde la barra inferior.
+Todavía no hay nada que mostrar. {0}
+Reemplazar por
+Mayús.
+Reemplazar
+Todos
+0 resultados
+{0} reemplazos
+Apuntes: tema, fuentes, qué demostrar…
+Qué pasa en esta escena…
+Qué pasa en este capítulo…
+Color
+Subir
+Bajar
+Abrir en el guion
+Eliminar escena
+una escena
+un capítulo
+Todavía vacío. Añade {0} aquí o en el texto.
+Nuevo:
+¿Eliminar?
+Se quitarán el título y todo el texto que contiene.
+Logline
+En una frase: quién quiere qué, qué se lo impide, qué arriesga.
+Sinopsis breve
+Un párrafo.
+Sinopsis
+La historia completa en pocas páginas.
+Tratamiento
+La historia escena por escena, en presente.
+Investigación y apuntes
+Fuentes, ideas, referencias, música…
+Generar tratamiento desde la escaleta
+PDF de argumento y tratamiento
+· {0} palabras
+Ninguna escena
+¿Reemplazar el tratamiento?
+El texto actual del tratamiento se reemplazará.
+Información básica
+Papel
+Descripción breve (para la lista de personajes)
+Edad
+Género
+Profesión
+Procedencia
+Frase típica
+Aspecto
+Aspecto físico
+Ojos
+Pelo
+Altura y complexión
+Ropa y estilo
+Rasgos distintivos
+Biografía
+Historia personal
+Familia y relaciones
+Acontecimiento importante del pasado
+Psicología
+Objetivo (qué quiere)
+Necesidad (qué le hace falta de verdad)
+Mayor miedo
+Defecto
+Punto fuerte
+Valores y convicciones
+Arco de transformación
+Notas
+Notas libres
+Añadir desde el guion ({0})
+{0} réplicas · {1} escenas
+no aparece en el guion
+Ningún personaje. Crea uno o impórtalos del guion.
+En el guion pero sin ficha
++ Personaje
+Nuevo personaje
+Nombre
+Ya existe un personaje con este nombre
+{0} réplicas · {1} palabras · {2} escenas · primera aparición en la escena {3}
+Aún no aparece en el guion
+Quitar foto
+Ninguna réplica.
+← Todos los personajes
+Cambiar foto
+Réplicas ({0})
+Nombre ya usado
+¿Actualizar el guion?
+¿Cambiar {0} por {1} en todas las réplicas?
+Actualizar
+¿Eliminar la ficha?
+Se eliminará la ficha del personaje. El guion no cambia.
+Escenas: {0} · {1}
+No se usa en el guion
+Descripción
+Atmósfera, luz, sonidos
+Localización real / dirección
+Notas de producción
+← Todos los lugares
+¿Eliminar el lugar?
+Se eliminará la ficha. El guion no cambia.
+{0} escenas · {1}
+sin usar
+Ningún lugar. Crea uno o impórtalos de los encabezados de escena.
++ Lugar
+Nuevo lugar
+Encabezado completo (Universidad / Instituto)
+Sede (Facultad, Departamento, ciudad)
+Título del trabajo
+Subtítulo
+Tipo (p. ej. Trabajo de fin de máster)
+Estudiante (Nombre y apellidos)
+Tutor (Prof. Nombre y apellidos)
+Curso académico (p. ej. 2025-2026)
+Epígrafe: cita inicial (opcional)
+Crédito (p. ej. Escrito por, Argumento y guion de)
+Crédito (p. ej. de, Comedia en dos actos de)
+Autores
+Basado en (opcional)
+Contacto (abajo a la izquierda)
+Versión / borrador (abajo a la derecha)
+Fecha
+Reemplazar portada
+Importar portada
+Usar la generada
+Cambiar logo
+Añadir logo
+Quitar
+¿Ya tienes una portada?
+Si tu universidad te da una portada (PDF o imagen), impórtala: sustituye a la generada aquí abajo.
+Logo de la universidad
+Aparece encima del nombre de la universidad.
+La lista de personajes impresa tras la portada usa las fichas de Personajes (nombre y “Descripción breve”).
+Portada importada
+Encabezado
+Sede
+Nombre y apellidos
+Prof. Nombre y apellidos
+Estudiante:
+Tutor:
+curso académico {0}
+notas
+entradas de bibliografía
+Palabras por {0}
+caracteres con espacios
+caracteres sin espacios
+páginas estándar (1800 caracteres)
+páginas estimadas
+tiempo de lectura
+Ningún diálogo.
+Detalle de personajes
+Réplicas
+Palabras
+Entra
+Interiores y exteriores
+Momento del día
+Lugares más usados
+Duración de las escenas (en páginas)
+duración (1 pág. ≈ 1 min)
+réplicas de diálogo
+diálogo sobre el total
+Réplicas por personaje
+En el PDF, las notas (escritas en el texto entre dobles paréntesis, así: ((texto de la nota))) aparecen al final de cada capítulo y el índice no lleva números de página. En el archivo Word (.docx) las notas son notas al pie de verdad y el índice lleva números de página: al abrirlo, Word pide actualizarlo (en LibreOffice: Herramientas → Actualizar → Actualizar todo).
+Activa: «{0}» en todas las páginas del PDF
+Sin marca de agua
+Importar en el proyecto
+Reemplaza el guion de este proyecto por un archivo Fountain, Final Draft, de texto o una copia de seguridad (.json). Antes se crea una copia de seguridad.
+Importar y reemplazar guion
+· manual
+{0} · {1} págs.{2}
+Todavía no hay copias de seguridad.
+Texto (.txt)
+Copia del proyecto (.json)
+El PDF se crea con la impresión del navegador: elige <b>Guardar como PDF</b> y, en el ordenador, desactiva «Encabezados y pies de página». El formato, los números de escena y la portada se cambian en Ajustes.
+Marca de agua
+Configurar marca de agua
+Copias de seguridad automáticas
+Una copia cada 10 minutos de trabajo; se conservan las últimas 40.
+Crear copia ahora
+Copia creada
+La copia no es un guion cinematográfico
+Archivo no válido
+No se reconoce ningún contenido
+¿Reemplazar el guion?
+Se importarán {0} bloques. El guion actual pasa a una copia de seguridad.
+Importar
+Guion importado
+¿Restaurar esta copia?
+El proyecto vuelve a la versión del {0}. El estado actual se guarda en una nueva copia de seguridad.
+Restaurado
+QR no disponible sin conexión.
+Solo lectura
+Quien abre el enlace lee todo el proyecto, pero no puede cambiar nada.
+Solo notas
+Quien abre el enlace lee todo y puede añadir notas, sin tocar el texto.
+Puede editar
+Quien abre el enlace puede cambiarlo todo, igual que tú.
+Eliminar también el archivo
+El proyecto desaparece también de los dispositivos de quien lo abrió, en cuanto se conecten.
+Quitar solo el acceso
+Quien ya lo abrió conserva la última versión recibida, sin más actualizaciones. Quien no podía editar sigue sin poder hacerlo.
+Copiar
+Los pongo también en el nuevo Drive. En el anterior quedan las copias actuales.
+Mover
+Los pongo en el nuevo Drive y los quito del anterior, donde quedan 30 días en la papelera.
+No transferir
+Se quedan en el Drive anterior y desaparecen de este dispositivo. Verás solo los del nuevo.
+Permiso
+Espacio en línea no disponible
+Tu acceso
+Proyecto compartido
+Este es tu enlace: quien lo reciba de ti tiene tu mismo acceso.
+Este proyecto usa los enlaces de antes, iguales para todos. Para compartir con el nombre y los permisos de cada persona, deja de compartir y vuelve a compartirlo.
+Compartir
+Copiar enlace
+Enlace
+Enlace copiado:
+Mantén pulsado el enlace para copiarlo
+Lee «{0}»
+Lee «{0}» y deja tus notas
+Colabora en «{0}»
+Hace falta conexión: inténtalo de nuevo
+Ya has compartido con
+Compartir con
+Nombre, por ejemplo Marcos
+Permisos
+Crear enlace
+Escribe primero un nombre
+Ya has compartido con {0}: toca su nombre aquí abajo
+Creando el enlace…
+Enlace listo.
+No consigo poner el proyecto en línea: inténtalo de nuevo
+Enlace para
+Quitar acceso
+Atrás
+Guardando el permiso…
+Permiso cambiado. El enlace sigue siendo el mismo.
+Enlace copiado.
+Mantén pulsado el enlace para copiarlo.
+¿Quitar el acceso a {0}?
+Su enlace deja de funcionar, también para quien lo recibió de {0}. Los demás enlaces siguen activos.
+¿Y el archivo que ya ha abierto?
+Acceso retirado a {0}.
+El proyecto ya no está compartido.
+¿Dejar de compartir?
+¿Salir del proyecto compartido?
+Los enlaces dejan de funcionar para todos. Tú lo conservas todo.
+¿Y quien ya ha abierto el proyecto?
+El proyecto desaparece de tus dispositivos. Los demás siguen viéndolo.
+Has salido del proyecto compartido
+Ya no se comparte: los demás conservan una copia
+Ya no se comparte
+Enlace no válido
+Abriendo el proyecto compartido…
+Este proyecto ya no está compartido, o el enlace está incompleto
+No puedo abrirlo ahora: vuelvo a intentarlo en cuanto pueda
+Toca una línea y añade tu nota
++ Nota
+Notas de los colaboradores
+Editar nota
+Nueva nota
+Nota general, no vinculada a una línea.
+Escribe la nota
+Tu nombre, visible para quien lee las notas
+Guardar nota
+Sin nombre
+Nota actualizada
+Nota añadida
++ Añadir nota
+Ir a este punto
+Reabrir
+Resuelta
+Editar
+Todavía no hay notas.
+¿Eliminar la nota?
+Desaparece para todos.
+Ese punto del texto ya no existe
+Marca de agua en el PDF
+BORRADOR
+Suave
+Media
+Fuerte
+Mostrar la marca de agua en todas las páginas
+p. ej. BORRADOR, CONFIDENCIAL, tu nombre
+Intensidad
+Guardar
+Marca de agua activada
+Marca de agua desactivada
+Escenas ({0})
+Personajes ({0})
+Lugares ({0})
+Pág.
+Ninguna escena.
+Ningún personaje.
+Lugar
+Tipo
+Momentos
+Ningún lugar.
+PDF del resumen
+Filtrar…
+{0} – Resumen
+Máquina de escribir
+Normal
+Título 1
+Título 2
+Título 3
+Negrita
+Cursiva
+Subrayado
+Tachado
+Alinear a la izquierda
+Centrar
+Alinear a la derecha
+Justificar
+Lista con viñetas
+• Lista
+Lista numerada
+1. Lista
+Reducir sangría
+Aumentar sangría
+Línea
+Quitar formato
+Apartados (1.1)
+Subapartados (1.1.1)
+Sub-subapartados (1.1.1.1)
+Secciones de los capítulos
+Capítulos y títulos sin número
+El índice se crea solo a partir de los títulos del texto y aparece en el PDF y en el archivo Word.
+Posición
+Al principio, después de la portada
+Al final del texto
+Sin índice
+Números de página junto a las entradas
+Entradas que incluir
+Calcular los números de página
+Vista previa
+Índice desactivado.
+Todavía no hay títulos en el texto.
+Calculando…
+Números de página calculados sobre el PDF
+A la izquierda
+En el centro
+A la derecha
+Abajo en el centro
+Abajo a la derecha
+Abajo a la izquierda
+Ninguno
+Texto al pie de cada página (opcional)
+p. ej. Laura Rossi – Trabajo de fin de grado
+Posición del texto
+Número de página
+La portada no lleva pie de página. Vale para el PDF y para el archivo Word.
+Notas al pie de página
+Para insertar una nota al pie pulsa <b>Nota al pie</b> en la barra inferior o escribe entre dobles paréntesis <code>((texto de la nota))</code>
+En el archivo Word se convierten en notas al pie de verdad; en el PDF aparecen al final de cada capítulo.
+Imagen ilegible
+Importando…
+No se puede leer el archivo: usa un PDF o una imagen
+años
+PERSONAJES
+[nota: $1]
+Biblioteca de Word no disponible sin conexión
+La marca de agua está solo en el PDF
+Al abrir el archivo, confirma la actualización del índice
+copia del {0}, aquí {1}
+Ya tienes este proyecto
+Ya tienes estos proyectos
+y otros {0}
+«Reemplazar» vuelve a la copia de seguridad; la versión actual queda en las copias del proyecto, en la pestaña Exportar.
+En este dispositivo hay una versión más reciente que la de la copia:
+«Importar como copia» conserva las dos.{0}
+Importar como copia
+(copia de seguridad)
+Esta copia ya está aquí, idéntica
+Ningún proyecto en el archivo
+Proyecto importado
+{0} proyectos importados
+No se puede leer el archivo
+En el archivo no hay proyectos de DefiniDraft
+Importado
+Protagonista
+Antagonista
+Coprotagonista
+Secundario
+De reparto
+Figurante

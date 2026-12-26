@@ -1,0 +1,130 @@
+use strict
+it-IT
+pri dan
+(prefers-color-scheme: dark)
+INT/EST
+INT
+EST
+23456789ABCDEFGHJKLMNPQRSTUVWXYZ
+PBKDF2
+AES-GCM
+DELETE
+PUT
+{0}/notes
+POST
+about?fields=user(permissionId,emailAddress)
+appProperties has { key='app' and value='definidraft' } and trashed=false
+nextPageToken,files(id,md5Checksum,modifiedTime,appProperties)
+DefiniDraft
+?uploadType=multipart&fields=id,md5Checksum
+PATCH
+sbadge
+{0}/spaces/{1}/{2}.json
+14px 0 22px
+50px 0 30px
+{0} px
+data-c="{0}" style="--col:{1}"
+style="font-family:Literata,Georgia,serif"
+Word (.docx)
+Fountain (.fountain)
+Final Draft (.fdx)
+rgba(0,0,0,{0})
+data-ch="{0}" style="cursor:pointer"
+data-lo="{0}" style="cursor:pointer"
+Serif
+Literata,Georgia,serif
+Georgia
+Sans serif
+Inter,Arial,sans-serif
+Arial
+Times
+Tinos,"Times New Roman",serif
+Times New Roman
+"Courier Prime","Courier New",monospace
+Courier New
+UL
+OL
+LI
+STRONG
+EM
+STRIKE
+BLOCKQUOTE
+BR
+HR
+SUP
+SUB
+ab
+Tx
+Tinos,serif
+"   " counter(page)
+@bottom-{0}{content:{1};font-family:{2};font-size:{3}}
+nb
+measure
+"Times New Roman",Tinos,serif
+IndiceT
+FootnoteText
+Normal
+Heading1
+Heading 1
+Heading2
+Heading 2
+Heading3
+Heading 3
+Heading4
+Heading 4
+Sigle
+P_Sigle_Abbreviazioni
+Esergo
+P_Esergo
+footnote text
+Titolo indice
+TP
+anno accademico
+HEADING_
+Primo
+Primo capoverso
+Sep
+Title
+Credit
+Author
+Source
+Draft date
+Contact
+Scene Heading
+Action
+Character
+Parenthetical
+Dialogue
+Transition
+Shot
+Alignment="Center"
+Center
+Left
+Right
+FinalDraft > Content
+Type
+Alignment
+SceneProperties Summary
+TitlePage Paragraph
+@media print{@page{size:{0}}{1}}
+Stampa non disponibile
+first
+definidraft-backup-{0}.json
+Protagonista,Antagonista,Coprotagonista,Secondario,Comprimario,Comparsa
+Italiano
+English
+Español
+Français
+Deutsch
+Português
+en-GB
+es-ES
+fr-FR
+de-DE
+pt-BR
+XXXXX-XXXXX-XXXXX-XXXXX
+Google Drive
+PDF
+Menu
+DefiniDraft
+select_account consent

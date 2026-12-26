@@ -1,0 +1,643 @@
+Annulla
+OK
+Conferma
+Spazio esaurito
+Scena
+Azione
+Personaggio
+Parentetica
+Dialogo
+Transizione
+Inquadratura
+Centrato
+Testo cantato
+Nota
+GIORNO
+NOTTE
+MATTINA
+POMERIGGIO
+SERA
+ALBA
+TRAMONTO
+CONTINUO
+PIÙ TARDI
+STESSO MOMENTO
+STACCO A:
+STACCO NETTO A:
+DISSOLVENZA A:
+DISSOLVENZA IN APERTURA:
+DISSOLVENZA IN CHIUSURA.
+DISSOLVENZA AL NERO.
+TAGLIO SU:
+FINE
+(CONT.)
+(AL TELEFONO)
+(SUSSURRANDO)
+Sceneggiatura cinematografica
+Sceneggiatura
+Copione
+Scaletta
+scena
+scene
+INT.
+INT. LUOGO - GIORNO
+Copione teatrale
+Teatro
+Atto
+Didascalia
+Indicazione
+Battuta
+SCENA
+SCENA 1
+Scrittura libera
+Testo libero
+Testo
+pagina
+pagine
+Libro
+Capitolo
+Sezione
+Paragrafo
+Citazione
+Separatore
+Capitoli
+capitolo
+capitoli
+Titolo del capitolo
+Tesi
+Titolo senza numero
+Sottoparagrafo
+Sotto-sottoparagrafo
+Bibliografia
+Sigla
+Struttura
+ATTO PRIMO
+Capitolo 1
+Introduzione
+Senza titolo
+Scritto da
+Tesi di laurea
+Ricollega Google Drive: tocca la nuvoletta
+Solo chi ha creato il link può interrompere la condivisione
+Non riesco a interrompere ora: riprova
+Condivisione non disponibile (
+Questo link non permette di scrivere qui
+Il progetto condiviso «
+» è troppo grande
+Note non disponibili (
+Elenco non disponibile (
+Hai raggiunto il massimo di 200 link per questo progetto
+Modifica non riuscita: riprova
+Le note sono troppe
+Google non risponde, riprovo tra poco
+Il tuo Google Drive è pieno
+Google Drive non risponde (
+select_account consent
+Collegamento a Google Drive annullato
+Collegamento scaduto: riprova
+Serve il permesso per Google Drive: riprova e lascialo selezionato
+Google non ha confermato l’accesso: riprova
+Continui a usare
+Google Drive collegato:
+Collegamento non riuscito:
+Il tuo permesso è cambiato:
+«{0}» non è più condiviso: ti resta la tua copia
+«{0}» non è più condiviso con te
+Elenco condivisi (non cancellare).json
+File non riconosciuto su Drive
+Sei offline: riprovo appena torna la rete
+Connessione assente o instabile
+Sincronizzato
+Google Drive non collegato: tocca per collegarlo
+Sincronizzazione…
+Errore:
+ricollega Google Drive
+Salvato su Google Drive ·
+Vecchio spazio non raggiungibile
+Codice non valido: servono 20 caratteri
+Recupera dal vecchio codice
+Inserisci il codice di 20 caratteri che usavi prima. I copioni vengono copiati qui; il vecchio spazio non viene toccato.
+Recupera
+Recupero in corso…
+Nessun copione trovato con questo codice
+condivisi
+Recuperati {0} copioni{1}
+Collegamento scaduto
+Tutto salvato · {0}
+Non ancora salvato
+I copioni sono al sicuro su questo dispositivo: ricollegati per riprendere a salvarli online.
+Collega il tuo Google Drive: i copioni si salvano in una cartella <b>DefiniDraft</b> e li ritrovi su tutti i tuoi dispositivi.
+DefiniDraft vede solo i file che crea lui, non il resto del tuo Drive. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+Google Drive non è ancora configurato su questo sito: i copioni restano su questo dispositivo.
+Ricollega
+Salva ora
+Collega Google Drive
+Cambia Google Drive
+Recupera con un vecchio codice
+Scollega
+Salvataggio online
+Chiudi
+Scollegare questo dispositivo?
+I copioni restano su questo dispositivo e su Google Drive, ma qui non si salvano più online.
+Cambiare Google Drive?
+Da <b>{0}</b><br>a <b>{1}</b>
+Cosa faccio con i copioni di questo dispositivo ({0})?
+Preparo il passaggio…
+Non ho cambiato Google Drive
+{0}Alcuni copioni non risultano salvati sul vecchio Drive ({1}): lasciandoli lì si perderebbero. Riprova, oppure scegli di copiarli.
+Ora usi il Drive di {0}. I copioni di prima restano nel Drive di {1}.
+Copioni spostati nel Drive di {0}. Quelli nel vecchio Drive sono nel suo cestino per 30 giorni.
+Copioni copiati nel Drive di {0}, ma non sono riuscito a toglierli dal vecchio.
+Copioni copiati nel Drive di {0}. Nel vecchio Drive restano le copie di prima.
+Google Drive cambiato
+Passaggio non completato
+I copioni sono al sicuro su questo dispositivo: continuo a salvarli sul nuovo Drive appena possibile.
+Se usi DefiniDraft su altri dispositivi, cambia account anche lì.
+Condiviso
+parole
+personaggi
+{0} pag.{1}{2}
+Modificato {0}
+Il tuo spazio
++ Nuovo progetto
+Nuovo progetto
+Tipo di progetto
+Titolo
+Oppure importa un copione esistente: Fountain (.fountain, .txt), Final Draft (.fdx) o un backup (.json).
+Importa file…
+Crea
+Impostazioni
+Cestino
+Esporta backup completo (.json)
+Importa file o backup
+Guida rapida
+Apri
+Rinomina
+Duplica
+(copia)
+Esporta Fountain
+Esporta backup progetto (.json)
+Interrompi condivisione
+Esci dalla condivisione
+Sposta nel cestino
+Spostato nel cestino
+Svuota
+Eliminato {0}
+Ripristina
+Elimina
+Il cestino è vuoto.
+Eliminare definitivamente?
+Il progetto e i suoi backup verranno cancellati per sempre.
+Svuotare il cestino?
+Tutti i progetti nel cestino verranno cancellati per sempre.
+Lingua
+Automatica (lingua del dispositivo)
+Tema
+Automatico
+Chiaro
+Scuro
+Dimensione testo nell'editor
+Automatica
+Formato pagina PDF
+A4 (Europa)
+Letter (USA)
+Numeri di scena
+Numeri di scena anche a destra nel PDF
+Intestazioni di scena in grassetto
+Frontespizio nel PDF
+Includi le note nel PDF
+I copioni si salvano nel tuo Google Drive, nella cartella DefiniDraft, e li ritrovi su ogni dispositivo collegato allo stesso account. I progetti condivisi con un link sono conservati cifrati. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+Dati
+Tutto è salvato nel browser di questo dispositivo. Puoi sempre esportare un backup completo come copia di sicurezza.
+Esporta backup completo
+Importa backup
+Spazio usato: {0} MB
+<b>Invio</b> crea il blocco successivo nel tipo logico (Scena → Azione, Personaggio → Dialogo, Dialogo → Azione). Invio su un blocco vuoto cambia tipo (Azione vuota → Personaggio).
+<b>Tab</b> (o il tasto ⇥ in basso) cambia il tipo del blocco. Su telefono usa la barra in basso.
+Scrivi <b>INT.</b> o <b>EST.</b> all'inizio di un'azione e diventa intestazione di scena. Scrivi <b>(</b> in un dialogo per una parentetica.
+Suggerimenti automatici per nomi dei personaggi, luoghi, momenti del giorno e transizioni.
+<b>Ctrl+Z / Ctrl+Y</b> annulla e ripeti, <b>Ctrl+F</b> cerca e sostituisci.
+<b>Libro e tesi</b>: scrivi <b>((testo))</b> per una nota a piè di pagina, <b>*corsivo*</b> e <b>**grassetto**</b>. Nella tesi i titoli si numerano da soli (Capitolo 1, 1.1, 1.1.1) e l’indice si crea nel PDF e nel file Word.
+<b>Teatro</b>: Atto → Scena → Didascalia → Personaggio → Battuta. Scrivi <b>(</b> sotto il nome per un’indicazione di tono.
+Per installarla: menu del browser → <b>Installa app</b> o <b>Aggiungi a schermata Home</b>
+Indice
+Piè di pagina
+Soggetto
+Personaggi
+Luoghi
+Frontespizio
+Statistiche
+Riepilogo
+Esporta
+Ambienti
+Progetti
+Opzioni progetto
+Titolo del progetto
+Condivisione (attiva)
+Condividi progetto
+Filigrana PDF…
+Riepilogo scene, personaggi, luoghi
+Esporta PDF
+Esporta Word (.docx)
+Nota a piè di pagina
+Nota a piè
+Cambia tipo (Tab)
+Ripeti
+Cerca
+Scene
+Tocca prima il punto del testo dove mettere la nota
+Scrivi la nota tra le doppie parentesi
+Niente da annullare
+ATTO SECONDO
+ATTO TERZO
+ATTO QUARTO
+ATTO UNICO
+PROLOGO
+EPILOGO
+EST.
+INT./EST.
+(senza titolo)
+Inizia un blocco con INT. o EST.
+Aggiungi un titolo dalla barra in basso.
+Ancora niente da mostrare. {0}
+Sostituisci con
+Maiusc.
+Sostituisci
+Tutti
+0 risultati
+{0} sostituzioni
+Appunti: argomento, fonti, cosa dimostrare…
+Cosa succede in questa scena…
+Cosa succede in questo capitolo…
+Colore
+Sposta su
+Sposta giù
+Apri nel copione
+Elimina scena
+una scena
+un capitolo
+Ancora vuoto. Aggiungi {0} qui o nel testo.
+Nuovo:
+Eliminare?
+Il titolo e tutto il testo che contiene verranno rimossi.
+Logline
+In una frase: chi vuole cosa, cosa lo ostacola, cosa rischia.
+Sinossi breve
+Un paragrafo.
+Sinossi
+La storia completa in poche pagine.
+Trattamento
+La storia scena per scena, al presente.
+Ricerca e appunti
+Fonti, idee, riferimenti, musiche…
+Genera trattamento dalla scaletta
+PDF soggetto e trattamento
+· {0} parole
+Nessuna scena
+Sostituire il trattamento?
+Il testo attuale del trattamento verrà sostituito.
+Informazioni di base
+Ruolo
+Descrizione breve (per l’elenco dei personaggi)
+Età
+Genere
+Professione
+Provenienza
+Frase tipica
+Aspetto
+Aspetto fisico
+Occhi
+Capelli
+Altezza e corporatura
+Abbigliamento e stile
+Tratti distintivi
+Biografia
+Storia personale
+Famiglia e relazioni
+Evento importante del passato
+Psicologia
+Obiettivo (cosa vuole)
+Bisogno (cosa gli serve davvero)
+Paura più grande
+Difetto
+Punto di forza
+Valori e convinzioni
+Arco di trasformazione
+Note
+Note libere
+Aggiungi dal copione ({0})
+{0} battute · {1} scene
+non presente nel copione
+Nessun personaggio. Creane uno o importali dal copione.
+Nel copione ma senza scheda
++ Personaggio
+Nuovo personaggio
+Nome
+Esiste già un personaggio con questo nome
+{0} battute · {1} parole · {2} scene · prima apparizione scena {3}
+Non ancora presente nel copione
+Rimuovi foto
+Nessuna battuta.
+← Tutti i personaggi
+Cambia foto
+Battute ({0})
+Nome già usato
+Aggiornare il copione?
+Rinominare {0} in {1} in tutte le battute?
+Aggiorna
+Eliminare la scheda?
+La scheda del personaggio verrà eliminata. Il copione non cambia.
+Scene: {0} · {1}
+Non usato nel copione
+Descrizione
+Atmosfera, luce, suoni
+Location reale / indirizzo
+Note di produzione
+← Tutti i luoghi
+Eliminare il luogo?
+La scheda verrà eliminata. Il copione non cambia.
+{0} scene · {1}
+non usato
+Nessun luogo. Creane uno o importali dalle intestazioni di scena.
++ Luogo
+Nuovo luogo
+Intestazione completa (Università / Istituto)
+Sede (Facoltà, Dipartimento, città)
+Titolo dell’elaborato
+Sottotitolo
+Tipologia (es. Tesi di laurea magistrale)
+Studente (Nome Cognome)
+Docente / Relatore (Prof. Nome Cognome)
+Anno accademico (es. 2025-2026)
+Esergo: citazione in apertura (opzionale)
+Dicitura (es. Scritto da, Soggetto e sceneggiatura di)
+Dicitura (es. di, Commedia in due atti di)
+Autori
+Tratto da (opzionale)
+Contatti (in basso a sinistra)
+Versione / stesura (in basso a destra)
+Data
+Sostituisci frontespizio
+Importa frontespizio
+Usa quello generato
+Cambia logo
+Aggiungi logo
+Rimuovi
+Frontespizio già pronto?
+Se la tua università ti dà un frontespizio (PDF o immagine), importalo: sostituisce quello generato qui sotto.
+Logo dell’università
+Compare sopra il nome dell’università.
+L’elenco dei personaggi stampato dopo il frontespizio usa le schede Personaggi (nome e “Descrizione breve”).
+Frontespizio importato
+Intestazione
+Sede
+Nome Cognome
+Prof. Nome Cognome
+Studente:
+Docente:
+anno accademico {0}
+note
+voci di bibliografia
+Parole per {0}
+caratteri con spazi
+caratteri senza spazi
+cartelle (1800 battute)
+pagine stimate
+tempo di lettura
+Nessun dialogo.
+Dettaglio personaggi
+Battute
+Parole
+Entra
+Interni ed esterni
+Momento del giorno
+Luoghi più usati
+Lunghezza delle scene (in pagine)
+durata (1 pag. ≈ 1 min)
+battute di dialogo
+dialogo sul totale
+Battute per personaggio
+Nel PDF le note (scritte nel testo tra doppie parentesi, così: ((testo della nota))) compaiono in fondo a ogni capitolo, e l’indice non ha i numeri di pagina. Nel file Word (.docx) le note sono vere note a piè di pagina e l’indice ha i numeri di pagina: all’apertura Word chiede di aggiornarlo (in LibreOffice: Strumenti → Aggiorna → Aggiorna tutto).
+Attiva: «{0}» su tutte le pagine del PDF
+Nessuna filigrana
+Importa nel progetto
+Sostituisce il copione di questo progetto con un file Fountain, Final Draft, testo o backup (.json). Prima viene creato un backup.
+Importa e sostituisci copione
+· manuale
+{0} · {1} pag.{2}
+Ancora nessun backup.
+Testo (.txt)
+Backup progetto (.json)
+Il PDF si crea con la stampa del browser: scegli <b>Salva come PDF</b> e, su computer, disattiva «Intestazioni e piè di pagina». Formato, numeri di scena e frontespizio si cambiano nelle Impostazioni.
+Filigrana
+Imposta filigrana
+Backup automatici
+Una copia ogni 10 minuti di lavoro, ultime 40 conservate.
+Crea backup ora
+Backup creato
+Il backup non è una sceneggiatura
+File non valido
+Nessun contenuto riconosciuto
+Sostituire il copione?
+Verranno importati {0} blocchi. Il copione attuale finisce in un backup.
+Importa
+Copione importato
+Ripristinare questo backup?
+Il progetto torna alla versione del {0}. Lo stato attuale viene salvato in un nuovo backup.
+Ripristinato
+QR non disponibile offline.
+Sola lettura
+Chi apre il link legge tutto il progetto, ma non può cambiare niente.
+Solo note
+Chi apre il link legge tutto e può aggiungere note, senza toccare il testo.
+Può modificare
+Chi apre il link può cambiare tutto, come te.
+Elimina anche il file
+Il progetto sparisce anche dai dispositivi di chi l’ha aperto, appena si collegano.
+Togli solo l’accesso
+Chi l’ha già aperto tiene l’ultima versione ricevuta, senza altri aggiornamenti. Chi non poteva modificare continua a non poterlo fare.
+Copia
+Li metto anche nel nuovo Drive. Nel vecchio restano le copie di adesso.
+Sposta
+Li metto nel nuovo Drive e li tolgo dal vecchio, dove restano 30 giorni nel cestino.
+Non trasferire
+Restano nel vecchio Drive e spariscono da questo dispositivo. Vedrai solo quelli del nuovo.
+Permesso
+Spazio online non disponibile
+Il tuo accesso
+Progetto condiviso
+Questo è il tuo link: chi lo riceve da te ha il tuo stesso accesso.
+Questo progetto usa i link di prima, uguali per tutti. Per condividere con nome e permessi di ciascuno, interrompi la condivisione e condividi di nuovo.
+Condividi
+Copia link
+Link
+Link copiato:
+Tieni premuto sul link per copiarlo
+Leggi «{0}»
+Leggi «{0}» e lascia le tue note
+Collabora a «{0}»
+Serve la connessione: riprova
+Hai già condiviso con
+Condividi con
+Nome, per esempio Marco
+Permessi
+Crea link
+Scrivi prima un nome
+Hai già condiviso con {0}: tocca il suo nome qui sotto
+Creo il link…
+Link pronto.
+Non riesco a mettere online il progetto: riprova
+Link per
+Togli accesso
+Indietro
+Salvo il permesso…
+Permesso cambiato. Il link resta lo stesso.
+Link copiato.
+Tieni premuto sul link per copiarlo.
+Togliere l’accesso a {0}?
+Il suo link smette di funzionare, anche per chi l’ha ricevuto da {0}. Gli altri link restano attivi.
+E il file che ha già aperto?
+Accesso tolto a {0}.
+Il progetto non è più condiviso.
+Interrompere la condivisione?
+Uscire dalla condivisione?
+I link smettono di funzionare per tutti. A te resta tutto.
+E a chi ha già aperto il progetto?
+Il progetto sparisce dai tuoi dispositivi. Gli altri continuano a vederlo.
+Sei uscito dalla condivisione
+Condivisione interrotta: agli altri resta una copia
+Condivisione interrotta
+Link non valido
+Apro il progetto condiviso…
+Questo progetto non è più condiviso, o il link non è completo
+Non riesco ad aprirlo ora: riprovo appena possibile
+Tocca una riga, poi aggiungi la nota
++ Nota
+Note dei collaboratori
+Modifica nota
+Nuova nota
+Nota generale, non legata a una riga.
+Scrivi la nota
+Il tuo nome, visibile a chi legge le note
+Salva nota
+Senza nome
+Nota aggiornata
+Nota aggiunta
++ Aggiungi nota
+Vai al punto
+Riapri
+Risolta
+Modifica
+Ancora nessuna nota.
+Eliminare la nota?
+Sparisce per tutti.
+Quel punto del testo non c’è più
+Filigrana nel PDF
+BOZZA
+Leggera
+Media
+Forte
+Mostra la filigrana su tutte le pagine
+es. BOZZA, RISERVATO, il tuo nome
+Intensità
+Salva
+Filigrana attiva
+Filigrana disattivata
+Scene ({0})
+Personaggi ({0})
+Luoghi ({0})
+Pag.
+Nessuna scena.
+Nessun personaggio.
+Luogo
+Tipo
+Momenti
+Nessun luogo.
+PDF riepilogo
+Filtra…
+{0} – Riepilogo
+Macchina da scrivere
+Normale
+Titolo 1
+Titolo 2
+Titolo 3
+Grassetto
+Corsivo
+Sottolineato
+Barrato
+Allinea a sinistra
+Centra
+Allinea a destra
+Giustifica
+Elenco puntato
+• Elenco
+Elenco numerato
+1. Elenco
+Riduci rientro
+Aumenta rientro
+Linea
+Togli formattazione
+Paragrafi (1.1)
+Sottoparagrafi (1.1.1)
+Sotto-sottoparagrafi (1.1.1.1)
+Sezioni dei capitoli
+Capitoli e titoli senza numero
+L’indice si crea da solo dai titoli del testo e compare nel PDF e nel file Word.
+Posizione
+All’inizio, dopo il frontespizio
+Alla fine del testo
+Nessun indice
+Numeri di pagina accanto alle voci
+Voci da includere
+Calcola i numeri di pagina
+Anteprima
+Indice disattivato.
+Ancora nessun titolo nel testo.
+Calcolo…
+Numeri di pagina calcolati sul PDF
+A sinistra
+Al centro
+A destra
+In basso al centro
+In basso a destra
+In basso a sinistra
+Nessuno
+Testo in fondo a ogni pagina (opzionale)
+es. Lorenzo Rossi – Tesi di laurea
+Posizione del testo
+Numero di pagina
+Il frontespizio non ha piè di pagina. Vale per il PDF e per il file Word.
+Note a piè di pagina
+Per inserire una nota a piè di pagina premere <b>Nota a piè</b> nella barra in basso oppure scrivi tra doppie parentesi <code>((testo della nota))</code>
+Nel file Word diventano vere note a piè di pagina; nel PDF compaiono in fondo a ogni capitolo.
+Immagine non leggibile
+Importo…
+Impossibile leggere il file: usa un PDF o un’immagine
+anni
+PERSONAGGI
+[nota: $1]
+Libreria Word non disponibile offline
+La filigrana è solo nel PDF
+Aprendo il file, conferma l’aggiornamento dell’indice
+backup del {0}, qui {1}
+Hai già questo progetto
+Hai già questi progetti
+e altri {0}
+«Sostituisci» torna al backup; la versione attuale resta nei backup del progetto, nella scheda Esporta.
+Sul dispositivo c’è una versione più recente di quella del backup:
+«Importa come copia» le tiene entrambe.{0}
+Importa come copia
+(backup)
+Questo backup è già presente, identico
+Nessun progetto nel file
+Progetto importato
+Importati {0} progetti
+Impossibile leggere il file
+Nel file non ci sono progetti di DefiniDraft
+Importato
+Protagonista
+Antagonista
+Coprotagonista
+Secondario
+Comprimario
+Comparsa

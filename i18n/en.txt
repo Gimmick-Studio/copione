@@ -1,0 +1,644 @@
+##1
+Cancel
+OK
+Confirm
+Storage full
+Scene
+Action
+Character
+Parenthetical
+Dialogue
+Transition
+Shot
+Centered
+Lyrics
+Note
+DAY
+NIGHT
+MORNING
+AFTERNOON
+EVENING
+DAWN
+SUNSET
+CONTINUOUS
+LATER
+SAME TIME
+CUT TO:
+SMASH CUT TO:
+DISSOLVE TO:
+FADE IN:
+FADE OUT.
+FADE TO BLACK.
+MATCH CUT TO:
+THE END
+(CONT'D)
+(ON PHONE)
+(WHISPERING)
+Screenplay
+Screenplay
+Script
+Outline
+scene
+scenes
+INT.
+INT. LOCATION - DAY
+Stage play
+Theatre
+Act
+Stage direction
+Direction
+Line
+SCENE
+SCENE 1
+Free writing
+Free text
+Text
+page
+pages
+Book
+Chapter
+Section
+Paragraph
+Quote
+Separator
+Chapters
+chapter
+chapters
+Chapter title
+Thesis
+Unnumbered heading
+Subsection
+Sub-subsection
+Bibliography
+Abbreviation
+Structure
+ACT ONE
+Chapter 1
+Introduction
+Untitled
+Written by
+Thesis
+Reconnect Google Drive: tap the cloud
+Only the person who created the link can stop sharing
+I can't stop it right now: try again
+Sharing unavailable (
+This link doesn't allow writing here
+The shared project “
+” is too large
+Notes unavailable (
+List unavailable (
+You have reached the limit of 200 links for this project
+Change not saved: try again
+There are too many notes
+Google isn't responding, I'll try again shortly
+Your Google Drive is full
+Google Drive isn't responding (
+##96
+Google Drive connection cancelled
+Connection expired: try again
+Google Drive permission is needed: try again and leave it selected
+Google didn't confirm access: try again
+You are still using
+Google Drive connected:
+Connection failed:
+Your permission has changed:
+“{0}” is no longer shared: you keep your copy
+“{0}” is no longer shared with you
+Shared list (do not delete).json
+Unrecognised file on Drive
+You're offline: I'll try again when the connection is back
+No connection, or an unstable one
+Synced
+Google Drive not connected: tap to connect
+Syncing…
+Error:
+reconnect Google Drive
+Saved to Google Drive ·
+Old space unreachable
+Invalid code: 20 characters are needed
+Recover from the old code
+Enter the 20-character code you used before. Your scripts are copied here; the old space is left untouched.
+Recover
+Recovering…
+No scripts found with this code
+shared
+Recovered {0} scripts{1}
+Connection expired
+All saved · {0}
+Not saved yet
+Your scripts are safe on this device: reconnect to start saving them online again.
+Connect your Google Drive: scripts are saved in a <b>DefiniDraft</b> folder and you'll find them on all your devices.
+DefiniDraft only sees the files it creates, not the rest of your Drive. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+Google Drive isn't set up on this site yet: scripts stay on this device.
+Reconnect
+Save now
+Connect Google Drive
+Change Google Drive
+Recover with an old code
+Disconnect
+Online saving
+Close
+Disconnect this device?
+Your scripts stay on this device and on Google Drive, but they will no longer be saved online from here.
+Change Google Drive?
+From <b>{0}</b><br>to <b>{1}</b>
+What should I do with the scripts on this device ({0})?
+Getting ready to switch…
+Google Drive was not changed
+{0}Some scripts don't appear to be saved on the old Drive ({1}): leaving them there would lose them. Try again, or choose to copy them.
+You are now using {0}'s Drive. Your previous scripts stay on {1}'s Drive.
+Scripts moved to {0}'s Drive. The ones on the old Drive stay in its bin for 30 days.
+Scripts copied to {0}'s Drive, but I couldn't remove them from the old one.
+Scripts copied to {0}'s Drive. The previous copies stay on the old Drive.
+Google Drive changed
+Switch not completed
+Your scripts are safe on this device: I'll keep saving them to the new Drive as soon as possible.
+If you use DefiniDraft on other devices, change the account there too.
+Shared
+words
+characters
+{0} pp.{1}{2}
+Edited {0}
+Your space
++ New project
+New project
+Project type
+Title
+Or import an existing script: Fountain (.fountain, .txt), Final Draft (.fdx) or a backup (.json).
+Import file…
+Create
+Settings
+Bin
+Export full backup (.json)
+Import file or backup
+Quick guide
+Open
+Rename
+Duplicate
+(copy)
+Export Fountain
+Export project backup (.json)
+Stop sharing
+Leave the shared project
+Move to bin
+Moved to bin
+Empty
+Deleted {0}
+Restore
+Delete
+The bin is empty.
+Delete permanently?
+The project and its backups will be deleted forever.
+Empty the bin?
+All projects in the bin will be deleted forever.
+Language
+Automatic (device language)
+Theme
+Automatic
+Light
+Dark
+Text size in the editor
+Automatic
+PDF page size
+A4 (Europe)
+Letter (US)
+Scene numbers
+Scene numbers on the right in the PDF too
+Bold scene headings
+Title page in the PDF
+Include notes in the PDF
+Scripts are saved in your Google Drive, in the DefiniDraft folder, and you'll find them on every device connected to the same account. Projects shared with a link are stored encrypted. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+Data
+Everything is saved in this device's browser. You can always export a full backup as a safety copy.
+Export full backup
+Import backup
+Space used: {0} MB
+<b>Enter</b> creates the next block in the logical type (Scene → Action, Character → Dialogue, Dialogue → Action). Enter on an empty block changes its type (empty Action → Character).
+<b>Tab</b> (or the ⇥ button below) changes the block type. On a phone, use the bar at the bottom.
+Type <b>INT.</b> or <b>EXT.</b> at the start of an action and it becomes a scene heading. Type <b>(</b> in dialogue for a parenthetical.
+Automatic suggestions for character names, locations, times of day and transitions.
+<b>Ctrl+Z / Ctrl+Y</b> undo and redo, <b>Ctrl+F</b> find and replace.
+<b>Book and thesis</b>: type <b>((text))</b> for a footnote, <b>*italic*</b> and <b>**bold**</b>. In a thesis, headings are numbered automatically (Chapter 1, 1.1, 1.1.1) and the table of contents is created in the PDF and the Word file.
+<b>Theatre</b>: Act → Scene → Stage direction → Character → Line. Type <b>(</b> under the name for a tone direction.
+To install it: browser menu → <b>Install app</b> or <b>Add to Home screen</b>
+Contents
+Footer
+Story
+Characters
+Locations
+Title page
+Statistics
+Breakdown
+Export
+Places
+Projects
+Project options
+Project title
+Sharing (active)
+Share project
+PDF watermark…
+Scenes, characters and locations breakdown
+Export PDF
+Export Word (.docx)
+Footnote
+Footnote
+Change type (Tab)
+Redo
+Find
+Scenes
+First tap the point in the text where the note goes
+Write the note between the double brackets
+Nothing to undo
+ACT TWO
+ACT THREE
+ACT FOUR
+ONE ACT
+PROLOGUE
+EPILOGUE
+EXT.
+INT./EXT.
+(untitled)
+Start a block with INT. or EXT.
+Add a heading from the bar at the bottom.
+Nothing to show yet. {0}
+Replace with
+Match case
+Replace
+All
+0 results
+{0} replacements
+Notes: topic, sources, what to prove…
+What happens in this scene…
+What happens in this chapter…
+Colour
+Move up
+Move down
+Open in script
+Delete scene
+a scene
+a chapter
+Still empty. Add {0} here or in the text.
+New:
+Delete?
+The heading and all the text it contains will be removed.
+Logline
+In one sentence: who wants what, what stands in the way, what is at stake.
+Short synopsis
+One paragraph.
+Synopsis
+The whole story in a few pages.
+Treatment
+The story scene by scene, in the present tense.
+Research and notes
+Sources, ideas, references, music…
+Generate treatment from the outline
+Story and treatment PDF
+· {0} words
+No scenes
+Replace the treatment?
+The current treatment text will be replaced.
+Basic information
+Role
+Short description (for the cast list)
+Age
+Gender
+Occupation
+Background
+Typical line
+Appearance
+Physical appearance
+Eyes
+Hair
+Height and build
+Clothing and style
+Distinguishing features
+Biography
+Personal history
+Family and relationships
+Key event from the past
+Psychology
+Goal (what they want)
+Need (what they really need)
+Greatest fear
+Flaw
+Strength
+Values and beliefs
+Character arc
+Notes
+Free notes
+Add from script ({0})
+{0} lines · {1} scenes
+not in the script
+No characters. Create one or import them from the script.
+In the script but without a card
++ Character
+New character
+Name
+A character with this name already exists
+{0} lines · {1} words · {2} scenes · first appears in scene {3}
+Not in the script yet
+Remove photo
+No lines.
+← All characters
+Change photo
+Lines ({0})
+Name already in use
+Update the script?
+Rename {0} to {1} in all lines?
+Update
+Delete this card?
+The character card will be deleted. The script doesn't change.
+Scenes: {0} · {1}
+Not used in the script
+Description
+Atmosphere, light, sounds
+Real location / address
+Production notes
+← All locations
+Delete this location?
+The card will be deleted. The script doesn't change.
+{0} scenes · {1}
+not used
+No locations. Create one or import them from the scene headings.
++ Location
+New location
+Full heading (University / Institute)
+Department (Faculty, Department, city)
+Title of the work
+Subtitle
+Type (e.g. Master's thesis)
+Student (First and last name)
+Supervisor (Prof. First and last name)
+Academic year (e.g. 2025-2026)
+Epigraph: opening quotation (optional)
+Credit line (e.g. Written by, Story and screenplay by)
+Credit line (e.g. by, A comedy in two acts by)
+Authors
+Based on (optional)
+Contact details (bottom left)
+Version / draft (bottom right)
+Date
+Replace title page
+Import title page
+Use the generated one
+Change logo
+Add logo
+Remove
+Already have a title page?
+If your university gives you a title page (PDF or image), import it: it replaces the one generated below.
+University logo
+It appears above the university name.
+The cast list printed after the title page uses the Character cards (name and “Short description”).
+Title page imported
+Heading
+Department
+First and last name
+Prof. First and last name
+Student:
+Supervisor:
+academic year {0}
+notes
+bibliography entries
+Words per {0}
+characters with spaces
+characters without spaces
+standard pages (1800 characters)
+estimated pages
+reading time
+No dialogue.
+Character details
+Lines
+Words
+Enters
+Interiors and exteriors
+Time of day
+Most used locations
+Scene length (in pages)
+duration (1 page ≈ 1 min)
+lines of dialogue
+dialogue out of total
+Lines per character
+In the PDF, notes (written in the text between double brackets, like this: ((note text))) appear at the end of each chapter, and the table of contents has no page numbers. In the Word file (.docx), notes are real footnotes and the table of contents has page numbers: when you open it, Word asks to update it (in LibreOffice: Tools → Update → Update All).
+Active: “{0}” on every page of the PDF
+No watermark
+Import into this project
+Replaces this project's script with a Fountain, Final Draft, text or backup (.json) file. A backup is created first.
+Import and replace script
+· manual
+{0} · {1} pp.{2}
+No backups yet.
+Text (.txt)
+Project backup (.json)
+The PDF is created with the browser's print function: choose <b>Save as PDF</b> and, on a computer, turn off “Headers and footers”. Page size, scene numbers and title page can be changed in Settings.
+Watermark
+Set watermark
+Automatic backups
+One copy every 10 minutes of work, the last 40 are kept.
+Create backup now
+Backup created
+This backup is not a screenplay
+Invalid file
+No recognisable content
+Replace the script?
+{0} blocks will be imported. The current script goes into a backup.
+Import
+Script imported
+Restore this backup?
+The project goes back to the version of {0}. Its current state is saved in a new backup.
+Restored
+QR not available offline.
+Read only
+Anyone who opens the link can read the whole project but can't change anything.
+Notes only
+Anyone who opens the link can read everything and add notes, without touching the text.
+Can edit
+Anyone who opens the link can change everything, just like you.
+Delete the file too
+The project also disappears from the devices of those who opened it, as soon as they connect.
+Remove access only
+Those who already opened it keep the last version they received, with no further updates. Those who couldn't edit still can't.
+Copy
+I also put them in the new Drive. The current copies stay in the old one.
+Move
+I put them in the new Drive and remove them from the old one, where they stay in the bin for 30 days.
+Don't transfer
+They stay in the old Drive and disappear from this device. You'll only see those in the new one.
+Permission
+Online space unavailable
+Your access
+Shared project
+This is your link: anyone who gets it from you has the same access as you.
+This project uses the previous links, the same for everyone. To share with a name and permissions for each person, stop sharing and share it again.
+Share
+Copy link
+Link
+Link copied:
+Press and hold the link to copy it
+Read “{0}”
+Read “{0}” and leave your notes
+Collaborate on “{0}”
+A connection is needed: try again
+Already shared with
+Share with
+Name, for example Mark
+Permissions
+Create link
+Enter a name first
+You have already shared with {0}: tap the name below
+Creating the link…
+Link ready.
+I can't put the project online: try again
+Link for
+Remove access
+Back
+Saving the permission…
+Permission changed. The link stays the same.
+Link copied.
+Press and hold the link to copy it.
+Remove access for {0}?
+This link stops working, also for anyone who got it from {0}. The other links stay active.
+And the file they have already opened?
+Access removed for {0}.
+The project is no longer shared.
+Stop sharing?
+Leave the shared project?
+The links stop working for everyone. You keep everything.
+And those who have already opened the project?
+The project disappears from your devices. Everyone else can still see it.
+You have left the shared project
+Sharing stopped: the others keep a copy
+Sharing stopped
+Invalid link
+Opening the shared project…
+This project is no longer shared, or the link is incomplete
+I can't open it now: I'll try again as soon as possible
+Tap a line, then add your note
++ Note
+Collaborators' notes
+Edit note
+New note
+General note, not linked to a line.
+Write your note
+Your name, visible to anyone reading the notes
+Save note
+No name
+Note updated
+Note added
++ Add note
+Go to this point
+Reopen
+Resolved
+Edit
+No notes yet.
+Delete this note?
+It disappears for everyone.
+That point in the text no longer exists
+PDF watermark
+DRAFT
+Light
+Medium
+Strong
+Show the watermark on every page
+e.g. DRAFT, CONFIDENTIAL, your name
+Intensity
+Save
+Watermark on
+Watermark off
+Scenes ({0})
+Characters ({0})
+Locations ({0})
+Page
+No scenes.
+No characters.
+Location
+Type
+Times
+No locations.
+Breakdown PDF
+Filter…
+{0} – Breakdown
+Typewriter
+Normal
+Heading 1
+Heading 2
+Heading 3
+Bold
+Italic
+Underline
+Strikethrough
+Align left
+Centre
+Align right
+Justify
+Bulleted list
+• List
+Numbered list
+1. List
+Decrease indent
+Increase indent
+Line
+Clear formatting
+Sections (1.1)
+Subsections (1.1.1)
+Sub-subsections (1.1.1.1)
+Chapter sections
+Chapters and unnumbered headings
+The table of contents is built from the headings in the text and appears in the PDF and the Word file.
+Position
+At the start, after the title page
+At the end of the text
+No table of contents
+Page numbers next to the entries
+Entries to include
+Calculate page numbers
+Preview
+Table of contents turned off.
+No headings in the text yet.
+Calculating…
+Page numbers calculated from the PDF
+Left
+Centre
+Right
+Bottom centre
+Bottom right
+Bottom left
+None
+Text at the bottom of each page (optional)
+e.g. Laura Rossi – Thesis
+Text position
+Page number
+The title page has no footer. This applies to the PDF and the Word file.
+Footnotes
+To insert a footnote, press <b>Footnote</b> in the bar at the bottom or type between double brackets <code>((note text))</code>
+In the Word file they become real footnotes; in the PDF they appear at the end of each chapter.
+Unreadable image
+Importing…
+Can't read the file: use a PDF or an image
+years old
+CHARACTERS
+[note: $1]
+Word library not available offline
+The watermark is only in the PDF
+When you open the file, confirm the update of the table of contents
+backup of {0}, here {1}
+You already have this project
+You already have these projects
+and {0} more
+“Replace” goes back to the backup; the current version stays in the project's backups, in the Export tab.
+This device has a more recent version than the one in the backup:
+“Import as a copy” keeps both.{0}
+Import as a copy
+(backup)
+This backup is already here, identical
+No projects in the file
+Project imported
+{0} projects imported
+Can't read the file
+There are no DefiniDraft projects in the file
+Imported
+Protagonist
+Antagonist
+Co-protagonist
+Secondary
+Supporting
+Extra

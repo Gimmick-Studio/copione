@@ -1,0 +1,644 @@
+##1
+Abbrechen
+OK
+Bestätigen
+Speicher voll
+Szene
+Handlung
+Figur
+Klammeranweisung
+Dialog
+Übergang
+Einstellung
+Zentriert
+Liedtext
+Notiz
+TAG
+NACHT
+MORGEN
+NACHMITTAG
+ABEND
+MORGENGRAUEN
+SONNENUNTERGANG
+FORTLAUFEND
+SPÄTER
+GLEICHZEITIG
+SCHNITT AUF:
+HARTER SCHNITT AUF:
+ÜBERBLENDUNG AUF:
+AUFBLENDE:
+ABBLENDE.
+ABBLENDE AUF SCHWARZ.
+SCHNITT ZU:
+ENDE
+(FORTS.)
+(AM TELEFON)
+(FLÜSTERND)
+Filmdrehbuch
+Drehbuch
+Drehbuch
+Szenenplan
+Szene
+Szenen
+INT.
+INT. ORT - TAG
+Theaterstück
+Theater
+Akt
+Regieanweisung
+Anweisung
+Replik
+SZENE
+SZENE 1
+Freies Schreiben
+Freier Text
+Text
+Seite
+Seiten
+Buch
+Kapitel
+Abschnitt
+Absatz
+Zitat
+Trenner
+Kapitel
+Kapitel
+Kapitel
+Kapiteltitel
+Abschlussarbeit
+Titel ohne Nummer
+Unterabschnitt
+Unter-Unterabschnitt
+Literaturverzeichnis
+Abkürzung
+Gliederung
+ERSTER AKT
+Kapitel 1
+Einleitung
+Ohne Titel
+Geschrieben von
+Bachelorarbeit
+Google Drive neu verbinden: Wolke antippen
+Nur wer den Link erstellt hat, kann das Teilen beenden
+Das geht gerade nicht: bitte erneut versuchen
+Freigabe nicht verfügbar (
+Dieser Link erlaubt hier kein Schreiben
+Das geteilte Projekt „
+“ ist zu groß
+Notizen nicht verfügbar (
+Liste nicht verfügbar (
+Du hast das Maximum von 200 Links für dieses Projekt erreicht
+Änderung nicht gespeichert: bitte erneut versuchen
+Es sind zu viele Notizen
+Google antwortet nicht, ich versuche es gleich noch einmal
+Dein Google Drive ist voll
+Google Drive antwortet nicht (
+##96
+Verbindung mit Google Drive abgebrochen
+Verbindung abgelaufen: bitte erneut versuchen
+Die Berechtigung für Google Drive wird gebraucht: bitte erneut versuchen und ausgewählt lassen
+Google hat den Zugriff nicht bestätigt: bitte erneut versuchen
+Du verwendest weiterhin
+Google Drive verbunden:
+Verbindung fehlgeschlagen:
+Deine Berechtigung hat sich geändert:
+„{0}“ wird nicht mehr geteilt: deine Kopie bleibt dir
+„{0}“ wird nicht mehr mit dir geteilt
+Liste der Freigaben (nicht löschen).json
+Datei in Drive nicht erkannt
+Du bist offline: ich versuche es wieder, sobald das Netz da ist
+Keine oder instabile Verbindung
+Synchronisiert
+Google Drive nicht verbunden: zum Verbinden tippen
+Synchronisierung…
+Fehler:
+Google Drive neu verbinden
+In Google Drive gespeichert ·
+Alter Bereich nicht erreichbar
+Ungültiger Code: 20 Zeichen nötig
+Mit dem alten Code wiederherstellen
+Gib den 20-stelligen Code ein, den du früher verwendet hast. Die Texte werden hierher kopiert; der alte Bereich bleibt unverändert.
+Wiederherstellen
+Wird wiederhergestellt…
+Mit diesem Code wurde nichts gefunden
+geteilt
+{0} Drehbücher wiederhergestellt{1}
+Verbindung abgelaufen
+Alles gespeichert · {0}
+Noch nicht gespeichert
+Deine Texte sind auf diesem Gerät sicher: verbinde dich neu, um sie wieder online zu speichern.
+Verbinde dein Google Drive: die Texte werden in einem Ordner <b>DefiniDraft</b> gespeichert und du findest sie auf allen deinen Geräten.
+DefiniDraft sieht nur die Dateien, die es selbst erstellt, nicht den Rest deines Drive. <a href="privacy.html" target="_blank" rel="noopener">Datenschutz</a>
+Google Drive ist auf dieser Seite noch nicht eingerichtet: die Texte bleiben auf diesem Gerät.
+Neu verbinden
+Jetzt speichern
+Google Drive verbinden
+Google Drive wechseln
+Mit einem alten Code wiederherstellen
+Trennen
+Online speichern
+Schließen
+Dieses Gerät trennen?
+Die Texte bleiben auf diesem Gerät und in Google Drive, werden von hier aber nicht mehr online gespeichert.
+Google Drive wechseln?
+Von <b>{0}</b><br>zu <b>{1}</b>
+Was soll mit den Texten auf diesem Gerät passieren ({0})?
+Wechsel wird vorbereitet…
+Google Drive wurde nicht gewechselt
+{0}Einige Texte sind anscheinend nicht im alten Drive gespeichert ({1}): dort zurückgelassen gingen sie verloren. Versuche es erneut oder wähle Kopieren.
+Du verwendest jetzt das Drive von {0}. Die bisherigen Texte bleiben im Drive von {1}.
+Texte in das Drive von {0} verschoben. Die im alten Drive liegen dort 30 Tage im Papierkorb.
+Texte in das Drive von {0} kopiert, konnten aber aus dem alten nicht entfernt werden.
+Texte in das Drive von {0} kopiert. Im alten Drive bleiben die bisherigen Kopien.
+Google Drive gewechselt
+Wechsel nicht abgeschlossen
+Deine Texte sind auf diesem Gerät sicher: sie werden so bald wie möglich im neuen Drive gespeichert.
+Wenn du DefiniDraft auf anderen Geräten nutzt, wechsle das Konto auch dort.
+Geteilt
+Wörter
+Figuren
+{0} S.{1}{2}
+Geändert {0}
+Dein Bereich
++ Neues Projekt
+Neues Projekt
+Projekttyp
+Titel
+Oder importiere ein vorhandenes Drehbuch: Fountain (.fountain, .txt), Final Draft (.fdx) oder ein Backup (.json).
+Datei importieren…
+Erstellen
+Einstellungen
+Papierkorb
+Vollständiges Backup exportieren (.json)
+Datei oder Backup importieren
+Kurzanleitung
+Öffnen
+Umbenennen
+Duplizieren
+(Kopie)
+Fountain exportieren
+Projekt-Backup exportieren (.json)
+Teilen beenden
+Freigabe verlassen
+In den Papierkorb
+In den Papierkorb verschoben
+Leeren
+Gelöscht {0}
+Wiederherstellen
+Löschen
+Der Papierkorb ist leer.
+Endgültig löschen?
+Das Projekt und seine Backups werden für immer gelöscht.
+Papierkorb leeren?
+Alle Projekte im Papierkorb werden für immer gelöscht.
+Sprache
+Automatisch (Gerätesprache)
+Design
+Automatisch
+Hell
+Dunkel
+Textgröße im Editor
+Automatisch
+Seitenformat des PDFs
+A4 (Europa)
+Letter (USA)
+Szenennummern
+Szenennummern im PDF auch rechts
+Szenenüberschriften fett
+Titelseite im PDF
+Notizen ins PDF aufnehmen
+Die Texte werden in deinem Google Drive im Ordner DefiniDraft gespeichert und du findest sie auf jedem Gerät mit demselben Konto. Per Link geteilte Projekte werden verschlüsselt aufbewahrt. <a href="privacy.html" target="_blank" rel="noopener">Datenschutz</a>
+Daten
+Alles wird im Browser dieses Geräts gespeichert. Du kannst jederzeit ein vollständiges Backup als Sicherheitskopie exportieren.
+Vollständiges Backup exportieren
+Backup importieren
+Belegter Speicher: {0} MB
+<b>Enter</b> erstellt den nächsten Block im logischen Typ (Szene → Handlung, Figur → Dialog, Dialog → Handlung). Enter in einem leeren Block ändert den Typ (leere Handlung → Figur).
+<b>Tab</b> (oder die Taste ⇥ unten) ändert den Blocktyp. Auf dem Telefon nutze die Leiste unten.
+Schreibe <b>INT.</b> oder <b>EXT.</b> an den Anfang einer Handlung und sie wird zur Szenenüberschrift. Schreibe <b>(</b> in einem Dialog für eine Klammeranweisung.
+Automatische Vorschläge für Figuren, Orte, Tageszeiten und Übergänge.
+<b>Strg+Z / Strg+Y</b> rückgängig und wiederholen, <b>Strg+F</b> suchen und ersetzen.
+<b>Buch und Abschlussarbeit</b>: schreibe <b>((Text))</b> für eine Fußnote, <b>*kursiv*</b> und <b>**fett**</b>. In der Abschlussarbeit nummerieren sich die Titel selbst (Kapitel 1, 1.1, 1.1.1) und das Inhaltsverzeichnis entsteht im PDF und in der Word-Datei.
+<b>Theater</b>: Akt → Szene → Regieanweisung → Figur → Replik. Schreibe <b>(</b> unter den Namen für eine Anweisung zum Tonfall.
+So installierst du es: Browsermenü → <b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b>
+Inhalt
+Fußzeile
+Stoff
+Figuren
+Orte
+Titelseite
+Statistik
+Übersicht
+Exportieren
+Schauplätze
+Projekte
+Projektoptionen
+Projekttitel
+Freigabe (aktiv)
+Projekt teilen
+PDF-Wasserzeichen…
+Übersicht: Szenen, Figuren, Orte
+PDF exportieren
+Word exportieren (.docx)
+Fußnote
+Fußnote
+Typ ändern (Tab)
+Wiederholen
+Suchen
+Szenen
+Tippe zuerst auf die Stelle im Text, an die die Notiz soll
+Schreibe die Notiz zwischen die doppelten Klammern
+Nichts rückgängig zu machen
+ZWEITER AKT
+DRITTER AKT
+VIERTER AKT
+EINAKTER
+PROLOG
+EPILOG
+EXT.
+INT./EXT.
+(ohne Titel)
+Beginne einen Block mit INT. oder EXT.
+Füge über die Leiste unten einen Titel hinzu.
+Noch nichts anzuzeigen. {0}
+Ersetzen durch
+Groß/klein
+Ersetzen
+Alle
+0 Treffer
+{0} Ersetzungen
+Notizen: Thema, Quellen, was zu zeigen ist…
+Was passiert in dieser Szene…
+Was passiert in diesem Kapitel…
+Farbe
+Nach oben
+Nach unten
+Im Drehbuch öffnen
+Szene löschen
+eine Szene
+ein Kapitel
+Noch leer. Füge {0} hier oder im Text hinzu.
+Neu:
+Löschen?
+Der Titel und der gesamte enthaltene Text werden entfernt.
+Logline
+In einem Satz: wer will was, was steht im Weg, was steht auf dem Spiel.
+Kurze Synopsis
+Ein Absatz.
+Synopsis
+Die ganze Geschichte auf wenigen Seiten.
+Treatment
+Die Geschichte Szene für Szene, im Präsens.
+Recherche und Notizen
+Quellen, Ideen, Referenzen, Musik…
+Treatment aus dem Szenenplan erzeugen
+PDF von Stoff und Treatment
+· {0} Wörter
+Keine Szene
+Treatment ersetzen?
+Der aktuelle Text des Treatments wird ersetzt.
+Grundlegende Angaben
+Rolle
+Kurzbeschreibung (für die Figurenliste)
+Alter
+Geschlecht
+Beruf
+Herkunft
+Typischer Satz
+Aussehen
+Äußere Erscheinung
+Augen
+Haare
+Größe und Statur
+Kleidung und Stil
+Besondere Merkmale
+Biografie
+Persönliche Geschichte
+Familie und Beziehungen
+Wichtiges Ereignis der Vergangenheit
+Psychologie
+Ziel (was sie will)
+Bedürfnis (was sie wirklich braucht)
+Größte Angst
+Schwäche
+Stärke
+Werte und Überzeugungen
+Entwicklungsbogen
+Notizen
+Freie Notizen
+Aus dem Drehbuch hinzufügen ({0})
+{0} Repliken · {1} Szenen
+nicht im Drehbuch
+Keine Figuren. Erstelle eine oder importiere sie aus dem Drehbuch.
+Im Drehbuch, aber ohne Karte
++ Figur
+Neue Figur
+Name
+Eine Figur mit diesem Namen gibt es schon
+{0} Repliken · {1} Wörter · {2} Szenen · erster Auftritt Szene {3}
+Noch nicht im Drehbuch
+Foto entfernen
+Keine Repliken.
+← Alle Figuren
+Foto ändern
+Repliken ({0})
+Name schon vergeben
+Drehbuch aktualisieren?
+{0} in allen Repliken in {1} umbenennen?
+Aktualisieren
+Karte löschen?
+Die Figurenkarte wird gelöscht. Das Drehbuch ändert sich nicht.
+Szenen: {0} · {1}
+Im Drehbuch nicht verwendet
+Beschreibung
+Atmosphäre, Licht, Geräusche
+Echter Drehort / Adresse
+Produktionsnotizen
+← Alle Orte
+Ort löschen?
+Die Karte wird gelöscht. Das Drehbuch ändert sich nicht.
+{0} Szenen · {1}
+nicht verwendet
+Keine Orte. Erstelle einen oder importiere sie aus den Szenenüberschriften.
++ Ort
+Neuer Ort
+Vollständiger Kopf (Universität / Institut)
+Einrichtung (Fakultät, Fachbereich, Stadt)
+Titel der Arbeit
+Untertitel
+Art (z. B. Masterarbeit)
+Studierende/r (Vor- und Nachname)
+Betreuung (Prof. Vor- und Nachname)
+Studienjahr (z. B. 2025-2026)
+Motto: Zitat am Anfang (optional)
+Angabe (z. B. Geschrieben von, Stoff und Drehbuch von)
+Angabe (z. B. von, Komödie in zwei Akten von)
+Autoren
+Nach (optional)
+Kontakt (unten links)
+Fassung (unten rechts)
+Datum
+Titelseite ersetzen
+Titelseite importieren
+Die erzeugte verwenden
+Logo ändern
+Logo hinzufügen
+Entfernen
+Hast du schon eine Titelseite?
+Wenn deine Universität dir eine Titelseite gibt (PDF oder Bild), importiere sie: sie ersetzt die unten erzeugte.
+Logo der Universität
+Es erscheint über dem Namen der Universität.
+Die nach der Titelseite gedruckte Figurenliste verwendet die Figurenkarten (Name und „Kurzbeschreibung“).
+Titelseite importiert
+Kopf
+Einrichtung
+Vor- und Nachname
+Prof. Vor- und Nachname
+Studierende/r:
+Betreuung:
+Studienjahr {0}
+Notizen
+Einträge im Literaturverzeichnis
+Wörter pro {0}
+Zeichen mit Leerzeichen
+Zeichen ohne Leerzeichen
+Normseiten (1800 Zeichen)
+geschätzte Seiten
+Lesezeit
+Kein Dialog.
+Figuren im Detail
+Repliken
+Wörter
+Auftritt
+Innen und außen
+Tageszeit
+Meistgenutzte Orte
+Länge der Szenen (in Seiten)
+Dauer (1 Seite ≈ 1 Min.)
+Dialogrepliken
+Dialoganteil
+Repliken pro Figur
+Im PDF erscheinen die Fußnoten (im Text zwischen doppelten Klammern geschrieben, so: ((Text der Fußnote))) am Ende jedes Kapitels, und das Inhaltsverzeichnis hat keine Seitenzahlen. In der Word-Datei (.docx) sind es echte Fußnoten und das Verzeichnis hat Seitenzahlen: beim Öffnen fragt Word, ob es aktualisiert werden soll (in LibreOffice: Extras → Aktualisieren → Alles aktualisieren).
+Aktiv: „{0}“ auf allen Seiten des PDFs
+Kein Wasserzeichen
+In das Projekt importieren
+Ersetzt das Drehbuch dieses Projekts durch eine Fountain-, Final-Draft-, Text- oder Backup-Datei (.json). Vorher wird ein Backup erstellt.
+Importieren und Drehbuch ersetzen
+· manuell
+{0} · {1} S.{2}
+Noch keine Backups.
+Text (.txt)
+Projekt-Backup (.json)
+Das PDF entsteht über die Druckfunktion des Browsers: wähle <b>Als PDF speichern</b> und schalte am Computer „Kopf- und Fußzeilen“ aus. Format, Szenennummern und Titelseite änderst du in den Einstellungen.
+Wasserzeichen
+Wasserzeichen festlegen
+Automatische Backups
+Alle 10 Minuten Arbeit eine Kopie, die letzten 40 bleiben erhalten.
+Jetzt Backup erstellen
+Backup erstellt
+Das Backup ist kein Filmdrehbuch
+Ungültige Datei
+Kein erkennbarer Inhalt
+Drehbuch ersetzen?
+{0} Blöcke werden importiert. Das aktuelle Drehbuch wandert in ein Backup.
+Importieren
+Drehbuch importiert
+Dieses Backup wiederherstellen?
+Das Projekt kehrt zur Fassung vom {0} zurück. Der aktuelle Stand wird in einem neuen Backup gespeichert.
+Wiederhergestellt
+QR-Code offline nicht verfügbar.
+Nur lesen
+Wer den Link öffnet, liest das ganze Projekt, kann aber nichts ändern.
+Nur Notizen
+Wer den Link öffnet, liest alles und kann Notizen hinzufügen, ohne den Text anzutasten.
+Darf bearbeiten
+Wer den Link öffnet, kann alles ändern, genau wie du.
+Auch die Datei löschen
+Das Projekt verschwindet auch von den Geräten derer, die es geöffnet haben, sobald sie sich verbinden.
+Nur Zugriff entziehen
+Wer es schon geöffnet hat, behält die letzte erhaltene Fassung, ohne weitere Aktualisierungen. Wer nicht bearbeiten durfte, darf es weiterhin nicht.
+Kopieren
+Sie kommen auch in das neue Drive. Im alten bleiben die jetzigen Kopien.
+Verschieben
+Sie kommen in das neue Drive und verlassen das alte, wo sie 30 Tage im Papierkorb bleiben.
+Nicht übertragen
+Sie bleiben im alten Drive und verschwinden von diesem Gerät. Du siehst nur die im neuen.
+Berechtigung
+Online-Bereich nicht verfügbar
+Dein Zugriff
+Geteiltes Projekt
+Das ist dein Link: wer ihn von dir bekommt, hat denselben Zugriff wie du.
+Dieses Projekt verwendet die früheren Links, gleich für alle. Um mit Namen und Berechtigungen pro Person zu teilen, beende das Teilen und teile es neu.
+Teilen
+Link kopieren
+Link
+Link kopiert:
+Halte den Link gedrückt, um ihn zu kopieren
+Lies „{0}“
+Lies „{0}“ und hinterlasse deine Notizen
+Arbeite an „{0}“ mit
+Verbindung nötig: bitte erneut versuchen
+Bereits geteilt mit
+Teilen mit
+Name, zum Beispiel Markus
+Berechtigungen
+Link erstellen
+Gib zuerst einen Namen ein
+Du hast schon mit {0} geteilt: tippe unten auf den Namen
+Link wird erstellt…
+Link bereit.
+Das Projekt kommt nicht online: bitte erneut versuchen
+Link für
+Zugriff entziehen
+Zurück
+Berechtigung wird gespeichert…
+Berechtigung geändert. Der Link bleibt gleich.
+Link kopiert.
+Halte den Link gedrückt, um ihn zu kopieren.
+{0} den Zugriff entziehen?
+Der Link funktioniert nicht mehr, auch nicht für alle, die ihn von {0} haben. Die anderen Links bleiben aktiv.
+Und die bereits geöffnete Datei?
+Zugriff für {0} entzogen.
+Das Projekt wird nicht mehr geteilt.
+Teilen beenden?
+Freigabe verlassen?
+Die Links funktionieren für niemanden mehr. Dir bleibt alles.
+Und wer das Projekt schon geöffnet hat?
+Das Projekt verschwindet von deinen Geräten. Die anderen sehen es weiterhin.
+Du hast die Freigabe verlassen
+Teilen beendet: die anderen behalten eine Kopie
+Teilen beendet
+Ungültiger Link
+Geteiltes Projekt wird geöffnet…
+Dieses Projekt wird nicht mehr geteilt oder der Link ist unvollständig
+Es lässt sich gerade nicht öffnen: neuer Versuch, sobald es geht
+Tippe auf eine Zeile und füge deine Notiz hinzu
++ Notiz
+Notizen der Mitwirkenden
+Notiz bearbeiten
+Neue Notiz
+Allgemeine Notiz, an keine Zeile gebunden.
+Schreibe die Notiz
+Dein Name, sichtbar für alle, die die Notizen lesen
+Notiz speichern
+Ohne Namen
+Notiz aktualisiert
+Notiz hinzugefügt
++ Notiz hinzufügen
+Zu dieser Stelle
+Wieder öffnen
+Erledigt
+Bearbeiten
+Noch keine Notizen.
+Notiz löschen?
+Sie verschwindet für alle.
+Diese Textstelle gibt es nicht mehr
+Wasserzeichen im PDF
+ENTWURF
+Leicht
+Mittel
+Stark
+Wasserzeichen auf allen Seiten zeigen
+z. B. ENTWURF, VERTRAULICH, dein Name
+Intensität
+Speichern
+Wasserzeichen aktiviert
+Wasserzeichen deaktiviert
+Szenen ({0})
+Figuren ({0})
+Orte ({0})
+Seite
+Keine Szene.
+Keine Figur.
+Ort
+Typ
+Tageszeiten
+Kein Ort.
+PDF der Übersicht
+Filtern…
+{0} – Übersicht
+Schreibmaschine
+Normal
+Überschrift 1
+Überschrift 2
+Überschrift 3
+Fett
+Kursiv
+Unterstrichen
+Durchgestrichen
+Linksbündig
+Zentrieren
+Rechtsbündig
+Blocksatz
+Aufzählung
+• Liste
+Nummerierte Liste
+1. Liste
+Einzug verkleinern
+Einzug vergrößern
+Linie
+Formatierung entfernen
+Abschnitte (1.1)
+Unterabschnitte (1.1.1)
+Unter-Unterabschnitte (1.1.1.1)
+Kapitelabschnitte
+Kapitel und Titel ohne Nummer
+Das Inhaltsverzeichnis entsteht von selbst aus den Titeln im Text und erscheint im PDF und in der Word-Datei.
+Position
+Am Anfang, nach der Titelseite
+Am Ende des Textes
+Kein Inhaltsverzeichnis
+Seitenzahlen neben den Einträgen
+Aufzunehmende Einträge
+Seitenzahlen berechnen
+Vorschau
+Inhaltsverzeichnis ausgeschaltet.
+Noch keine Titel im Text.
+Berechnung…
+Seitenzahlen anhand des PDFs berechnet
+Links
+Mitte
+Rechts
+Unten Mitte
+Unten rechts
+Unten links
+Keine
+Text unten auf jeder Seite (optional)
+z. B. Laura Rossi – Bachelorarbeit
+Position des Textes
+Seitenzahl
+Die Titelseite hat keine Fußzeile. Das gilt für PDF und Word-Datei.
+Fußnoten
+Um eine Fußnote einzufügen, tippe auf <b>Fußnote</b> in der Leiste unten oder schreibe zwischen doppelten Klammern <code>((Text der Fußnote))</code>
+In der Word-Datei werden daraus echte Fußnoten; im PDF stehen sie am Ende jedes Kapitels.
+Bild nicht lesbar
+Wird importiert…
+Datei nicht lesbar: verwende ein PDF oder ein Bild
+Jahre
+FIGUREN
+[Fußnote: $1]
+Word-Bibliothek offline nicht verfügbar
+Das Wasserzeichen ist nur im PDF
+Bestätige beim Öffnen der Datei die Aktualisierung des Inhaltsverzeichnisses
+Backup vom {0}, hier {1}
+Dieses Projekt hast du schon
+Diese Projekte hast du schon
+und {0} weitere
+„Ersetzen“ kehrt zum Backup zurück; die aktuelle Fassung bleibt in den Backups des Projekts, im Bereich Exportieren.
+Auf diesem Gerät gibt es eine neuere Fassung als im Backup:
+„Als Kopie importieren“ behält beide.{0}
+Als Kopie importieren
+(Backup)
+Dieses Backup ist schon da, identisch
+Keine Projekte in der Datei
+Projekt importiert
+{0} Projekte importiert
+Datei nicht lesbar
+In der Datei sind keine DefiniDraft-Projekte
+Importiert
+Hauptfigur
+Gegenspieler
+Zweite Hauptfigur
+Nebenfigur
+Kleine Rolle
+Statist
