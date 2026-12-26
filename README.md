@@ -11,6 +11,7 @@ App web installabile (PWA) per scrivere sceneggiature, per uso personale. Funzio
 - Esporta PDF, Fountain, Final Draft (.fdx), testo; importa Fountain, FDX, backup JSON
 - Backup automatici e cestino
 - Copioni personali salvati nel Google Drive di chi scrive (permesso `drive.file`); progetti condivisi con link, cifrati nel browser e conservati su Cloudflare D1; un link per persona, con nome e permesso (modifica, solo note, sola lettura) controllati dal server, che si cambiano o si tolgono uno per uno
+- Italiano, inglese, spagnolo, francese, tedesco e portoghese: segue la lingua del dispositivo, o quella scelta nelle Impostazioni. Il testo italiano in `_t('…')` è la chiave dei dizionari in `lang/`; se manca una traduzione resta l'italiano
 
 ## Pubblicazione su Cloudflare Pages
 

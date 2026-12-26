@@ -1,5 +1,5 @@
-const V='definidraft-v20';
-const CORE=['./','./index.html','./qrcode.js','./docx.js','./privacy.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png'];
+const V='definidraft-v21';
+const CORE=['./','./qrcode.js','./docx.js','./lang/en.js','./lang/es.js','./lang/fr.js','./lang/de.js','./lang/pt.js','./privacy','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -8,7 +8,8 @@ self.addEventListener('fetch',e=>{
   if(u.origin===location.origin&&u.pathname.startsWith('/api/'))return; // sempre dalla rete
   if(u.origin===location.origin){
     // rete prima per la pagina (aggiornamenti), cache se offline
-    if(r.mode==='navigate'){e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(V).then(x=>x.put('./index.html',c));return res}).catch(()=>caches.match('./index.html')));return}
+    // Cloudflare rimanda index.html e privacy.html agli indirizzi senza estensione: in cache vanno solo quelli
+    if(r.mode==='navigate'){const k=u.pathname.includes('privacy')?'./privacy':'./';e.respondWith(fetch(r).then(res=>{if(res.ok&&!res.redirected){const c=res.clone();caches.open(V).then(x=>x.put(k,c))}return res}).catch(()=>caches.match(k)));return}
     e.respondWith(caches.match(r).then(h=>h||fetch(r).then(res=>{const c=res.clone();caches.open(V).then(x=>x.put(r,c));return res})));return;
   }
   if(/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){
