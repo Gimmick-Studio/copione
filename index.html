@@ -397,14 +397,13 @@ const textOf=p=>p.type==='free'?htmlText(p.html):p.blocks.filter(b=>b.t!=='no').
 const pages=p=>{const k=KI(p);if(k.cpp)return Math.max(1,Math.round(textOf(p).length/k.cpp*10)/10);return Math.max(1,Math.round(lineCount(p)/54*10)/10)};
 
 
-/* ---------- spazio online cifrato (Firebase Realtime Database, senza account) ---------- */
-const CLOUD={db:'https://sito-copioni-default-rtdb.europe-west1.firebasedatabase.app'};
+/* ---------- sincronizzazione: copioni personali su Google Drive, progetti condivisi su Cloudflare ---------- */
 const ALPH='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const normCode=c=>(c||'').toUpperCase().replace(/[^23456789A-HJ-NP-Z]/g,'');
-const fmtCode=c=>normCode(c).match(/.{1,5}/g)?.join('-')||'';
 function newCode(){const r=crypto.getRandomValues(new Uint8Array(20));return [...r].map(x=>ALPH[x%32]).join('')}
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const unb64=t=>{const bin=atob(t);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
+const b64url=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function streamBytes(u,ts){const st=new Blob([u]).stream().pipeThrough(ts);return new Uint8Array(await new Response(st).arrayBuffer())}
 const spaceCache=new Map();
 async function mkSpace(code){if(spaceCache.has(code))return spaceCache.get(code);const te=new TextEncoder();
@@ -412,109 +411,177 @@ async function mkSpace(code){if(spaceCache.has(code))return spaceCache.get(code)
  const base=await crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveKey']);
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('copione-chiave-v1'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
  const sp={code,sid,key};spaceCache.set(code,sp);return sp}
+async function sealFor(sp,obj){let u=new TextEncoder().encode(JSON.stringify(obj));let z=false;if(window.CompressionStream){u=await streamBytes(u,new CompressionStream('gzip'));z=true}
+ const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},sp.key,u));const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return{d:b64(out),z}}
+async function openFrom(sp,d,z){const u=unb64(d);let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},sp.key,u.slice(12)));if(z)pt=await streamBytes(pt,new DecompressionStream('gzip'));return JSON.parse(new TextDecoder().decode(pt))}
+class NeedLogin extends Error{constructor(){super('Ricollega Google Drive: tocca la nuvoletta')}}
+
+/* --- progetti condivisi: un pacchetto cifrato per ogni link --- */
+const noPics=p=>{const c=JSON.parse(JSON.stringify(p));delete c.share;delete c.noSync;[...c.characters,...c.locations].forEach(x=>delete x.photo);delete c.tp.logo;delete c.tp.tpImg;return c};
+// le immagini dei progetti condivisi restano sul dispositivo: rimettile dopo ogni scaricamento
+function keepPics(P,L){if(!L)return P;for(const k of ['characters','locations']){const m=new Map((L[k]||[]).map(x=>[x.id,x.photo]));P[k].forEach(x=>{if(!x.photo&&m.get(x.id))x.photo=m.get(x.id)})}
+ for(const k of ['logo','tpImg'])if(!P.tp[k]&&L.tp?.[k])P.tp[k]=L.tp[k];return P}
+const Shares={
+ async get(sp,rev){const r=await fetch(`api/share/${sp.sid}${rev?'?rev='+rev:''}`,{cache:'no-store'});if(r.status===204)return{same:true};if(r.status===404)return null;if(!r.ok)throw new Error('Condivisione non disponibile ('+r.status+')');
+  return{p:fixProject(await openFrom(sp,await r.text(),r.headers.get('X-Z')==='1')),rev:r.headers.get('X-Rev')}},
+ async put(sp,p,base){const{d,z}=await sealFor(sp,noPics(p));const r=await fetch(`api/share/${sp.sid}?z=${z?1:0}${base?'&base='+base:''}`,{method:'PUT',headers:{'Content-Type':'text/plain'},body:d});
+  if(r.status===409||r.status===404)return null;if(r.status===413)throw new Error('Il progetto condiviso «'+p.title+'» è troppo grande');if(!r.ok)throw new Error('Condivisione non disponibile ('+r.status+')');return(await r.json()).rev}
+};
+
+/* --- Google Drive --- */
+const DAPI='https://www.googleapis.com/drive/v3/',DUP='https://www.googleapis.com/upload/drive/v3/files';
+const Drive={
+ tok:'',exp:0,wait:null,
+ async token(){if(this.tok&&Date.now()<this.exp)return this.tok;if(!Sync.st.session)throw new NeedLogin();
+  return this.wait||(this.wait=(async()=>{const ses=Sync.st.session;const r=await fetch('api/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:ses})});
+   if(r.status===401){if(Sync.st.session===ses){Sync.st.session='';Sync.save()}throw new NeedLogin()}if(!r.ok)throw new Error('Google non risponde, riprovo tra poco');this.set(await r.json());return this.tok})().finally(()=>{this.wait=null}))},
+ set(d){this.tok=d.access_token;this.exp=Date.now()+(d.expires_in-120)*1000},
+ async call(url,opt={},again=true){const t=await this.token();const r=await fetch(url,{...opt,cache:'no-store',headers:{...(opt.headers||{}),Authorization:'Bearer '+t}});
+  if(r.status===401&&again){this.tok='';return this.call(url,opt,false)}
+  if(!r.ok){let m='';try{m=JSON.stringify((await r.json()).error)}catch(e){}throw Object.assign(new Error(/storageQuotaExceeded/.test(m)?'Il tuo Google Drive è pieno':'Google Drive non risponde ('+r.status+')'),{status:r.status})}return r},
+ async me(){return(await(await this.call(DAPI+'about?fields=user(permissionId,emailAddress)')).json()).user},
+ async list(){const out=[];let tk='';do{const q=new URLSearchParams({q:"appProperties has { key='app' and value='definidraft' } and trashed=false",fields:'nextPageToken,files(id,md5Checksum,modifiedTime,appProperties)',pageSize:'1000',spaces:'drive'});if(tk)q.set('pageToken',tk);
+   const d=await(await this.call(DAPI+'files?'+q)).json();out.push(...(d.files||[]));tk=d.nextPageToken||''}while(tk);return out},
+ async read(id){return(await this.call(DAPI+'files/'+id+'?alt=media')).json()},
+ async folder(){return(await(await this.call(DAPI+'files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'DefiniDraft',mimeType:'application/vnd.google-apps.folder',appProperties:{app:'definidraft',kind:'folder'}})})).json()).id},
+ async write(file,meta,obj){const b='dd'+uid();const body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(obj)}\r\n--${b}--`;
+  return(await this.call(DUP+(file?'/'+file:'')+'?uploadType=multipart&fields=id,md5Checksum',{method:file?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body})).json()},
+ async trash(id){try{await this.call(DAPI+'files/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{"trashed":true}'})}catch(e){if(e.status!==404)throw e}}
+};
+async function driveLogin(){if(!Sync.cfg.clientId)return;await saveNow();const rnd=()=>b64url(crypto.getRandomValues(new Uint8Array(32)));const o={state:rnd(),verifier:rnd(),t:Date.now()};localStorage.setItem('cp_oauth',JSON.stringify(o));
+ const ch=b64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(o.verifier))));
+ const q=new URLSearchParams({client_id:Sync.cfg.clientId,redirect_uri:location.origin+'/',response_type:'code',scope:'https://www.googleapis.com/auth/drive.file',access_type:'offline',prompt:'consent',state:o.state,code_challenge:ch,code_challenge_method:'S256'});
+ if(Sync.st.account?.email)q.set('login_hint',Sync.st.account.email);location.href='https://accounts.google.com/o/oauth2/v2/auth?'+q}
+async function driveReturn(){const q=new URLSearchParams(location.search);if(!q.get('state')||!(q.get('code')||q.get('error')))return false;history.replaceState(null,'',location.pathname);
+ let o={};try{o=JSON.parse(localStorage.getItem('cp_oauth')||'{}');localStorage.removeItem('cp_oauth')}catch(e){}
+ if(q.get('error')){toast('Collegamento a Google Drive annullato');return true}
+ if(o.state!==q.get('state')||Date.now()-o.t>15*60e3){toast('Collegamento scaduto: riprova');return true}
+ try{const r=await fetch('api/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:q.get('code'),verifier:o.verifier})});const d=await r.json();
+  if(!r.ok){toast(d.error==='permesso_drive_mancante'?'Serve il permesso per Google Drive: riprova e lascialo selezionato':'Google non ha confermato l’accesso: riprova');return true}
+  Drive.set(d);const u=await Drive.me();Sync.st.session=d.session;Sync.st.account={id:u.permissionId,email:u.emailAddress};Sync.save();await Sync.run(false)}
+ catch(e){toast('Collegamento non riuscito: '+e.message)}return true}
+
+/* --- motore --- */
+const sig=p=>JSON.stringify({...p,updated:0});
+let curSig='';
+// porta in «cur» quello che c'è sullo schermo
+function flush(){if(!cur||view!=='project'||tab!=='script')return;if(cur.type==='free'){if(fed&&document.contains(fed)){const h=sanitize(fed.innerHTML);if(h!==fedBase){cur.html=h;fedBase=h}}}else if($('#ed'))syncFromDOM()}
+// segna come modificato solo se è cambiato davvero
+function touch(){if(!cur)return;flush();const s=sig(cur);if(s!==curSig){cur.updated=Math.max(Date.now(),(cur.updated||0)+1);curSig=s}}
 const Sync={
- st:(()=>{try{return JSON.parse(localStorage.getItem('cp_space')||'{}')}catch(e){return{}}})(),
- busy:false,last:0,err:'',again:false,
- save(){try{localStorage.setItem('cp_space',JSON.stringify(this.st))}catch(e){}},
- ready(){return !!CLOUD.db},
- on(){return this.ready()&&!!this.st.code},
- active(){return this.ready()&&(!!this.st.code||!!(this.st.shares||[]).length)},
- fs(sp){const all=this.st.fs||(this.st.fs={});return all[sp.sid]||(all[sp.sid]={})},
- async seal(sp,obj){let u=new TextEncoder().encode(JSON.stringify(obj));let z=false;if(window.CompressionStream){u=await streamBytes(u,new CompressionStream('gzip'));z=true}
-  const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},sp.key,u));const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return{d:b64(out),z}},
- async open(sp,d,z){const u=unb64(d);let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},sp.key,u.slice(12)));if(z)pt=await streamBytes(pt,new DecompressionStream('gzip'));return JSON.parse(new TextDecoder().decode(pt))},
- url(sp,path){return`${CLOUD.db.replace(/\/$/,'')}/spaces/${sp.sid}/${path}.json`},
- async req(url,opt={}){const r=await fetch(url,{...opt,cache:'no-store',headers:opt.body?{'Content-Type':'application/json'}:{}});
-  if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw new Error(r.status===401||r.status===403?'Accesso negato dal server (regole del database)':`Server ${r.status} ${m||''}`)}const t=await r.text();return t?JSON.parse(t):null},
- put(sp,path,obj){return this.req(this.url(sp,path),{method:'PUT',body:JSON.stringify(obj)})},
- del(sp,path){return this.req(this.url(sp,path),{method:'DELETE'})},
- async remoteList(sp){const d=await this.req(this.url(sp,'m'))||{};const m={};for(const[k,v]of Object.entries(d))if(v&&v.r)m[k]=v.r;return m},
- async download(sp,id){const d=await this.req(this.url(sp,'p/'+id));const meta=await this.req(this.url(sp,'m/'+id));if(!d)throw new Error('Progetto mancante sul server');return{p:fixProject(await this.open(sp,d.d,d.z)),rev:meta?.r}},
- async upload(sp,p){const {d,z}=await this.seal(sp,p);await this.put(sp,'p/'+p.id,{d,z});const rev=uid();await this.put(sp,'m/'+p.id,{u:p.updated,r:rev});this.fs(sp)[p.id]={rev,updated:p.updated};this.save()},
- async delProject(sp,id){await this.del(sp,'m/'+id).catch(()=>{});await this.del(sp,'p/'+id).catch(()=>{});delete this.fs(sp)[id]},
- remove(p){if(!p||!this.ready())return;if(p.share){this.leave(p.share)}else if(this.on()){const pend=this.st.pendingDel||(this.st.pendingDel=[]);pend.push(p.id)}this.save();this.run()},
- leave(code){const g=new Set(this.st.gone||[]);g.add(code);this.st.gone=[...g];this.st.shares=(this.st.shares||[]).filter(c=>c!==code);this.save()},
- async link(code,{merge=true}={}){code=normCode(code);if(code.length!==20)throw new Error('Il codice deve avere 20 caratteri');
-  this.st={...this.st,code,pendingDel:[]};if(!merge){for(const p of await DB.all())await DB.del(p.id);this.st.fs={};this.st.shares=[]}this.save();return this.run(false)},
- unlink(){delete this.st.code;delete this.st.pendingDel;this.save()},
- async syncSpace(sp,mine,allLocal,{personal,share}){let changed=false;const remote=await this.remoteList(sp);const F=this.fs(sp);const local=new Map(mine.map(p=>[p.id,p]));
-  const ids=new Set([...local.keys(),...Object.keys(remote)]);
-  for(const id of ids){const L=local.get(id),R=remote[id],f=F[id];
-   if(!L&&R&&personal&&allLocal.get(id)?.share){await this.delProject(sp,id);continue}
-   if(L&&!R){if(f){if(!(cur&&cur.id===id)){await DB.del(id);changed=true}delete F[id]}else await this.upload(sp,L);continue}
-   if(!L&&R){const {p,rev}=await this.download(sp,id);if(share)p.share=share;else delete p.share;await DB.put(p);F[id]={rev,updated:p.updated};changed=true;continue}
-   const localChanged=!f||L.updated>f.updated, remoteChanged=!f||f.rev!==R;
-   if(remoteChanged&&!localChanged){const {p,rev}=await this.download(sp,id);if(share)p.share=share;await DB.put(p);F[id]={rev,updated:p.updated};if(cur&&cur.id===id)cur=p;changed=true}
-   else if(localChanged&&!remoteChanged){await this.upload(sp,L)}
-   else if(localChanged&&remoteChanged){const {p:P,rev}=await this.download(sp,id);if(share)P.share=share;
-    if(P.updated>L.updated){await DB.addBackup({pid:id,date:Date.now(),pages:pages(fixProject(L)),manual:true,data:JSON.stringify(L)});await DB.put(P);F[id]={rev,updated:P.updated};if(cur&&cur.id===id)cur=P;changed=true}
-    else if(P.updated<L.updated){await DB.addBackup({pid:id,date:Date.now(),pages:pages(P),manual:true,data:JSON.stringify(P)});await this.upload(sp,L)}
-    else F[id]={rev,updated:L.updated}}}
-  this.save();return changed},
- async run(quiet=true){if(!this.active()||!navigator.onLine)return;if(this.busy){this.again=true;return}this.busy=true;this.err='';this.badge();let changed=false;
-  try{if(cur&&view==='project'&&tab==='script'&&$('#ed'))syncFromDOM();if(cur)await DB.put(cur);
-   let all=await DB.all();const gone=new Set(this.st.gone||[]);
-   // progetti abbandonati: rimuovili da questo dispositivo
-   for(const p of all)if(p.share&&gone.has(p.share)&&!(cur&&cur.id===p.id)){await DB.del(p.id);changed=true}
-   all=all.filter(p=>!(p.share&&gone.has(p.share)));
-   const shares=new Set((this.st.shares||[]).filter(c=>!gone.has(c)));all.forEach(p=>{if(p.share)shares.add(p.share)});
-   let me=null;
-   if(this.on()){me=await mkSpace(this.st.code);
-    if(this.st.files){this.st.fs=this.st.fs||{};this.st.fs[me.sid]=this.st.files;delete this.st.files}
-    const rs=await this.req(this.url(me,'s'))||{};const known=new Map();
-    for(const[h,v]of Object.entries(rs)){try{const c=await this.open(me,v.d,v.z);known.set(c,{h,gone:!!v.x});if(v.x){gone.add(c);shares.delete(c)}else if(!gone.has(c))shares.add(c)}catch(e){}}
-    for(const c of gone){const sp=await mkSpace(c);const k=known.get(c);if(!k||!k.gone)await this.put(me,'s/'+sp.sid,{...(await this.seal(me,c)),x:true})}
-    for(const c of shares){if(!known.has(c)){const sp=await mkSpace(c);await this.put(me,'s/'+sp.sid,await this.seal(me,c))}}
-    for(const p of all)if(p.share&&gone.has(p.share)&&!(cur&&cur.id===p.id)){await DB.del(p.id);changed=true}
-    all=all.filter(p=>!(p.share&&gone.has(p.share)));
-    for(const id of this.st.pendingDel||[])await this.delProject(me,id);this.st.pendingDel=[];}
-   this.st.shares=[...shares];this.save();
-   const allMap=new Map(all.map(p=>[p.id,p]));
-   if(me&&await this.syncSpace(me,all.filter(p=>!p.share),allMap,{personal:true}))changed=true;
-   for(const c of shares){const sp=await mkSpace(c);if(await this.syncSpace(sp,all.filter(p=>p.share===c),allMap,{share:c}))changed=true}
-   this.last=Date.now();this.st.lastOk=this.last;this.save();
-  }catch(e){this.err=e.message||String(e);if(!quiet)toast('Sincronizzazione: '+this.err)}
+ st:(()=>{try{return JSON.parse(localStorage.getItem('cp_drive')||'{}')}catch(e){return{}}})(),
+ cfg:(()=>{try{return JSON.parse(localStorage.getItem('cp_cfg')||'{}')}catch(e){return{}}})(),
+ busy:false,last:0,err:'',again:false,seen:{},moved:0,
+ save(){try{localStorage.setItem('cp_drive',JSON.stringify(this.st))}catch(e){}},
+ async init(){try{const r=await fetch('api/config',{cache:'no-store'});if(r.ok){this.cfg=await r.json();localStorage.setItem('cp_cfg',JSON.stringify(this.cfg))}}catch(e){}},
+ ready(){return !!(this.cfg.clientId||this.cfg.shares)},
+ linked(){return !!(this.cfg.clientId&&this.st.account)},
+ codes(){return this.cfg.shares?Object.entries(this.st.sh||{}).filter(([c,v])=>!v.x).map(([c])=>c):[]},
+ mark(code,x){const sh=this.st.sh||(this.st.sh={});sh[code]={t:Math.max(Date.now(),(sh[code]?.t||0)+1),...(x?{x:1}:{})};this.save()},
+ fs(k){const all=this.st.fs||(this.st.fs={});return all[k]||(all[k]={})},
+ remove(p){if(!p)return;if(p.share)this.mark(p.share,true);else if(this.linked()&&!p.noSync)(this.st.pendingDel||(this.st.pendingDel=[])).push(p.id);this.save();this.run()},
+ backup(p){return DB.addBackup({pid:p.id,date:Date.now(),pages:pages(fixProject(p)),manual:true,data:JSON.stringify(p)})},
+ // sostituisce la copia locale; rinuncia se nel frattempo l'utente ha scritto altro
+ async apply(P,L){if(cur&&cur.id===P.id){flush();if(L&&sig(cur)!==sig(L)){this.again=true;return false}await DB.put(P);cur=P;curSig=sig(P);this.curNew=true}else await DB.put(P);this.changed=true;return true},
+ // due versioni modificate: resta la più recente, l'altra va nei backup
+ async merge(P,L,put){if(P.updated===L.updated&&sig(P)===sig(L))return'same';if(P.updated>=L.updated){await this.backup(L);return await this.apply(P,L)?'theirs':'retry'}await this.backup(P);return'mine'},
+ async syncShare(code,all){const sp=await mkSpace(code),F=this.fs('s:'+sp.sid);let f=F.x;const L=all.find(p=>p.share===code);if(!L)f=undefined;
+  const done=(rev,p)=>{F.x={rev,updated:p.updated};this.save()};const local=L&&(!f||L.updated>f.updated);
+  if(local&&f){const rev=await Shares.put(sp,L,f.rev);if(rev){this.moved=Date.now();return done(rev,L)}}
+  let R=await Shares.get(sp,f?.rev);
+  if(R?.same){if(local){const rev=await Shares.put(sp,L,f.rev);if(rev)done(rev,L);else this.again=true}return}
+  if(!R&&!L){const old=await Legacy.share(sp).catch(()=>null);if(!old)return'missing';const rev=await Shares.put(sp,old,'');if(!rev){this.again=true;return}R={p:old,rev}}
+  if(!R){const rev=await Shares.put(sp,L,'');if(rev)done(rev,L);else this.again=true;return}
+  const same=L||all.find(p=>p.id===R.p.id);R.p.share=code;keepPics(R.p,same);
+  if(!L){if(same&&!same.share&&same.updated>R.p.updated)await this.backup(same);if(same?.share&&same.share!==code)return;if(await this.apply(R.p,same))done(R.rev,R.p);return}
+  if(!local){if(await this.apply(R.p,L)){this.moved=Date.now();done(R.rev,R.p)}return}
+  const w=await this.merge(R.p,L);if(w==='same'||w==='theirs')done(R.rev,R.p);else if(w==='mine'){const rev=await Shares.put(sp,L,R.rev);if(rev)done(rev,L);else this.again=true}},
+ async syncDrive(){const me=this.st.account.id;const F=this.fs('g:'+me);const files=await Drive.list();const R=new Map(),lists=[];let folder='';
+  files.sort((a,b)=>a.modifiedTime<b.modifiedTime?1:-1);
+  for(const x of files){const a=x.appProperties||{};if(a.kind==='folder')folder=folder||x.id;else if(a.kind==='shares')lists.push(x);else if(a.pid){if(R.has(a.pid))await Drive.trash(x.id);else R.set(a.pid,x)}}
+  const dir=async()=>folder||(folder=await Drive.folder());
+  // elenco dei progetti condivisi, comune ai miei dispositivi
+  const sh=this.st.sh||(this.st.sh={});let there={};
+  for(const x of lists){if(lists.length===1&&this.st.shRev===x.md5Checksum){there=this.st.shSeen||{};break}const d=await Drive.read(x.id);for(const[c,v]of Object.entries(d.shares||{}))if(!there[c]||v.t>there[c].t)there[c]=v}
+  for(const[c,v]of Object.entries(there))if(!sh[c]||v.t>sh[c].t)sh[c]=v;
+  if(Object.keys(sh).some(c=>!there[c]||sh[c].t>there[c].t)||lists.length>1){const snap=JSON.parse(JSON.stringify(sh));const r=await Drive.write(lists[0]?.id,lists[0]?{}:{name:'Elenco condivisi (non cancellare).json',parents:[await dir()],appProperties:{app:'definidraft',kind:'shares'}},{app:'definidraft',shares:snap});for(const x of lists.slice(1))await Drive.trash(x.id);this.st.shRev=r.md5Checksum;this.st.shSeen=snap}
+  else if(lists.length){this.st.shRev=lists[0].md5Checksum;this.st.shSeen=JSON.parse(JSON.stringify(there))}
+  this.save();return{F,R,dir}},
+ async syncMine({F,R,dir},all){
+  for(const id of [...(this.st.pendingDel||[])]){const x=R.get(id);if(x)await Drive.trash(x.id);R.delete(id);delete F[id];this.st.pendingDel=this.st.pendingDel.filter(y=>y!==id);this.save()}
+  const by=new Map(all.map(p=>[p.id,p]));const hadAny=[...by.keys()].some(id=>F[id]);const wiped=!R.size&&hadAny;
+  const put=async(L,x)=>{const name=(L.title||'Senza titolo').replace(/[\\/:*?"<>|\n]+/g,' ').trim()+'.definidraft.json';const r=await Drive.write(x?.id,{name,...(x?{}:{parents:[await dir()],appProperties:{app:'definidraft',kind:'project',pid:L.id}})},{app:'copione',v:1,projects:[L]});F[L.id]={rev:r.md5Checksum,updated:L.updated};this.save()};
+  const get=async x=>{const d=await Drive.read(x.id);const P=fixProject((d.projects||[])[0]||{});if(P.id!==x.appProperties.pid)throw new Error('File non riconosciuto su Drive');delete P.share;delete P.noSync;return P};
+  const done=(id,x,P)=>{F[id]={rev:x.md5Checksum,updated:P.updated};this.save()};
+  for(const id of new Set([...by.keys(),...R.keys()])){let L=by.get(id);const x=R.get(id),f=F[id];
+   try{
+    if(L?.share){const sp=await mkSpace(L.share);if(x&&this.fs('s:'+sp.sid).x){await Drive.trash(x.id);delete F[id];this.save()}continue}
+    if(L?.noSync){if(!x)continue;L=undefined}
+    if(L&&!x){if(f&&(L.deleted||!wiped)){if(cur&&cur.id===id)continue;delete F[id];if(L.deleted)await DB.del(id);else await DB.put({...L,deleted:Date.now(),noSync:true});this.changed=true;this.save()}else await put(L);continue}
+    if(!L){const P=await get(x);if(await this.apply(P))done(id,x,P);continue}
+    const mine=!f||L.updated>f.updated,theirs=!f||f.rev!==x.md5Checksum;
+    if(theirs&&!mine){const P=await get(x);if(await this.apply(P,L))done(id,x,P)}
+    else if(mine&&!theirs)await put(L,x);
+    else if(mine&&theirs){const P=await get(x);const w=await this.merge(P,L);if(w==='same'||w==='theirs')done(id,x,P);else if(w==='mine')await put(L,x)}
+   }catch(e){if(e instanceof NeedLogin||e instanceof TypeError)throw e;this.err=this.err||e.message}}},
+ async run(quiet=true,only=''){if(!this.linked()&&!this.codes().length)return;if(!navigator.onLine){if(!quiet)toast('Sei offline: riprovo appena torna la rete');return}if(this.busy){this.again=true;return}
+  this.busy=true;this.err='';this.changed=this.curNew=false;this.badge();let missing=[];
+  try{if(cur){touch();await DB.put(cur)}
+   let drv=null,drvErr=null;if(this.linked()&&!only)try{drv=await this.syncDrive()}catch(e){drvErr=e}
+   let all=await DB.all();
+   for(const p of all)if(p.share&&this.st.sh?.[p.share]?.x&&!(cur&&cur.id===p.id)){await DB.del(p.id);this.changed=true}
+   all=all.filter(p=>!(p.share&&this.st.sh?.[p.share]?.x));
+   if(this.cfg.shares)for(const p of all)if(p.share&&!this.st.sh?.[p.share])this.mark(p.share);
+   for(const c of this.codes()){if(only&&c!==only)continue;const L=all.find(p=>p.share===c);const f=this.fs('s:'+(await mkSpace(c)).sid).x;
+    // i progetti condivisi non aperti si controllano di rado, per non consumare il piano gratuito
+    if(quiet&&L&&f&&L.updated<=f.updated&&cur?.share!==c&&Date.now()-(this.seen[c]||0)<5*60e3)continue;
+    try{if(await this.syncShare(c,all)==='missing')missing.push(c);this.seen[c]=Date.now()}catch(e){if(e instanceof TypeError)throw e;this.err=this.err||e.message}}
+   if(drv)await this.syncMine(drv,await DB.all());if(drvErr)throw drvErr;
+   this.last=Date.now();if(!this.err&&!only)this.st.lastOk=this.last;this.save();
+  }catch(e){console.warn(e);this.err=e instanceof TypeError?'Connessione assente o instabile':e.message||String(e);this.last=Date.now()}
   finally{this.busy=false;this.badge()}
-  if(changed&&(view==='home'||view==='trash'||(view==='project'&&tab!=='script')))render();
-  else if(changed&&view==='project'&&tab==='script'&&ed){const id=curBlock()?.dataset.id,off=id?caretOff(curBlock()):0;ed.innerHTML=cur.blocks.map(blockHTML).join('');const el=id&&ed.querySelector(`[data-id="${id}"]`);if(el&&document.activeElement===ed)focusBlock(el,off)}
-  if(!quiet&&!this.err)toast('Sincronizzato');
-  if(this.again){this.again=false;setTimeout(()=>this.run(),300)}
-  return !this.err},
- badge(){const b=$('#syncB');if(!b)return;b.hidden=!this.ready();const st=$('#syncS');const ok=this.on()&&!this.err;
-  b.title=!this.on()?'Sincronizzazione non attiva: tocca per creare o collegare il tuo spazio':this.busy?'Sincronizzazione…':this.err?'Errore: '+this.err:'Sincronizzazione attiva · '+(this.st.lastOk?fmtDate(this.st.lastOk):'');
-  if(st){st.className='sbadge '+(this.busy&&this.on()?'busy':ok?'ok':'no');st.textContent=this.busy&&this.on()?'…':ok?'✓':'✕'}b.style.color='var(--ink)'},
+  if(this.changed&&(view==='home'||view==='trash'))render();
+  else if(this.curNew&&view==='project'){if(tab!=='script')render();else if(cur.type==='free'){if(fed){fed.innerHTML=sanitize(cur.html)||'<p><br></p>';fedBase=sanitize(fed.innerHTML)}}
+   else if(ed){const id=curBlock()?.dataset.id,off=id?caretOff(curBlock()):0;ed.innerHTML=cur.blocks.map(blockHTML).join('');const el=id&&ed.querySelector(`[data-id="${id}"]`);if(el&&document.activeElement===ed)focusBlock(el,off)}}
+  if(!quiet)toast(this.err||'Sincronizzato');
+  if(this.again){this.again=false;setTimeout(()=>this.run(true,only),1500)}
+  this.missing=missing;return !this.err},
+ badge(){const b=$('#syncB');if(!b)return;b.hidden=!this.ready();const st=$('#syncS');const on=this.linked(),ok=on&&!this.err&&!!this.st.session;
+  b.title=!on?'Google Drive non collegato: tocca per collegarlo':this.busy?'Sincronizzazione…':this.err||!this.st.session?'Errore: '+(this.err||'ricollega Google Drive'):'Salvato su Google Drive · '+(this.st.lastOk?fmtDate(this.st.lastOk):'');
+  if(st){st.className='sbadge '+(this.busy&&on?'busy':ok?'ok':'no');st.textContent=this.busy&&on?'…':ok?'✓':'✕'}b.style.color='var(--ink)'}
 };
 Sync.schedule=debounce(()=>Sync.run(),8000);
 window.addEventListener('online',()=>Sync.run());
+// il collegamento può concludersi in un'altra finestra: rileggilo
+window.addEventListener('storage',e=>{if(e.key==='cp_drive'&&e.newValue&&!Sync.busy){try{Sync.st=JSON.parse(e.newValue)}catch(x){}Sync.badge()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Sync.run();else if(Date.now()-Sync.last>30e3)Sync.run()});
-setInterval(()=>{if(document.hidden)return;if(view==='project'&&cur?.share){if(Date.now()-Sync.last>20e3)Sync.run()}else if(view!=='project'&&Date.now()-Sync.last>60e3)Sync.run()},10e3);
+setInterval(()=>{if(document.hidden)return;const ago=Date.now()-Sync.last;if(view==='project'&&cur?.share){if(ago>(Date.now()-Math.max(Sync.moved,cur.updated||0)<2*60e3?20e3:60e3))Sync.run(true,cur.share)}else if(view!=='project'&&ago>60e3)Sync.run()},10e3);
+
+/* --- recupero dal vecchio spazio online su Firebase (solo lettura; da togliere a passaggio finito) --- */
+const Legacy={
+ db:'https://sito-copioni-default-rtdb.europe-west1.firebasedatabase.app',
+ async read(sp,path){const r=await fetch(`${this.db}/spaces/${sp.sid}/${path}.json`,{cache:'no-store'});if(!r.ok)throw new Error('Vecchio spazio non raggiungibile');return r.json()},
+ async projects(sp){const m=await this.read(sp,'m')||{};const out=[];for(const id of Object.keys(m)){const d=await this.read(sp,'p/'+id);if(d)out.push(fixProject(await openFrom(sp,d.d,d.z)))}return out},
+ async share(sp){return(await this.projects(sp))[0]||null},
+ async import(code){code=normCode(code);if(code.length!==20)throw new Error('Codice non valido: servono 20 caratteri');const sp=await mkSpace(code);const ps=await this.projects(sp);const s=await this.read(sp,'s')||{};let n=0,k=0;
+  for(const p of ps){delete p.share;const ex=await DB.get(p.id);if(ex&&(ex.share||ex.updated>=p.updated))continue;if(ex)await Sync.backup(ex);await DB.put(p);n++}
+  for(const v of Object.values(s)){if(v.x)continue;const c=await openFrom(sp,v.d,v.z);if(!Sync.st.sh?.[c]){Sync.mark(c);k++}}
+  return{n,k,tot:ps.length}}
+};
+async function legacyPanel(code=''){const c=await modal('Recupera dal vecchio codice',`<p class="small" style="margin-top:0">Inserisci il codice di 20 caratteri che usavi prima. I copioni vengono copiati qui; il vecchio spazio non viene toccato.</p><input class="i" id="lc" value="${esc(code)}" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" autocapitalize="characters" spellcheck="false">`,[{label:'Annulla',value:null},{label:'Recupera',cls:'pri',value:m=>$('#lc',m).value}]);
+ if(!c)return;toast('Recupero in corso…');try{const r=await Legacy.import(c);if(!r.tot&&!r.k)return toast('Nessun copione trovato con questo codice');go('home');toast(`Recuperati ${r.n} copioni${r.k?' e '+r.k+' condivisi':''}`);Sync.run()}catch(e){toast(e.message)}}
 let qrLib=null;
 function loadQR(){return qrLib||(qrLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='qrcode.js';sc.onload=()=>res(window.qrcode);sc.onerror=()=>{qrLib=null;rej()};document.head.appendChild(sc)}))}
-const spaceLink=()=>location.origin+location.pathname+'#k='+Sync.st.code;
-async function spacePanel(){
- if(!Sync.ready())return modal('Spazio online non attivo',`<p class="small">Il database online non è ancora configurato su questo sito. Per ora i copioni restano solo su questo dispositivo.</p>`,[{label:'Chiudi',cls:'pri'}]);
- if(!Sync.on()){const r=await modal('Il tuo spazio online',`<p class="small">Crea uno spazio: riceverai un <b>codice segreto</b> che contiene i tuoi copioni. Nessuna registrazione. Chi conosce il codice (o il QR) vede e modifica gli stessi copioni.</p><p class="small">Hai già un codice? Inseriscilo per collegare questo dispositivo.</p><input class="i" id="lc" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" autocapitalize="characters" spellcheck="false">`,
-  [{label:'Annulla',value:null},{label:'Collega',value:m=>({link:$('#lc',m).value})},{label:'Crea nuovo spazio',cls:'pri',value:{create:1}}]);
-  if(!r)return;if(r.create){Sync.st={code:newCode(),files:{},pendingDel:[]};Sync.key=Sync.sid=null;Sync.save();await Sync.run(false);return spacePanel()}
-  if(r.link){try{await linkFlow(r.link)}catch(e){toast(e.message)}return}return}
- const code=Sync.st.code;let qr='';try{const q=(await loadQR())(0,'M');q.addData(spaceLink());q.make();qr=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){qr='<p class="small muted">QR non disponibile offline.</p>'}
- const r=await modal('Il tuo spazio online',`<p class="small" style="margin-top:0">Inquadra il QR con la fotocamera di un altro dispositivo, oppure inserisci lì il codice. <b>Conservalo</b>: senza codice i copioni online non si recuperano.</p>
- <div style="background:#fff;border-radius:12px;padding:8px;max-width:240px;margin:8px auto">${qr}</div>
- <p style="font-family:'Courier Prime',monospace;font-size:19px;text-align:center;letter-spacing:.5px;user-select:all">${esc(fmtCode(code))}</p>
- <p class="small muted" style="text-align:center">${Sync.err?'Errore: '+esc(Sync.err):'Ultima sincronizzazione: '+(Sync.st.lastOk?fmtDate(Sync.st.lastOk):'mai')}</p>`,
-  [{label:'Scollega dispositivo',value:'off'},{label:'Copia link',value:'copy'},{label:'Sincronizza ora',value:'sync'},{label:'Chiudi',cls:'pri',value:null}]);
- if(r==='copy'){try{await navigator.clipboard.writeText(spaceLink());toast('Link copiato')}catch(e){toast(spaceLink())}}
- if(r==='sync'){await Sync.run(false)}
- if(r==='off'&&await confirmBox('Scollegare questo dispositivo?','I copioni restano su questo dispositivo e nello spazio online, ma qui non si sincronizzano più.','Scollega')){Sync.unlink();render()}
-}
-async function linkFlow(code){code=normCode(code);if(code.length!==20)throw new Error('Codice non valido: servono 20 caratteri');if(code===Sync.st.code)return toast('Già collegato a questo spazio');
- const local=(await DB.all()).length;let merge=true;
- if(local){const r=await modal('Collegare questo dispositivo?',`<p class="small">Su questo dispositivo ci sono già ${local} progett${local===1?'o':'i'}.</p>`,[{label:'Annulla',value:null},{label:'Usa solo lo spazio',value:'replace'},{label:'Unisci i progetti',cls:'pri',value:'merge'}]);if(!r)return;merge=r==='merge'}
- const ok=await Sync.link(code,{merge});cur=null;go('home');if(ok)toast('Dispositivo collegato')}
+async function spacePanel(){const lk=Sync.linked(),need=lk&&!Sync.st.session;
+ const r=await modal('Salvataggio online',lk?`<p class="small" style="margin-top:0">${need?'Il collegamento con Google è scaduto. I copioni sono al sicuro su questo dispositivo: ricollegati per riprendere a salvarli online.':'I tuoi copioni sono nella cartella <b>DefiniDraft</b> del tuo Google Drive.'}</p><p class="small"><b>${esc(Sync.st.account.email||'')}</b></p><p class="small muted">${Sync.err?'Errore: '+esc(Sync.err):'Ultimo salvataggio: '+(Sync.st.lastOk?fmtDate(Sync.st.lastOk):'mai')}</p><p class="small muted">Per ritrovarli su un altro dispositivo apri DefiniDraft lì e collega lo stesso account Google.</p>`
+  :`<p class="small" style="margin-top:0">${Sync.cfg.clientId?'Collega il tuo Google Drive: i copioni si salvano in una cartella <b>DefiniDraft</b> e li ritrovi su tutti i tuoi dispositivi.</p><p class="small muted">DefiniDraft vede solo i file che crea lui, non il resto del tuo Drive. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>':'Google Drive non è ancora configurato su questo sito: i copioni restano su questo dispositivo.'}</p>`,
+  [{label:'Vecchio codice',value:'old'},...(lk?[{label:'Scollega',value:'off'}]:[]),{label:'Chiudi',value:null},...(need||!lk&&Sync.cfg.clientId?[{label:need?'Ricollega':'Collega Google Drive',cls:'pri',value:'in'}]:lk?[{label:'Salva ora',cls:'pri',value:'sync'}]:[])]);
+ if(r==='in')return driveLogin();if(r==='sync')return Sync.run(false);if(r==='old')return legacyPanel();
+ if(r==='off'&&await confirmBox('Scollegare questo dispositivo?','I copioni restano su questo dispositivo e su Google Drive, ma qui non si salvano più online.','Scollega')){Sync.st.session='';delete Sync.st.account;Drive.tok='';Sync.err='';Sync.save();render()}}
 
 /* ---------- stato ---------- */
 let projects=[],cur=null,view='home',tab='script',subId=null;
-const saveNow=async()=>{if(!cur)return;cur.updated=Date.now();await DB.put(cur);autoBackup();Sync.schedule()};
+const saveNow=async()=>{if(!cur)return;const u=cur.updated;touch();const p=cur;await DB.put(p);if(p.updated!==u){autoBackup();Sync.schedule()}};
 const save=debounce(saveNow,700);
 let lastBk={};
 async function autoBackup(force){if(!cur)return;const t=Date.now();if(!force&&lastBk[cur.id]&&t-lastBk[cur.id]<10*60e3)return;
@@ -556,12 +623,12 @@ async function renderHome(){await loadProjects();const list=projects.filter(p=>!
   p.share?{label:'Esci dalla condivisione',dan:1,fn:async()=>{if(!await confirmBox('Uscire dalla condivisione?','Il progetto sparisce dai tuoi dispositivi. Gli altri collaboratori continuano ad averlo. Se vuoi tenerne una copia, prima usa Duplica.','Esci'))return;await DB.del(p.id);Sync.remove(p);render()}}
   :{label:'Sposta nel cestino',dan:1,fn:async()=>{p.deleted=p.updated=Date.now();await DB.put(p);Sync.schedule();toast('Spostato nel cestino');render()}}])});
 }
-async function openProject(id){const p=await DB.get(id);if(!p)return;cur=fixProject(p);view='project';tab='script';undoS=[];redoS=[];render()}
+async function openProject(id){const p=await DB.get(id);if(!p)return;cur=fixProject(p);curSig=sig(cur);view='project';tab='script';undoS=[];redoS=[];render()}
 async function renderTrash(){await loadProjects();const list=projects.filter(p=>p.deleted);
  app.innerHTML=`<header class="top"><button class="ib" id="bk">${ic('back')}</button><h1>Cestino</h1>${list.length?'<button class="btn dan" id="empt">Svuota</button>':''}</header><main><div class="wrap">
  ${list.length?list.map(p=>`<div class="card row" style="margin-bottom:8px"><div class="grow"><b>${esc(p.title)}</b><div class="muted small">Eliminato ${fmtDate(p.deleted)}</div></div><button class="btn" data-r="${p.id}">Ripristina</button><button class="btn dan" data-d="${p.id}">Elimina</button></div>`).join(''):'<div class="empty">Il cestino è vuoto.</div>'}</div></main>`;
  $('#bk').onclick=()=>go('home');
- $$('[data-r]').forEach(b=>b.onclick=async()=>{const p=projects.find(x=>x.id===b.dataset.r);p.deleted=false;p.updated=Date.now();await DB.put(p);Sync.schedule();render()});
+ $$('[data-r]').forEach(b=>b.onclick=async()=>{const p=projects.find(x=>x.id===b.dataset.r);p.deleted=false;delete p.noSync;p.updated=Date.now();await DB.put(p);Sync.schedule();render()});
  $$('[data-d]').forEach(b=>b.onclick=async()=>{if(await confirmBox('Eliminare definitivamente?','Il progetto e i suoi backup verranno cancellati per sempre.','Elimina')){const pp=projects.find(x=>x.id===b.dataset.d);await DB.del(b.dataset.d);Sync.remove(pp);render()}});
  const e=$('#empt');if(e)e.onclick=async()=>{if(await confirmBox('Svuotare il cestino?','Tutti i progetti nel cestino verranno cancellati per sempre.','Svuota')){for(const p of list){await DB.del(p.id);Sync.remove(p)}render()}};
 }
@@ -577,7 +644,7 @@ function renderSettings(){
  <label class="row f"><input type="checkbox" id="sTitle"> Frontespizio nel PDF</label>
  <label class="row f"><input type="checkbox" id="sNotes"> Includi le note nel PDF</label>
  </div>
- <h3>Spazio online</h3><div class="card"><p class="small muted" style="margin-top:0">I copioni si salvano online, cifrati con il tuo codice segreto, e si sincronizzano su tutti i dispositivi collegati con lo stesso codice o QR. Nessuna registrazione.</p><button class="btn pri" id="gSpace">Il tuo spazio e codice</button></div>
+ <h3>Salvataggio online</h3><div class="card"><p class="small muted" style="margin-top:0">I copioni si salvano nel tuo Google Drive, nella cartella DefiniDraft, e li ritrovi su ogni dispositivo collegato allo stesso account. I progetti condivisi con un link sono conservati cifrati. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p><button class="btn pri" id="gSpace">Google Drive</button></div>
  <h3>Dati</h3><div class="card"><p class="small muted" style="margin-top:0">Tutto è salvato nel browser di questo dispositivo. Puoi sempre esportare un backup completo come copia di sicurezza.</p>
  <div class="row"><button class="btn" id="sExp">Esporta backup completo</button><button class="btn" id="sImp">Importa backup</button></div><p class="small muted" id="sQuota"></p></div>
  </div></main>`;
@@ -602,7 +669,7 @@ function tabsFor(p){const k=KI(p);const T=Object.fromEntries(TABS);T.script=k.te
 function renderProject(){if(!KI(cur).tabs.includes(tab))tab='script';
  app.innerHTML=`<header class="top"><button class="ib" id="bk" title="Progetti">${ic('back')}</button><h1 id="ptitle">${esc(cur.title)}</h1><span id="hx" class="row" style="gap:0"></span><button class="ib" id="pMenu" title="Opzioni progetto">${ic('dots')}</button></header>
  <nav class="tabs">${tabsFor(cur).map(([k,l])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</nav><main id="main"></main>`;
- $('#bk').onclick=()=>{if(subId){subId=null;return render()}if(tab==='script'&&$('#ed'))syncFromDOM();const sv=saveNow();cur=null;go('home');sv.then(()=>Sync.run())};
+ $('#bk').onclick=()=>{if(subId){subId=null;return render()}const sv=saveNow();cur=null;go('home');sv.then(()=>Sync.run())};
  $('#ptitle').onclick=async()=>{const t=await ask('Titolo del progetto',cur.title);if(t){if(!cur.tp.title||cur.tp.title===cur.title)cur.tp.title=t;cur.title=t;save();$('#ptitle').textContent=t}};
  $$('[data-tab]').forEach(b=>b.onclick=()=>{if(tab==='script'&&$('#ed'))syncFromDOM();tab=b.dataset.tab;subId=null;save();render()});
  const v={script:viewScript,outline:viewOutline,story:viewStory,chars:viewChars,locs:viewLocs,title:viewTitle,stats:viewStats,report:viewReport,export:viewExport,toc:viewToc,footer:viewFooter}[tab];v($('#main'));
@@ -930,10 +997,10 @@ async function viewExport(main){$('#hx').innerHTML='';const bs=(await DB.backups
 /* ---------- condivisione di un progetto ---------- */
 const shareLink=code=>location.origin+location.pathname+'#s='+code;
 async function qrSVG(text){try{const q=(await loadQR())(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){return'<p class="small muted">QR non disponibile offline.</p>'}}
-async function sharePanel(){if(!Sync.ready())return toast('Spazio online non disponibile');
+async function sharePanel(){if(!Sync.cfg.shares)return toast('Spazio online non disponibile');
  if(tab==='script'&&$('#ed'))syncFromDOM();
- if(!cur.share){const ok=await modal('Condividi progetto',`<p class="small" style="margin-top:0">Verrà creato un link segreto per <b>${esc(cur.title)}</b>. Chi lo apre può leggere e modificare questo progetto, senza registrarsi; gli altri tuoi copioni restano privati.</p><p class="small muted">Le modifiche si sincronizzano ogni pochi secondi. Se due persone modificano nello stesso momento vince la versione più recente, e l'altra finisce nei backup del progetto.</p>`,[{label:'Annulla',value:false},{label:'Crea link',cls:'pri',value:true}]);
-  if(!ok)return;cur.share=newCode();const sh=new Set(Sync.st.shares||[]);sh.add(cur.share);Sync.st.shares=[...sh];Sync.save();await saveNow();await Sync.run(false)}
+ if(!cur.share){const ok=await modal('Condividi progetto',`<p class="small" style="margin-top:0">Verrà creato un link segreto per <b>${esc(cur.title)}</b>. Chi lo apre può leggere e modificare questo progetto, senza registrarsi; gli altri tuoi copioni restano privati.</p><p class="small muted">Le modifiche si sincronizzano ogni pochi secondi. Se due persone modificano nello stesso momento vince la versione più recente, e l'altra finisce nei backup del progetto. Foto, logo e frontespizio importato restano solo su questo dispositivo.</p>`,[{label:'Annulla',value:false},{label:'Crea link',cls:'pri',value:true}]);
+  if(!ok)return;const c=newCode();Sync.mark(c);cur.share=c;await saveNow();await Sync.run(false);if(!cur)return}
  const link=shareLink(cur.share);const qr=await qrSVG(link);
  const r=await modal('Progetto condiviso',`<p class="small" style="margin-top:0">Manda questo link a chi vuoi far collaborare. Chiunque abbia il link può modificare il progetto.</p>
  <div style="background:#fff;border-radius:12px;padding:8px;max-width:220px;margin:8px auto">${qr}</div>
@@ -943,12 +1010,11 @@ async function sharePanel(){if(!Sync.ready())return toast('Spazio online non dis
  if(r==='send'){try{await navigator.share({title:cur.title,text:`Collabora al copione «${cur.title}»`,url:link})}catch(e){}}
  if(r==='leave'){const k=await modal('Esci dalla condivisione',`<p class="small">Gli altri collaboratori continuano ad avere il progetto. Su questo dispositivo puoi tenerne una copia privata.</p>`,[{label:'Annulla',value:null},{label:'Elimina da qui',value:'del'},{label:'Tieni una copia',cls:'pri',value:'copy'}]);
   if(!k)return;const old=cur;if(k==='copy'){const c=JSON.parse(JSON.stringify(old));c.id=uid();delete c.share;c.updated=Date.now();await DB.put(c)}
-  await DB.del(old.id);Sync.leave(old.share);cur=null;go('home');Sync.run();toast(k==='copy'?'Copia privata creata':'Rimosso')}}
+  await DB.del(old.id);Sync.mark(old.share,true);cur=null;go('home');Sync.run();toast(k==='copy'?'Copia privata creata':'Rimosso')}}
 async function joinShare(code){code=normCode(code);if(code.length!==20)return toast('Link non valido');
  const ex=(await DB.all()).find(p=>p.share===code);if(ex)return openProject(ex.id);
- Sync.st.gone=(Sync.st.gone||[]).filter(c=>c!==code);const sh=new Set(Sync.st.shares||[]);sh.add(code);Sync.st.shares=[...sh];Sync.save();
- toast('Apro il progetto condiviso…');await Sync.run(false);const p=(await DB.all()).find(p=>p.share===code);
- if(p){openProject(p.id)}else{toast('Progetto non trovato: il link potrebbe non essere più valido');Sync.leave(code)}}
+ Sync.mark(code);toast('Apro il progetto condiviso…');while(Sync.busy)await new Promise(r=>setTimeout(r,200));await Sync.run(true,code);const p=(await DB.all()).find(p=>p.share===code);
+ if(p){openProject(p.id)}else{const gone=(Sync.missing||[]).includes(code);if(gone){delete Sync.st.sh[code];Sync.save()}toast(gone?'Progetto non trovato: il link potrebbe non essere più valido':'Non riesco ad aprirlo ora: riprovo appena possibile')}}
 
 /* ---------- filigrana ---------- */
 async function wmPanel(){const w=cur.wm||{};const r=await modal('Filigrana nel PDF',`<label class="row f"><input type="checkbox" id="wOn" ${w.on?'checked':''}> Mostra la filigrana su tutte le pagine</label>
@@ -1008,7 +1074,7 @@ function sanitize(html){const d=new DOMParser().parseFromString('<div id="r">'+(
   if(['P','H1','H2','H3','LI','BLOCKQUOTE'].includes(el.tagName)&&!el.textContent&&!el.querySelector('br,hr'))el.appendChild(d.createElement('br'));
   const al=el.style?.textAlign;[...el.attributes].forEach(a=>el.removeAttribute(a.name));if(al&&/^(left|center|right|justify)$/.test(al))el.style.textAlign=al}};
  walk(root);return root.innerHTML}
-let fed=null;
+let fed=null,fedBase='';
 function viewFree(main){$('#hx').innerHTML='';const f=FONTS[cur.font]||FONTS.serif;
  main.innerHTML=`<div class="edwrap"><div class="paper fdoc" id="fed" contenteditable="true" spellcheck="true" style="font-family:${f[1]}"></div></div>
  <div class="tb"><div class="types" id="ftb">
@@ -1019,9 +1085,9 @@ function viewFree(main){$('#hx').innerHTML='';const f=FONTS[cur.font]||FONTS.ser
   <span class="sep"></span><button data-c="insertHorizontalRule" title="Linea">―</button><button data-c="removeFormat" title="Togli formattazione">Tx</button>
   <span class="sep"></span><select id="fFont" class="fsel">${Object.entries(FONTS).map(([k,v])=>`<option value="${k}" ${k===(cur.font||'serif')?'selected':''}>${v[0]}</option>`).join('')}</select>
   <span class="sep"></span><button data-c="undo">Annulla</button><button data-c="redo">Ripeti</button></div></div>`;
- fed=$('#fed');fed.innerHTML=sanitize(cur.html)||'<p><br></p>';
+ fed=$('#fed');fed.innerHTML=sanitize(cur.html)||'<p><br></p>';fedBase=sanitize(fed.innerHTML);
  try{document.execCommand('defaultParagraphSeparator',false,'p');document.execCommand('styleWithCSS',false,false)}catch(e){}
- const store=debounce(()=>{cur.html=sanitize(fed.innerHTML);save()},500);
+ const store=debounce(()=>{if(cur&&document.contains(fed)){flush();save()}},500);
  fed.addEventListener('input',()=>{if(!fed.innerHTML.trim())fed.innerHTML='<p><br></p>';store()});
  fed.addEventListener('paste',e=>{const h=e.clipboardData.getData('text/html');if(h){e.preventDefault();document.execCommand('insertHTML',false,sanitize(h))}});
  $$('#ftb button').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>{fed.focus();document.execCommand(b.dataset.c,false,null);store();upd()}});
@@ -1347,8 +1413,9 @@ async function importFile(){const f=await pickFile('.fountain,.spmd,.txt,.fdx,.j
  catch(e){console.error(e);toast('File non valido')}}
 
 /* ---------- avvio ---------- */
-(async()=>{await DB.open();
- const hs=location.hash.match(/^#s=([\w-]+)/);const hk=location.hash.match(/^#k=([\w-]+)/);if(hs){history.replaceState(null,'',location.pathname);render();if(Sync.ready())await joinShare(hs[1])}else if(hk){history.replaceState(null,'',location.pathname);render();if(Sync.ready())try{await linkFlow(hk[1])}catch(e){toast(e.message)}}else{render();Sync.run()}
+(async()=>{await DB.open();render();await Sync.init();Sync.badge();
+ const hs=location.hash.match(/^#s=([\w-]+)/),hk=location.hash.match(/^#k=([\w-]+)/);if(hs||hk)history.replaceState(null,'',location.pathname);
+ if(await driveReturn())Sync.badge();else if(hs&&Sync.cfg.shares)await joinShare(hs[1]);else if(hk)legacyPanel(hk[1]);else Sync.run();
  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 window.__cp={get cur(){return cur},parseFountain,toFountain,toFDX,parseFDX,pages,scriptCharacters};

@@ -10,6 +10,11 @@ App web installabile (PWA) per scrivere sceneggiature, per uso personale. Funzio
 - Frontespizio, statistiche, cerca e sostituisci, annulla/ripeti
 - Esporta PDF, Fountain, Final Draft (.fdx), testo; importa Fountain, FDX, backup JSON
 - Backup automatici e cestino
-- Spazio online senza registrazione: un codice segreto (o QR) collega i dispositivi; i copioni sono cifrati nel browser prima di essere salvati su Firebase Realtime Database (regole in `database.rules.json`)
+- Copioni personali salvati nel Google Drive di chi scrive (permesso `drive.file`); progetti condivisi con link, cifrati nel browser e conservati su Cloudflare D1
 
-Pubblicazione: Settings → Pages → Deploy from a branch → `main` / root.
+## Pubblicazione su Cloudflare Pages
+
+- Nessun build: comando `exit 0`, cartella di output `/`. Il server è in `functions/api`.
+- Database D1 collegato con il nome `DB` (la tabella si crea da sola; quando si avvicina a 500 MB aggiungere `DB2`, poi `DB3`...).
+- Variabile `GOOGLE_CLIENT_ID`; segreti `GOOGLE_CLIENT_SECRET` e `SEAL_KEY` (almeno 32 caratteri casuali).
+- Credenziali Google: tipo Applicazione web, URI di reindirizzamento `https://INDIRIZZO/` con la barra finale, API Google Drive attiva, app in produzione.

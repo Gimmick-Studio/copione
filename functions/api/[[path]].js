@@ -1,0 +1,93 @@
+// DefiniDraft: server su Cloudflare Pages Functions, stesso indirizzo del sito.
+//  - rinnova il permesso di Google Drive senza conservarlo (torna al browser cifrato con SEAL_KEY)
+//  - conserva i soli progetti condivisi con link, gia' cifrati dal browser, nel database D1
+// Variabili: GOOGLE_CLIENT_ID. Segreti: GOOGLE_CLIENT_SECRET, SEAL_KEY. Database D1: DB (poi DB2, DB3... quando si riempie).
+const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const MAX = 1500000; // una riga D1 arriva a 2 MB
+const te = new TextEncoder(), td = new TextDecoder();
+const b64 = u => btoa(String.fromCharCode(...u));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+const bad = () => json({ error: 'richiesta_non_valida' }, 400);
+
+async function sealKey(env) {
+  if (!env.SEAL_KEY || env.SEAL_KEY.length < 32) throw new Error('SEAL_KEY mancante o troppo corta (minimo 32 caratteri)');
+  return crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', te.encode(env.SEAL_KEY)), 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+async function seal(env, text) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await sealKey(env), te.encode(text)));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return b64(out);
+}
+async function unseal(env, s) {
+  const k = await sealKey(env);
+  try { const u = unb64(s); return td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, k, u.slice(12))); } catch { return null; }
+}
+const google = (env, path, body) => fetch((env.OAUTH_BASE || 'https://oauth2.googleapis.com') + '/' + path, {
+  method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body) });
+
+async function auth(req, env, path, origin) {
+  let b; try { b = await req.json(); } catch { return bad(); }
+  const app = { client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET };
+  if (path === 'token' && typeof b?.code === 'string' && typeof b.verifier === 'string') {
+    const r = await google(env, 'token', { ...app, code: b.code, code_verifier: b.verifier, grant_type: 'authorization_code', redirect_uri: origin + '/' });
+    const d = await r.json();
+    if (!r.ok) { console.error('Google:', d.error, d.error_description); return json({ error: 'accesso_rifiutato' }, r.status >= 500 ? 502 : 401); }
+    if (!(d.scope || '').split(' ').includes(SCOPE)) return json({ error: 'permesso_drive_mancante' }, 403);
+    if (!d.refresh_token) return json({ error: 'accesso_rifiutato' }, 401);
+    return json({ access_token: d.access_token, expires_in: d.expires_in, session: await seal(env, d.refresh_token) });
+  }
+  if (path === 'refresh' && typeof b?.session === 'string') {
+    const rt = await unseal(env, b.session);
+    if (!rt) return json({ error: 'sessione_scaduta' }, 401);
+    const r = await google(env, 'token', { ...app, refresh_token: rt, grant_type: 'refresh_token' });
+    const d = await r.json();
+    // solo invalid_grant vuol dire "ricollegati": il resto e' passeggero
+    if (!r.ok) return d.error === 'invalid_grant' ? json({ error: 'sessione_scaduta' }, 401) : json({ error: 'google_non_disponibile' }, 502);
+    return json({ access_token: d.access_token, expires_in: d.expires_in });
+  }
+  return bad();
+}
+
+const TABLE = 'CREATE TABLE IF NOT EXISTS shares (sid TEXT PRIMARY KEY, rev TEXT NOT NULL, z INTEGER NOT NULL, d TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID';
+async function share(req, env, sid, q) {
+  const dbs = [env.DB, env.DB2, env.DB3, env.DB4, env.DB5, env.DB6, env.DB7, env.DB8, env.DB9, env.DB10].filter(Boolean);
+  if (!dbs.length) return json({ error: 'database_non_configurato' }, 503);
+  // la tabella si crea da sola al primo uso
+  const run = async (db, f) => { try { return await f(db); } catch (e) { if (!/no such table/i.test(String(e))) throw e; await db.prepare(TABLE).run(); return f(db); } };
+  let home = null, rev = null;
+  for (const db of dbs) { const r = await run(db, x => x.prepare('SELECT rev FROM shares WHERE sid=?').bind(sid).first()); if (r) { home = db; rev = r.rev; break; } }
+  if (req.method === 'GET') {
+    if (!home) return json({ error: 'non_trovato' }, 404);
+    if (q.get('rev') === rev) return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+    const r = await home.prepare('SELECT rev,z,d FROM shares WHERE sid=?').bind(sid).first();
+    return new Response(r.d, { headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store', 'X-Rev': r.rev, 'X-Z': String(r.z) } });
+  }
+  if (req.method === 'PUT') {
+    if (Number(req.headers.get('Content-Length')) > MAX) return json({ error: 'troppo_grande' }, 413);
+    const d = await req.text(), base = q.get('base'), z = q.get('z') === '1' ? 1 : 0, nr = crypto.randomUUID();
+    if (d.length > MAX) return json({ error: 'troppo_grande' }, 413);
+    if (d.length < 20 || !/^[A-Za-z0-9+/=]+$/.test(d)) return bad();
+    // scrive solo se nessun altro ha salvato nel frattempo
+    const res = base
+      ? home && await home.prepare('UPDATE shares SET rev=?,z=?,d=?,at=? WHERE sid=? AND rev=?').bind(nr, z, d, Date.now(), sid, base).run()
+      : !home && await dbs[dbs.length - 1].prepare('INSERT INTO shares (sid,rev,z,d,at) VALUES (?,?,?,?,?) ON CONFLICT(sid) DO NOTHING').bind(sid, nr, z, d, Date.now()).run();
+    if (!res || !res.meta.changes) return json({ error: home ? 'conflitto' : 'non_trovato' }, home || !base ? 409 : 404);
+    return json({ rev: nr });
+  }
+  return bad();
+}
+
+export async function onRequest({ request: req, env }) {
+  const u = new URL(req.url), path = u.pathname.replace(/^\/api\//, '');
+  try {
+    // solo il sito stesso puo' usare il server
+    const o = req.headers.get('Origin'), s = req.headers.get('Sec-Fetch-Site');
+    if ((o && o !== u.origin) || (s && s !== 'same-origin') || (req.method !== 'GET' && !o)) return json({ error: 'origine_non_ammessa' }, 403);
+    if (path === 'config' && req.method === 'GET') return json({ clientId: env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.SEAL_KEY ? env.GOOGLE_CLIENT_ID : '', shares: !!env.DB });
+    const m = path.match(/^share\/([0-9a-f]{64})$/);
+    if (m) return await share(req, env, m[1], u.searchParams);
+    if (req.method === 'POST' && ['token', 'refresh'].includes(path)) return await auth(req, env, path, u.origin);
+    return bad();
+  } catch (e) { console.error(e); return json({ error: 'errore_server' }, 500); }
+}
