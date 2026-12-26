@@ -10,7 +10,7 @@ App web installabile (PWA) per scrivere sceneggiature, per uso personale. Funzio
 - Frontespizio, statistiche, cerca e sostituisci, annulla/ripeti
 - Esporta PDF, Fountain, Final Draft (.fdx), testo; importa Fountain, FDX, backup JSON
 - Backup automatici e cestino
-- Copioni personali salvati nel Google Drive di chi scrive (permesso `drive.file`); progetti condivisi con link, cifrati nel browser e conservati su Cloudflare D1
+- Copioni personali salvati nel Google Drive di chi scrive (permesso `drive.file`); progetti condivisi con link, cifrati nel browser e conservati su Cloudflare D1; tre permessi per link: modifica, solo note, sola lettura (controllati dal server)
 
 ## Pubblicazione su Cloudflare Pages
 

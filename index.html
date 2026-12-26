@@ -118,6 +118,19 @@ input.i:focus,textarea.i:focus,select.i:focus{outline:2px solid var(--accent);ou
 .b.cur{background:linear-gradient(to right,transparent,transparent)}
 .paper ::selection{background:var(--sel)}
 .hl{background:var(--sel)}
+.b.hasn{border-right:3px solid #f5a524;padding-right:8px}
+.pick,.flash{background:var(--sel);border-radius:4px}
+.ncount:not(:empty){position:absolute;right:1px;top:3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#f5a524;color:#2b1a00;font:700 11px/17px Inter,sans-serif;text-align:center}
+.nq{display:block;width:100%;text-align:left;border:0;border-left:3px solid #f5a524;background:var(--panel2);color:var(--muted);font:13px/1.4 "Courier Prime",monospace;padding:6px 10px;margin:8px 0;overflow-wrap:anywhere}
+button.nq{cursor:pointer}
+.note{border-top:1px solid var(--line);padding:12px 0}.note.ok>div:not(:last-child),.note.ok .nq{color:var(--muted);text-decoration:line-through}
+.note .btn.small{min-height:36px;padding:6px 10px}
+.tb.rbar{display:flex;align-items:center;gap:10px;padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;border-right:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:500;padding:6px 4px}
+.seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.ro :is(#oAdd,#cAdd,#cImp,#lAdd,#lImp,#tGen,#cDel,#cPhX,#lDel,#tpImp,#tpDel,#lgImp,#lgDel,#xImp,#xWm,.scard .colors,[data-mv],.scard [data-del],[data-rs],#rp,#qr,#qa){display:none}
+.ro :is(#cPh,#lPh){pointer-events:none}
 .tb{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
 .tb .types{display:flex;overflow-x:auto;gap:4px;padding:6px;scrollbar-width:none}
 .tb .types::-webkit-scrollbar{display:none}
@@ -283,6 +296,7 @@ const I={
  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
  up:'<path d="M18 15l-6-6-6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',go:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ note:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
  imp:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'
 };
 const ic=(n)=>`<svg viewBox="0 0 24 24">${I[n]}</svg>`;
@@ -404,29 +418,46 @@ function newCode(){const r=crypto.getRandomValues(new Uint8Array(20));return [..
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const unb64=t=>{const bin=atob(t);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
 const b64url=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+/* permessi dei link: M modifica, N solo note, L sola lettura. Da un codice si ricava solo quello più debole, mai il contrario;
+   il server accetta testo e note solo con la chiave giusta. I codici di 20 caratteri sono i vecchi link, senza permessi. */
+const RANK={L:0,N:1,M:2};
+const okCode=c=>c.length===20||/^[MNL].{20}$/.test(c);
+const roleOf=p=>p?.share?.length===21?p.share[0]:'M';
+const ro=p=>roleOf(p)!=='M';
+const canNote=p=>p?.share?.length===21&&p.share[0]!=='L';
+const sha=async x=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x)));
+const hex=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function linkCode(code,to){let r=code[0],x=code.slice(1);for(const [a,b,tag] of [['M','N','note'],['N','L','leggi']])if(r===a&&RANK[to]<RANK[a]){x=[...await sha('definidraft-'+tag+':'+x)].slice(0,20).map(v=>ALPH[v%32]).join('');r=b}return r===to?r+x:null}
 async function streamBytes(u,ts){const st=new Blob([u]).stream().pipeThrough(ts);return new Uint8Array(await new Response(st).arrayBuffer())}
 const spaceCache=new Map();
-async function mkSpace(code){if(spaceCache.has(code))return spaceCache.get(code);const te=new TextEncoder();
- const h=await crypto.subtle.digest('SHA-256',te.encode('copione-spazio:'+code));const sid=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');
- const base=await crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveKey']);
- const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode('copione-chiave-v1'),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
- const sp={code,sid,key};spaceCache.set(code,sp);return sp}
+async function mkSpace(code){if(spaceCache.has(code))return spaceCache.get(code);
+ const keyOf=async c=>crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('copione-chiave-v1'),iterations:150000,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ const v2=code.length===21,L=v2?await linkCode(code,'L'):code,N=v2&&code[0]!=='L'?await linkCode(code,'N'):'';
+ const sp={code,sid:hex(await sha('copione-spazio:'+L)),key:await keyOf(L)};
+ if(N){sp.nkey=await keyOf(N);sp.nt=hex(await sha('definidraft-scrive-note:'+N))}
+ if(v2&&code[0]==='M')sp.wt=hex(await sha('definidraft-scrive:'+code));
+ spaceCache.set(code,sp);return sp}
 async function sealFor(sp,obj){let u=new TextEncoder().encode(JSON.stringify(obj));let z=false;if(window.CompressionStream){u=await streamBytes(u,new CompressionStream('gzip'));z=true}
  const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},sp.key,u));const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return{d:b64(out),z}}
 async function openFrom(sp,d,z){const u=unb64(d);let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},sp.key,u.slice(12)));if(z)pt=await streamBytes(pt,new DecompressionStream('gzip'));return JSON.parse(new TextDecoder().decode(pt))}
 class NeedLogin extends Error{constructor(){super('Ricollega Google Drive: tocca la nuvoletta')}}
 
 /* --- progetti condivisi: un pacchetto cifrato per ogni link --- */
-const noPics=p=>{const c=JSON.parse(JSON.stringify(p));delete c.share;delete c.noSync;[...c.characters,...c.locations].forEach(x=>delete x.photo);delete c.tp.logo;delete c.tp.tpImg;return c};
+const noPics=p=>{const c=JSON.parse(JSON.stringify(p));delete c.share;delete c.noSync;delete c.cm;[...c.characters,...c.locations].forEach(x=>delete x.photo);delete c.tp.logo;delete c.tp.tpImg;return c};
 // le immagini dei progetti condivisi restano sul dispositivo: rimettile dopo ogni scaricamento
-function keepPics(P,L){if(!L)return P;for(const k of ['characters','locations']){const m=new Map((L[k]||[]).map(x=>[x.id,x.photo]));P[k].forEach(x=>{if(!x.photo&&m.get(x.id))x.photo=m.get(x.id)})}
+function keepPics(P,L){if(!L)return P;if(L.cm)P.cm=L.cm;for(const k of ['characters','locations']){const m=new Map((L[k]||[]).map(x=>[x.id,x.photo]));P[k].forEach(x=>{if(!x.photo&&m.get(x.id))x.photo=m.get(x.id)})}
  for(const k of ['logo','tpImg'])if(!P.tp[k]&&L.tp?.[k])P.tp[k]=L.tp[k];return P}
-const Shares={
- async get(sp,rev){const r=await fetch(`api/share/${sp.sid}${rev?'?rev='+rev:''}`,{cache:'no-store'});if(r.status===204)return{same:true};if(r.status===404)return null;if(!r.ok)throw new Error('Condivisione non disponibile ('+r.status+')');
+const Shares={nr:undefined,
+ async get(sp,rev){const r=await fetch(`api/share/${sp.sid}${rev?'?rev='+rev:''}`,{cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('Condivisione non disponibile ('+r.status+')');this.nr=r.headers.get('X-Nrev')||'';if(r.status===204)return{same:true};
   return{p:fixProject(await openFrom(sp,await r.text(),r.headers.get('X-Z')==='1')),rev:r.headers.get('X-Rev')}},
- async put(sp,p,base){const{d,z}=await sealFor(sp,noPics(p));const r=await fetch(`api/share/${sp.sid}?z=${z?1:0}${base?'&base='+base:''}`,{method:'PUT',headers:{'Content-Type':'text/plain'},body:d});
-  if(r.status===409||r.status===404)return null;if(r.status===413)throw new Error('Il progetto condiviso «'+p.title+'» è troppo grande');if(!r.ok)throw new Error('Condivisione non disponibile ('+r.status+')');return(await r.json()).rev}
+ async send(sp,sub,sealed,base){const r=await fetch(`api/share/${sp.sid}${sub}?z=${sealed.z?1:0}${base?'&base='+base:''}`,{method:'PUT',headers:{'Content-Type':'text/plain',...(sp.wt?{'X-Write-Key':sp.wt}:{}),...(sp.nt?{'X-Note-Key':sp.nt}:{})},body:sealed.d});
+  if(r.status===409||r.status===404)return null;if(r.status===403)throw new Error('Questo link non permette di scrivere qui');if(r.status===413)throw new Error('troppo_grande');if(!r.ok)throw new Error('Condivisione non disponibile ('+r.status+')');const d=await r.json();this.nr=d.nrev;return d.rev},
+ async put(sp,p,base){try{return await this.send(sp,'',await sealFor(sp,noPics(p)),base)}catch(e){throw e.message==='troppo_grande'?new Error('Il progetto condiviso «'+p.title+'» è troppo grande'):e}},
+ async notes(sp){const r=await fetch(`api/share/${sp.sid}/notes`,{cache:'no-store',headers:{'X-Note-Key':sp.nt}});if(r.status===404)return{n:[],rev:''};if(!r.ok)throw new Error('Note non disponibili ('+r.status+')');return{n:(await openFrom({key:sp.nkey},await r.text(),r.headers.get('X-Z')==='1')).notes||[],rev:r.headers.get('X-Rev')}},
+ async putNotes(sp,n,base){try{return await this.send(sp,'/notes',await sealFor({key:sp.nkey},{notes:n}),base)}catch(e){throw e.message==='troppo_grande'?new Error('Le note sono troppe'):e}}
 };
+// note: per ognuna vale la versione più recente; le eliminate restano come segnaposto
+function mergeNotes(a,b){const m=new Map();for(const n of [...(b||[]),...(a||[])])if(n&&n.id&&(!m.has(n.id)||n.t>m.get(n.id).t))m.set(n.id,n);return [...m.values()].sort((x,y)=>(x.a||0)-(y.a||0)||(x.id<y.id?-1:1))}
 
 /* --- Google Drive --- */
 const DAPI='https://www.googleapis.com/drive/v3/',DUP='https://www.googleapis.com/upload/drive/v3/files';
@@ -462,12 +493,12 @@ async function driveReturn(){const q=new URLSearchParams(location.search);if(!q.
  catch(e){toast('Collegamento non riuscito: '+e.message)}return true}
 
 /* --- motore --- */
-const sig=p=>JSON.stringify({...p,updated:0});
+const sig=p=>JSON.stringify(p.share?{...p,updated:0,cm:0}:{...p,updated:0});
 let curSig='';
 // porta in «cur» quello che c'è sullo schermo
-function flush(){if(!cur||view!=='project'||tab!=='script')return;if(cur.type==='free'){if(fed&&document.contains(fed)){const h=sanitize(fed.innerHTML);if(h!==fedBase){cur.html=h;fedBase=h}}}else if($('#ed'))syncFromDOM()}
+function flush(){if(!cur||ro(cur)||view!=='project'||tab!=='script')return;if(cur.type==='free'){if(fed&&document.contains(fed)){const h=sanitize(fed.innerHTML);if(h!==fedBase){cur.html=h;fedBase=h}}}else if($('#ed'))syncFromDOM()}
 // segna come modificato solo se è cambiato davvero
-function touch(){if(!cur)return;flush();const s=sig(cur);if(s!==curSig){cur.updated=Math.max(Date.now(),(cur.updated||0)+1);curSig=s}}
+function touch(){if(!cur||ro(cur))return;flush();const s=sig(cur);if(s!==curSig){cur.updated=Math.max(Date.now(),(cur.updated||0)+1);curSig=s}}
 const Sync={
  st:(()=>{try{return JSON.parse(localStorage.getItem('cp_drive')||'{}')}catch(e){return{}}})(),
  cfg:(()=>{try{return JSON.parse(localStorage.getItem('cp_cfg')||'{}')}catch(e){return{}}})(),
@@ -482,15 +513,23 @@ const Sync={
  remove(p){if(!p)return;if(p.share)this.mark(p.share,true);else if(this.linked()&&!p.noSync)(this.st.pendingDel||(this.st.pendingDel=[])).push(p.id);this.save();this.run()},
  backup(p){return DB.addBackup({pid:p.id,date:Date.now(),pages:pages(fixProject(p)),manual:true,data:JSON.stringify(p)})},
  // sostituisce la copia locale; rinuncia se nel frattempo l'utente ha scritto altro
- async apply(P,L){if(cur&&cur.id===P.id){flush();if(L&&sig(cur)!==sig(L)){this.again=true;return false}await DB.put(P);cur=P;curSig=sig(P);this.curNew=true}else await DB.put(P);this.changed=true;return true},
+ async apply(P,L){if(cur&&cur.id===P.id){flush();if(L&&sig(cur)!==sig(L)){this.again=true;return false}if(cur.cm)P.cm=cur.cm;await DB.put(P);cur=P;curSig=sig(P);this.curNew=true}else await DB.put(P);this.changed=true;return true},
  // due versioni modificate: resta la più recente, l'altra va nei backup
  async merge(P,L,put){if(P.updated===L.updated&&sig(P)===sig(L))return'same';if(P.updated>=L.updated){await this.backup(L);return await this.apply(P,L)?'theirs':'retry'}await this.backup(P);return'mine'},
- async syncShare(code,all){const sp=await mkSpace(code),F=this.fs('s:'+sp.sid);let f=F.x;const L=all.find(p=>p.share===code);if(!L)f=undefined;
-  const done=(rev,p)=>{F.x={rev,updated:p.updated};this.save()};const local=L&&(!f||L.updated>f.updated);
+ async syncShare(code,all){Shares.nr=undefined;const r=await this.syncText(code,all);if(r!=='missing')await this.syncNotes(code);return r},
+ async syncNotes(code){const sp=await mkSpace(code);let nr=Shares.nr;if(!sp.nt||nr===undefined)return;const F=this.fs('s:'+sp.sid),nd=F.nd;if(!nd&&(F.n||'')===nr)return;
+  let far=[];if(nr){const r=await Shares.notes(sp);far=r.n;nr=r.rev}
+  const find=async()=>cur?.share===code?cur:(await DB.all()).find(p=>p.share===code);let p=await find();if(!p)return;const m=mergeNotes(p.cm,far);
+  if(JSON.stringify(m)!==JSON.stringify(far)){nr=await Shares.putNotes(sp,m,nr);if(!nr){this.again=true;return}this.moved=Date.now()}
+  p=await find();if(!p)return;const out=mergeNotes(p.cm,m),diff=JSON.stringify(out)!==JSON.stringify(p.cm||[]);if(diff){p.cm=out;await DB.put(p)}
+  F.n=nr;if(F.nd===nd)delete F.nd;this.save();if(diff&&p===cur)markNotes()},
+ async syncText(code,all){const sp=await mkSpace(code),F=this.fs('s:'+sp.sid),rd=code.length===21&&code[0]!=='M';let f=F.x;const L=all.find(p=>p.share===code);if(!L){f=undefined;F.n=''}
+  const done=(rev,p)=>{F.x={rev,updated:p.updated};this.save()};const local=!rd&&L&&(!f||L.updated>f.updated);
   if(local&&f){const rev=await Shares.put(sp,L,f.rev);if(rev){this.moved=Date.now();return done(rev,L)}}
   let R=await Shares.get(sp,f?.rev);
   if(R?.same){if(local){const rev=await Shares.put(sp,L,f.rev);if(rev)done(rev,L);else this.again=true}return}
-  if(!R&&!L){const old=await Legacy.share(sp).catch(()=>null);if(!old)return'missing';const rev=await Shares.put(sp,old,'');if(!rev){this.again=true;return}R={p:old,rev}}
+  if(!R&&rd)return L?undefined:'missing';
+  if(!R&&!L){const old=code.length===20?await Legacy.share(sp).catch(()=>null):null;if(!old)return'missing';const rev=await Shares.put(sp,old,'');if(!rev){this.again=true;return}R={p:old,rev}}
   if(!R){const rev=await Shares.put(sp,L,'');if(rev)done(rev,L);else this.again=true;return}
   const same=L||all.find(p=>p.id===R.p.id);R.p.share=code;keepPics(R.p,same);
   if(!L){if(same&&!same.share&&same.updated>R.p.updated)await this.backup(same);if(same?.share&&same.share!==code)return;if(await this.apply(R.p,same))done(R.rev,R.p);return}
@@ -532,17 +571,17 @@ const Sync={
    for(const p of all)if(p.share&&this.st.sh?.[p.share]?.x&&!(cur&&cur.id===p.id)){await DB.del(p.id);this.changed=true}
    all=all.filter(p=>!(p.share&&this.st.sh?.[p.share]?.x));
    if(this.cfg.shares)for(const p of all)if(p.share&&!this.st.sh?.[p.share])this.mark(p.share);
-   for(const c of this.codes()){if(only&&c!==only)continue;const L=all.find(p=>p.share===c);const f=this.fs('s:'+(await mkSpace(c)).sid).x;
+   for(const c of this.codes()){if(only&&c!==only)continue;const L=all.find(p=>p.share===c);const F=this.fs('s:'+(await mkSpace(c)).sid),f=F.x;
     // i progetti condivisi non aperti si controllano di rado, per non consumare il piano gratuito
-    if(quiet&&L&&f&&L.updated<=f.updated&&cur?.share!==c&&Date.now()-(this.seen[c]||0)<5*60e3)continue;
+    if(quiet&&L&&f&&!F.nd&&L.updated<=f.updated&&cur?.share!==c&&Date.now()-(this.seen[c]||0)<5*60e3)continue;
     try{if(await this.syncShare(c,all)==='missing')missing.push(c);this.seen[c]=Date.now()}catch(e){if(e instanceof TypeError)throw e;this.err=this.err||e.message}}
    if(drv)await this.syncMine(drv,await DB.all());if(drvErr)throw drvErr;
    this.last=Date.now();if(!this.err&&!only)this.st.lastOk=this.last;this.save();
   }catch(e){console.warn(e);this.err=e instanceof TypeError?'Connessione assente o instabile':e.message||String(e);this.last=Date.now()}
   finally{this.busy=false;this.badge()}
   if(this.changed&&(view==='home'||view==='trash'))render();
-  else if(this.curNew&&view==='project'){if(tab!=='script')render();else if(cur.type==='free'){if(fed){fed.innerHTML=sanitize(cur.html)||'<p><br></p>';fedBase=sanitize(fed.innerHTML)}}
-   else if(ed){const id=curBlock()?.dataset.id,off=id?caretOff(curBlock()):0;ed.innerHTML=cur.blocks.map(blockHTML).join('');const el=id&&ed.querySelector(`[data-id="${id}"]`);if(el&&document.activeElement===ed)focusBlock(el,off)}}
+  else if(this.curNew&&view==='project'){if(tab!=='script')render();else if(cur.type==='free'){if(fed){fed.innerHTML=sanitize(cur.html)||'<p><br></p>';fedBase=sanitize(fed.innerHTML);markNotes()}}
+   else if(ed){const id=curBlock()?.dataset.id,off=id?caretOff(curBlock()):0;ed.innerHTML=cur.blocks.map(blockHTML).join('');markNotes();const el=id&&ed.querySelector(`[data-id="${id}"]`);if(el&&document.activeElement===ed)focusBlock(el,off)}}
   if(!quiet)toast(this.err||'Sincronizzato');
   if(this.again){this.again=false;setTimeout(()=>this.run(true,only),1500)}
   this.missing=missing;return !this.err},
@@ -581,7 +620,7 @@ async function spacePanel(){const lk=Sync.linked(),need=lk&&!Sync.st.session;
 
 /* ---------- stato ---------- */
 let projects=[],cur=null,view='home',tab='script',subId=null;
-const saveNow=async()=>{if(!cur)return;const u=cur.updated;touch();const p=cur;await DB.put(p);if(p.updated!==u){autoBackup();Sync.schedule()}};
+const saveNow=async()=>{if(!cur||ro(cur))return;const u=cur.updated;touch();const p=cur;await DB.put(p);if(p.updated!==u){autoBackup();Sync.schedule()}};
 const save=debounce(saveNow,700);
 let lastBk={};
 async function autoBackup(force){if(!cur)return;const t=Date.now();if(!force&&lastBk[cur.id]&&t-lastBk[cur.id]<10*60e3)return;
@@ -593,7 +632,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur){if(vi
 /* ---------- navigazione ---------- */
 const app=$('#app');
 function go(v,t){if(cur&&view==='project'&&tab==='script'&&$('#ed'))syncFromDOM();view=v;if(t)tab=t;subId=null;render()}
-function render(){$$('.menu,.drawer').forEach(e=>e.remove());if(view==='home')return renderHome();if(view==='trash')return renderTrash();if(view==='settings')return renderSettings();renderProject()}
+function render(){$$('.menu,.drawer').forEach(e=>e.remove());document.body.classList.toggle('ro',view==='project'&&ro(cur));if(view==='home')return renderHome();if(view==='trash')return renderTrash();if(view==='settings')return renderSettings();renderProject()}
 window.addEventListener('popstate',()=>{if(view!=='home'){if(subId){subId=null;render()}else{if(cur&&tab==='script'&&$('#ed'))syncFromDOM();saveNow();view='home';cur=null;render()}history.pushState({},'');}});
 history.replaceState({},'');history.pushState({},'');
 
@@ -604,7 +643,7 @@ async function renderHome(){await loadProjects();const list=projects.filter(p=>!
  <button class="ib" id="syncB" hidden title="Il tuo spazio" style="position:relative"><span class="sbadge" id="syncS"></span><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/></svg></button><button class="ib" id="hMenu" title="Menu">${ic('dots')}</button></header>
  <main><div class="wrap">
  <div style="text-align:center;padding:${list.length?'14px 0 22px':'50px 0 30px'}"><p style="font-family:'Courier Prime',monospace;font-size:20px;margin:0 0 18px">FADE IN:</p><button class="btn pri" id="hNew">+ Nuovo progetto</button></div>
- ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t" style="${['book','thesis','free'].includes(p.type)?'text-transform:none;font-family:Literata,Georgia,serif':''}">${esc(p.title||'Senza titolo')}</div><div><span class="chip">${KI(p).short}</span>${p.share?'<span class="chip" style="background:var(--sel)">Condiviso</span>':''}</div>
+ ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t" style="${['book','thesis','free'].includes(p.type)?'text-transform:none;font-family:Literata,Georgia,serif':''}">${esc(p.title||'Senza titolo')}</div><div><span class="chip">${KI(p).short}</span>${p.share?`<span class="chip" style="background:var(--sel)">${p.share.length===21&&p.share[0]!=='M'?ROLE[p.share[0]][0]:'Condiviso'}</span>`:''}</div>
  <div class="muted small">${pages(p)} pag.${p.type==='free'?'':` · ${sc} ${sc===1?KI(p).unit:KI(p).units}`}${['book','thesis','free'].includes(p.type)?' · '+wc(textOf(p)).toLocaleString('it')+' parole':' · '+(p.characters.length||scriptCharacters(p).length)+' personaggi'}</div><div class="muted small">Modificato ${fmtDate(p.updated)}</div>
  <button class="ib m" data-m="${p.id}">${ic('dots')}</button></div>`}).join('')}</div>`
  :''}
@@ -616,7 +655,7 @@ async function renderHome(){await loadProjects();const list=projects.filter(p=>!
  $$('.proj').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-m]'))return;openProject(c.dataset.id)});
  $$('[data-m]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=projects.find(x=>x.id===b.dataset.m);popMenu(b,[
   {label:'Apri',fn:()=>openProject(p.id)},
-  {label:'Rinomina',fn:async()=>{const t=await ask('Rinomina',p.title);if(t){p.title=t;p.tp.title=p.tp.title||t;p.updated=Date.now();await DB.put(p);Sync.schedule();render()}}},
+  ...(ro(p)?[]:[{label:'Rinomina',fn:async()=>{const t=await ask('Rinomina',p.title);if(t){p.title=t;p.tp.title=p.tp.title||t;p.updated=Date.now();await DB.put(p);Sync.schedule();render()}}}]),
   {label:'Duplica',fn:async()=>{const c=JSON.parse(JSON.stringify(p));c.id=uid();delete c.share;c.title+=' (copia)';c.created=c.updated=Date.now();await DB.put(c);Sync.schedule();render()}},
   {label:'Esporta Fountain',fn:()=>download(safeName(p.title)+'.fountain',toFountain(p))},
   {label:'Esporta backup progetto (.json)',fn:()=>download(safeName(p.title)+'.copione.json',JSON.stringify({app:'copione',v:1,projects:[p]}),'application/json')},
@@ -670,17 +709,19 @@ function renderProject(){if(!KI(cur).tabs.includes(tab))tab='script';
  app.innerHTML=`<header class="top"><button class="ib" id="bk" title="Progetti">${ic('back')}</button><h1 id="ptitle">${esc(cur.title)}</h1><span id="hx" class="row" style="gap:0"></span><button class="ib" id="pMenu" title="Opzioni progetto">${ic('dots')}</button></header>
  <nav class="tabs">${tabsFor(cur).map(([k,l])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</nav><main id="main"></main>`;
  $('#bk').onclick=()=>{if(subId){subId=null;return render()}const sv=saveNow();cur=null;go('home');sv.then(()=>Sync.run())};
- $('#ptitle').onclick=async()=>{const t=await ask('Titolo del progetto',cur.title);if(t){if(!cur.tp.title||cur.tp.title===cur.title)cur.tp.title=t;cur.title=t;save();$('#ptitle').textContent=t}};
+ $('#ptitle').onclick=async()=>{if(ro(cur))return;const t=await ask('Titolo del progetto',cur.title);if(t){if(!cur.tp.title||cur.tp.title===cur.title)cur.tp.title=t;cur.title=t;save();$('#ptitle').textContent=t}};
  $$('[data-tab]').forEach(b=>b.onclick=()=>{if(tab==='script'&&$('#ed'))syncFromDOM();tab=b.dataset.tab;subId=null;save();render()});
  const v={script:viewScript,outline:viewOutline,story:viewStory,chars:viewChars,locs:viewLocs,title:viewTitle,stats:viewStats,report:viewReport,export:viewExport,toc:viewToc,footer:viewFooter}[tab];v($('#main'));
- $('#pMenu').onclick=e=>popMenu(e.currentTarget,[{label:cur.share?'Condivisione (attiva)':'Condividi progetto',fn:sharePanel},{label:'Filigrana PDF…',fn:wmPanel},...(KI(cur).tabs.includes('report')?[{label:'Riepilogo scene, personaggi, luoghi',fn:()=>{if(tab==='script'&&$('#ed'))syncFromDOM();tab='report';subId=null;render()}}]:[]),{label:'Esporta PDF',fn:()=>printProject(cur)},...(cur.type!=='screenplay'?[{label:'Esporta Word (.docx)',fn:()=>exportDoc(cur)}]:[]),{label:'Rinomina',fn:()=>$('#ptitle').click()}]);
+ if(tab==='script')markNotes();
+ if(ro(cur)&&!['script','stats','report','export'].includes(tab))$$('input,textarea,select',$('#main')).forEach(e=>{if(e.matches('textarea,input:not([type=checkbox])'))e.readOnly=true;else e.disabled=true});
+ $('#pMenu').onclick=e=>popMenu(e.currentTarget,[{label:cur.share?'Condivisione (attiva)':'Condividi progetto',fn:sharePanel},...(ro(cur)?[]:[{label:'Filigrana PDF…',fn:wmPanel}]),...(KI(cur).tabs.includes('report')?[{label:'Riepilogo scene, personaggi, luoghi',fn:()=>{if(tab==='script'&&$('#ed'))syncFromDOM();tab='report';subId=null;render()}}]:[]),{label:'Esporta PDF',fn:()=>printProject(cur)},...(cur.type!=='screenplay'?[{label:'Esporta Word (.docx)',fn:()=>exportDoc(cur)}]:[]),...(ro(cur)?[]:[{label:'Rinomina',fn:()=>$('#ptitle').click()}])]);
  $('.tabs .on')?.scrollIntoView({inline:'nearest',block:'nearest'});
 }
 
 /* ---------- EDITOR ---------- */
 let ed=null,undoS=[],redoS=[],lastSnap=0;
 function blockHTML(b){return`<div class="b" data-t="${b.t}" data-id="${b.id}"${b.c?` data-c="${b.c}" style="--col:${b.c}"`:''}>${b.x?esc(b.x):'<br>'}</div>`}
-function viewScript(main){if(cur.type==='free')return viewFree(main);
+function viewScript(main){if(ro(cur))return viewRead(main);if(cur.type==='free')return viewFree(main);
  main.innerHTML=`<div class="edwrap"><div class="paper k-${cur.type||'screenplay'} ${S.sceneNums?'sn':''} ${S.boldHeads?'bold':''}" id="ed" contenteditable="true" spellcheck="true" autocapitalize="sentences"></div></div>
  <div class="tb"><div class="ac" id="acb"></div><div class="types">${K().types.filter(t=>!(cur.type==='thesis'&&t[0]==='no')).map(([k,l])=>`<button data-ty="${k}">${l}</button>`).join('')}${cur.type==='book'||cur.type==='thesis'?'<span class="sep"></span><button data-act="fn" title="Nota a piè di pagina">Nota a piè</button>':''}<span class="sep"></span><button data-act="tab" title="Cambia tipo (Tab)">⇥</button><button data-act="undo">${'Annulla'}</button><button data-act="redo">Ripeti</button></div></div>`;
  $('#hx').innerHTML=`<button class="ib" id="eSearch" title="Cerca">${ic('search')}</button><button class="ib" id="eNav" title="Scene">${ic('list')}</button>`;
@@ -726,7 +767,7 @@ function normalize(){let fixed=false;const s=getSelection();const cb=curBlock();
  if(!ed.children.length){ed.appendChild(mkBlock(K().heads[0],''));fixed=true}
  if(fixed&&cb&&document.contains(cb))focusBlock(cb,off);
 }
-function syncFromDOM(){if(!ed||!document.contains(ed))return;normalize();const old=new Map(cur.blocks.map(b=>[b.id,b]));
+function syncFromDOM(){if(!ed||ro(cur)||!document.contains(ed))return;normalize();const old=new Map(cur.blocks.map(b=>[b.id,b]));
  cur.blocks=[...ed.children].map(n=>{const o=old.get(n.dataset.id)||{};const b={...o,id:n.dataset.id,t:n.dataset.t,x:n.textContent.replace(/ /g,' ')};if(n.dataset.c)b.c=n.dataset.c;else delete b.c;if(!isHead(cur,b.t)){delete b.c;delete b.s}return b})}
 const afterChange=debounce(()=>{syncFromDOM();save()},400);
 function snapshot(){syncFromDOM();const cb=curBlock();return{blocks:JSON.stringify(cur.blocks),id:cb?.dataset.id,off:cb?caretOff(cb):0}}
@@ -991,30 +1032,74 @@ async function viewExport(main){$('#hx').innerHTML='';const bs=(await DB.backups
  $('#xBk').onclick=async()=>{await autoBackup(true);toast('Backup creato');render()};
  on('#xImp',async()=>{const f=await pickFile('.fountain,.spmd,.txt,.fdx,text/plain');if(!f)return;const t=await readText(f);const r=/\.fdx$/i.test(f.name)?parseFDX(t):parseFountain(t);if(!r.blocks.length)return toast('Nessun contenuto riconosciuto');
   if(!await confirmBox('Sostituire il copione?',`Verranno importati ${r.blocks.length} blocchi. Il copione attuale finisce in un backup.`,'Importa',false))return;await autoBackup(true);cur.blocks=r.blocks;Object.entries(r.tp).forEach(([k,v])=>{if(v)cur.tp[k]=v});undoS=[];await saveNow();toast('Copione importato');tab='script';render()});
- $$('[data-rs]').forEach(b=>b.onclick=async()=>{const bk=bs.find(x=>x.bid==b.dataset.rs);if(!await confirmBox('Ripristinare questo backup?',`Il progetto torna alla versione del ${fmtDate(bk.date)}. Lo stato attuale viene salvato in un nuovo backup.`,'Ripristina',false))return;await autoBackup(true);const p=fixProject(JSON.parse(bk.data));p.id=cur.id;cur=p;undoS=[];await saveNow();toast('Ripristinato');render()})}
+ $$('[data-rs]').forEach(b=>b.onclick=async()=>{const bk=bs.find(x=>x.bid==b.dataset.rs);if(!await confirmBox('Ripristinare questo backup?',`Il progetto torna alla versione del ${fmtDate(bk.date)}. Lo stato attuale viene salvato in un nuovo backup.`,'Ripristina',false))return;await autoBackup(true);const p=fixProject(JSON.parse(bk.data));p.id=cur.id;for(const k of ['share','cm'])if(cur[k])p[k]=cur[k];else delete p[k];cur=p;undoS=[];await saveNow();toast('Ripristinato');render()})}
 
 
 /* ---------- condivisione di un progetto ---------- */
 const shareLink=code=>location.origin+location.pathname+'#s='+code;
 async function qrSVG(text){try{const q=(await loadQR())(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){return'<p class="small muted">QR non disponibile offline.</p>'}}
+const ROLE={L:['Sola lettura','Chi apre il link legge tutto il progetto, ma non può cambiare niente.'],N:['Solo note','Chi apre il link legge tutto e può aggiungere note, senza toccare il testo.'],M:['Può modificare','Chi apre il link può cambiare tutto, come te.']};
+const segHTML=(rs,on)=>`<div class="seg" role="group" aria-label="Permesso">${rs.map(r=>`<button type="button" data-r="${r}" aria-pressed="${r===on}">${ROLE[r][0]}</button>`).join('')}</div><p class="small" id="rDesc" aria-live="polite" style="margin:8px 0 0">${ROLE[on][1]}</p>`;
+function bindSeg(m,fn){$$('.seg button',m).forEach(b=>b.onclick=()=>{$$('.seg button',m).forEach(x=>x.setAttribute('aria-pressed',x===b));$('#rDesc',m).textContent=ROLE[b.dataset.r][1];fn(b.dataset.r)})}
 async function sharePanel(){if(!Sync.cfg.shares)return toast('Spazio online non disponibile');
- if(tab==='script'&&$('#ed'))syncFromDOM();
- if(!cur.share){const ok=await modal('Condividi progetto',`<p class="small" style="margin-top:0">Verrà creato un link segreto per <b>${esc(cur.title)}</b>. Chi lo apre può leggere e modificare questo progetto, senza registrarsi; gli altri tuoi copioni restano privati.</p><p class="small muted">Le modifiche si sincronizzano ogni pochi secondi. Se due persone modificano nello stesso momento vince la versione più recente, e l'altra finisce nei backup del progetto. Foto, logo e frontespizio importato restano solo su questo dispositivo.</p>`,[{label:'Annulla',value:false},{label:'Crea link',cls:'pri',value:true}]);
-  if(!ok)return;const c=newCode();Sync.mark(c);cur.share=c;await saveNow();await Sync.run(false);if(!cur)return}
- const link=shareLink(cur.share);const qr=await qrSVG(link);
- const r=await modal('Progetto condiviso',`<p class="small" style="margin-top:0">Manda questo link a chi vuoi far collaborare. Chiunque abbia il link può modificare il progetto.</p>
- <div style="background:#fff;border-radius:12px;padding:8px;max-width:220px;margin:8px auto">${qr}</div>
- <input class="i" readonly value="${esc(link)}" style="font-size:13px">`,
- [{label:'Esci dalla condivisione',value:'leave'},{label:'Copia link',value:'copy'},...(navigator.share?[{label:'Invia…',value:'send'}]:[]),{label:'Chiudi',cls:'pri',value:null}]);
- if(r==='copy'){try{await navigator.clipboard.writeText(link);toast('Link copiato')}catch(e){toast('Copia il link dal campo')}}
- if(r==='send'){try{await navigator.share({title:cur.title,text:`Collabora al copione «${cur.title}»`,url:link})}catch(e){}}
+ if(tab==='script'&&$('#ed'))syncFromDOM();let pick='L';
+ if(!cur.share){const q=modal('Condividi progetto',`<p class="small" style="margin-top:0">Verrà creato un link segreto per <b>${esc(cur.title)}</b>. Chi lo riceve lo apre senza registrarsi; gli altri tuoi copioni restano privati. Cosa può fare?</p>${segHTML(['L','N','M'],pick)}<p class="small muted">Chi ha il link vede tutto il progetto, comprese le schede e gli appunti. Foto, logo e frontespizio importato restano solo su questo dispositivo.</p>`,[{label:'Annulla',value:false},{label:'Crea link',cls:'pri',value:true}]);
+  bindSeg($$('.modal').pop(),r=>pick=r);if(!await q)return;const c='M'+newCode();Sync.mark(c);cur.share=c;if(cur.cm?.length)Sync.fs('s:'+(await mkSpace(c)).sid).nd=Date.now();await saveNow();await Sync.run(false);if(!cur)return;markNotes()}
+ const v2=cur.share.length===21,mine=roleOf(cur),rs=v2?['L','N','M'].filter(r=>RANK[r]<=RANK[mine]):['M'];if(!rs.includes(pick))pick=rs[0];
+ const links={};for(const r of rs)links[r]=shareLink(v2?await linkCode(cur.share,r):cur.share);
+ const q=modal('Progetto condiviso',`${segHTML(rs,pick)}
+ <div id="shQ" style="background:#fff;border-radius:12px;padding:8px;max-width:200px;margin:12px auto"></div>
+ <input class="i" id="shL" readonly data-nofocus style="font-size:13px">
+ ${v2?(mine==='M'?'<p class="small muted" style="margin-bottom:0">Ogni permesso ha un link diverso: manda quello giusto a ciascuno. Un link già mandato non cambia permesso.</p>':''):'<p class="small muted" style="margin-bottom:0">Questo è un link di vecchio tipo, che permette sempre di modificare. Per avere anche «Solo note» e «Sola lettura» esci dalla condivisione tenendo una copia, e condividi la copia.</p>'}`,
+ [{label:'Esci dalla condivisione',value:'leave'},{label:'Copia link',value:m=>({copy:$('#shL',m).value})},...(navigator.share?[{label:'Invia…',value:m=>({send:$('#shL',m).value})}]:[]),{label:'Chiudi',cls:'pri',value:null}]);
+ const m=$$('.modal').pop();const show=async r=>{pick=r;$('#shL',m).value=links[r];const svg=await qrSVG(links[r]);if(pick===r)$('#shQ',m).innerHTML=svg};bindSeg(m,show);show(pick);const r=await q;
+ if(r?.copy){try{await navigator.clipboard.writeText(r.copy);toast('Link copiato: '+ROLE[pick][0].toLowerCase())}catch(e){toast('Copia il link dal campo')}}
+ if(r?.send){try{await navigator.share({title:cur.title,text:pick==='L'?`Leggi «${cur.title}»`:pick==='N'?`Leggi «${cur.title}» e lascia le tue note`:`Collabora a «${cur.title}»`,url:r.send})}catch(e){}}
  if(r==='leave'){const k=await modal('Esci dalla condivisione',`<p class="small">Gli altri collaboratori continuano ad avere il progetto. Su questo dispositivo puoi tenerne una copia privata.</p>`,[{label:'Annulla',value:null},{label:'Elimina da qui',value:'del'},{label:'Tieni una copia',cls:'pri',value:'copy'}]);
   if(!k)return;const old=cur;if(k==='copy'){const c=JSON.parse(JSON.stringify(old));c.id=uid();delete c.share;c.updated=Date.now();await DB.put(c)}
   await DB.del(old.id);Sync.mark(old.share,true);cur=null;go('home');Sync.run();toast(k==='copy'?'Copia privata creata':'Rimosso')}}
-async function joinShare(code){code=normCode(code);if(code.length!==20)return toast('Link non valido');
- const ex=(await DB.all()).find(p=>p.share===code);if(ex)return openProject(ex.id);
+async function joinShare(code){code=normCode(code);if(!okCode(code))return toast('Link non valido');
+ // stesso progetto già aperto con un altro link: vale il permesso più alto
+ const sid=(await mkSpace(code)).sid;for(const p of await DB.all()){if(!p.share||(await mkSpace(p.share)).sid!==sid)continue;
+  if(RANK[roleOf({share:code})]<=RANK[roleOf(p)])return openProject(p.id);while(Sync.busy)await new Promise(r=>setTimeout(r,200));Sync.mark(p.share,true);Sync.mark(code);p.share=code;await DB.put(p);await openProject(p.id);return Sync.run(true,code)}
  Sync.mark(code);toast('Apro il progetto condiviso…');while(Sync.busy)await new Promise(r=>setTimeout(r,200));await Sync.run(true,code);const p=(await DB.all()).find(p=>p.share===code);
  if(p){openProject(p.id)}else{const gone=(Sync.missing||[]).includes(code);if(gone){delete Sync.st.sh[code];Sync.save()}toast(gone?'Progetto non trovato: il link potrebbe non essere più valido':'Non riesco ad aprirlo ora: riprovo appena possibile')}}
+
+/* ---------- lettura e note dei collaboratori ---------- */
+function viewRead(main){const free=cur.type==='free',N=canNote(cur);
+ main.innerHTML=`<div class="edwrap">${free?`<div class="paper fdoc" id="fed" style="font-family:${(FONTS[cur.font]||FONTS.serif)[1]}"></div>`:`<div class="paper k-${cur.type||'screenplay'} ${S.sceneNums?'sn':''} ${S.boldHeads?'bold':''}" id="ed"></div>`}</div>
+ <div class="tb rbar"><span class="small muted grow">${N?'Tocca una riga, poi aggiungi la nota':'Sola lettura'}</span>${N?'<button class="btn pri" id="nAdd">+ Nota</button>':''}</div>`;
+ document.onselectionchange=null;$('#hx').innerHTML='';const root=$(free?'#fed':'#ed');
+ if(free){fed=root;fed.innerHTML=sanitize(cur.html)||'<p><br></p>'}
+ else{ed=root;ed.innerHTML=cur.blocks.map(blockHTML).join('');$('#hx').innerHTML=`<button class="ib" id="eSearch" title="Cerca">${ic('search')}</button><button class="ib" id="eNav" title="Scene">${ic('list')}</button>`;$('#eNav').onclick=sceneDrawer;$('#eSearch').onclick=searchBar}
+ if(N){root.onclick=e=>{let el=e.target;while(el&&el.parentElement!==root)el=el.parentElement;if(!el)return;$$('.pick',root).forEach(x=>x.classList.remove('pick'));el.classList.add('pick')};
+  $('#nAdd').addEventListener('pointerdown',e=>e.preventDefault());$('#nAdd').onclick=()=>noteForm(notePoint())}
+ if(subId&&!free){const el=ed.querySelector(`[data-id="${CSS.escape(subId)}"]`);subId=null;if(el)setTimeout(()=>el.scrollIntoView({block:'center'}),30)}}
+const liveNotes=()=>(cur?.cm||[]).filter(n=>!n.del);
+const noteRoot=()=>cur?.type==='free'?fed:ed;
+function markNotes(){if(view!=='project'||tab!=='script'||!cur)return;
+ const want=canNote(cur)||liveNotes().length;let nb=$('#nBtn');if(!want)nb?.remove();else if(!nb&&$('#hx')){$('#hx').insertAdjacentHTML('afterbegin',`<button class="ib" id="nBtn" title="Note dei collaboratori" style="position:relative">${ic('note')}<span class="ncount" id="nCnt"></span></button>`);nb=$('#nBtn');nb.addEventListener('pointerdown',e=>e.preventDefault());nb.onclick=notesDrawer}
+ const open=liveNotes().filter(n=>!n.ok);const c=$('#nCnt');if(c)c.textContent=open.length||'';
+ if(cur.type==='free'||!ed||!document.contains(ed))return;const ids=new Set(open.map(n=>n.b));$$('.b',ed).forEach(b=>b.classList.toggle('hasn',ids.has(b.dataset.id)))}
+// il punto scelto: il testo selezionato, oppure la riga toccata
+function notePoint(){const root=noteRoot(),s=getSelection();let el=s.rangeCount&&root.contains(s.anchorNode)&&s.anchorNode!==root?s.anchorNode:null;const sel=el&&!s.isCollapsed?s.toString().trim():'';while(el&&el.parentNode!==root)el=el.parentNode;if(el&&el.nodeType!==1)el=null;
+ const pk=$('.pick',root);if(pk&&!sel)el=pk;return{b:el?.dataset?.id||'',q:(sel||el?.textContent||'').trim().slice(0,160)}}
+async function noteForm(pt,old){const p=cur;const r=await modal(old?'Modifica nota':'Nuova nota',`${pt.q?`<p class="nq">${esc(pt.q)}</p>`:'<p class="small muted" style="margin-top:0">Nota generale, non legata a una riga.</p>'}<textarea class="i" id="nTx" placeholder="Scrivi la nota" style="min-height:110px">${esc(old?.x||'')}</textarea><label class="f"><span>Il tuo nome, visibile a chi legge le note</span><input class="i" id="nMe" value="${esc(S.me?.name||'')}"></label>`,[{label:'Annulla',value:null},{label:'Salva nota',cls:'pri',value:m=>({x:$('#nTx',m).value.trim(),me:$('#nMe',m).value.trim()})}]);
+ if(!r||!r.x||cur?.id!==p.id)return;S.me={id:S.me?.id||uid()+uid(),name:r.me};saveS();
+ await putNote(old?{...old,x:r.x}:{id:uid(),a:Date.now(),u:S.me.id,w:r.me||'Senza nome',b:pt.b,q:pt.q,x:r.x});toast(old?'Nota aggiornata':'Nota aggiunta')}
+async function putNote(n){n.t=Math.max(Date.now(),(n.t||0)+1);cur.cm=mergeNotes([n],(cur.cm||[]).filter(x=>x.id!==n.id));markNotes();const c=cur.share;if(!c)return save();
+ await DB.put(cur);Sync.fs('s:'+(await mkSpace(c)).sid).nd=n.t;Sync.save();Sync.run(true,c)}
+function notesDrawer(){$$('.drawer').forEach(e=>e.remove());const pt=notePoint();const d=document.createElement('div');d.className='drawer';const add=canNote(cur);
+ const list=liveNotes().sort((x,y)=>(x.ok?1:0)-(y.ok?1:0)||x.a-y.a);const own=n=>!cur.share||roleOf(cur)==='M'||n.u===S.me?.id;
+ d.innerHTML=`<div class="sh"></div><div class="pn"><div class="row"><h2 class="grow" style="margin:0">Note</h2><button class="ib" data-x title="Chiudi">✕</button></div>
+ ${add?'<button class="btn pri" data-add style="width:100%;margin:10px 0">+ Aggiungi nota</button>':''}
+ ${list.length?list.map(n=>`<div class="note ${n.ok?'ok':''}" data-nid="${esc(n.id)}"><div class="row small"><b class="grow">${esc(n.w)}</b><span class="muted">${fmtDate(n.a)}</span></div>${n.q?`<button class="nq" data-go title="Vai al punto">${esc(n.q)}</button>`:''}<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.x)}</div>
+ ${own(n)?`<div class="row" style="margin-top:8px"><button class="btn small" data-ok>${n.ok?'Riapri':'Risolta'}</button>${n.u===S.me?.id?'<button class="btn small" data-ed>Modifica</button>':''}<button class="btn small dan" data-del>Elimina</button></div>`:''}</div>`).join(''):'<p class="muted">Ancora nessuna nota.</p>'}</div>`;
+ document.body.appendChild(d);d.querySelector('.sh').onclick=d.querySelector('[data-x]').onclick=()=>d.remove();const ad=$('[data-add]',d);if(ad)ad.onclick=()=>{d.remove();noteForm(pt)};
+ $$('.note',d).forEach(c=>{const n=list.find(x=>x.id===c.dataset.nid);const on=(q,f)=>{const e=$(q,c);if(e)e.onclick=f};
+  on('[data-ok]',async()=>{await putNote({...n,ok:n.ok?0:1});notesDrawer()});on('[data-ed]',()=>{d.remove();noteForm({b:n.b,q:n.q},n)});
+  on('[data-del]',async()=>{if(!await confirmBox('Eliminare la nota?','Sparisce per tutti.','Elimina'))return;await putNote({id:n.id,a:n.a,t:n.t,del:1});notesDrawer()});
+  on('[data-go]',()=>{d.remove();const root=noteRoot();const el=(n.b&&root.querySelector(`[data-id="${CSS.escape(n.b)}"]`))||[...root.children].find(x=>x.textContent.includes(n.q));if(!el)return toast('Quel punto del testo non c’è più');el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)})})}
 
 /* ---------- filigrana ---------- */
 async function wmPanel(){const w=cur.wm||{};const r=await modal('Filigrana nel PDF',`<label class="row f"><input type="checkbox" id="wOn" ${w.on?'checked':''}> Mostra la filigrana su tutte le pagine</label>

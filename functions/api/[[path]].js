@@ -49,31 +49,59 @@ async function auth(req, env, path, origin) {
   return bad();
 }
 
-const TABLE = 'CREATE TABLE IF NOT EXISTS shares (sid TEXT PRIMARY KEY, rev TEXT NOT NULL, z INTEGER NOT NULL, d TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID';
-async function share(req, env, sid, q) {
+const TABLES = [
+  'CREATE TABLE IF NOT EXISTS shares (sid TEXT PRIMARY KEY, rev TEXT NOT NULL, z INTEGER NOT NULL, d TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID',
+  // impronte delle chiavi di scrittura: w per il testo, n per le note. Senza riga (vecchi link) chi ha il link puo' scrivere
+  'CREATE TABLE IF NOT EXISTS access (sid TEXT PRIMARY KEY, w TEXT NOT NULL, n TEXT NOT NULL) WITHOUT ROWID',
+  'CREATE TABLE IF NOT EXISTS notes (sid TEXT PRIMARY KEY, rev TEXT NOT NULL, z INTEGER NOT NULL, d TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID',
+];
+const KEY = /^[0-9a-f]{64}$/;
+const print = async k => [...new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(k)))].map(x => x.toString(16).padStart(2, '0')).join('');
+const packet = r => new Response(r.d, { headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store', 'X-Rev': r.rev, 'X-Z': String(r.z), 'X-Nrev': r.nrev || '' } });
+
+async function share(req, env, sid, notes, q) {
   const dbs = [env.DB, env.DB2, env.DB3, env.DB4, env.DB5, env.DB6, env.DB7, env.DB8, env.DB9, env.DB10].filter(Boolean);
   if (!dbs.length) return json({ error: 'database_non_configurato' }, 503);
-  // la tabella si crea da sola al primo uso
-  const run = async (db, f) => { try { return await f(db); } catch (e) { if (!/no such table/i.test(String(e))) throw e; await db.prepare(TABLE).run(); return f(db); } };
-  let home = null, rev = null;
-  for (const db of dbs) { const r = await run(db, x => x.prepare('SELECT rev FROM shares WHERE sid=?').bind(sid).first()); if (r) { home = db; rev = r.rev; break; } }
-  if (req.method === 'GET') {
+  // le tabelle si creano da sole al primo uso
+  const run = async (db, f) => { try { return await f(db); } catch (e) { if (!/no such table/i.test(String(e))) throw e; await db.batch(TABLES.map(t => db.prepare(t))); return f(db); } };
+  let home = null, rev = null, nrev = '';
+  for (const db of dbs) {
+    const r = await run(db, x => x.prepare('SELECT rev,(SELECT rev FROM notes WHERE sid=?1) nrev FROM shares WHERE sid=?1').bind(sid).first());
+    if (r) { home = db; rev = r.rev; nrev = r.nrev || ''; break; }
+  }
+  const key = async h => { const k = req.headers.get(h) || ''; return KEY.test(k) ? print(k) : ''; };
+  const access = () => home.prepare('SELECT w,n FROM access WHERE sid=?').bind(sid).first();
+  if (notes) {
     if (!home) return json({ error: 'non_trovato' }, 404);
-    if (q.get('rev') === rev) return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
-    const r = await home.prepare('SELECT rev,z,d FROM shares WHERE sid=?').bind(sid).first();
-    return new Response(r.d, { headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store', 'X-Rev': r.rev, 'X-Z': String(r.z) } });
+    const a = await access();
+    if (!a || a.n !== await key('X-Note-Key')) return json({ error: 'permesso_negato' }, 403);
+  }
+  if (req.method === 'GET') {
+    if (!home || (notes && !nrev)) return json({ error: 'non_trovato' }, 404);
+    if (notes) return packet(await home.prepare('SELECT rev,z,d FROM notes WHERE sid=?').bind(sid).first());
+    if (q.get('rev') === rev) return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store', 'X-Nrev': nrev } });
+    return packet({ ...await home.prepare('SELECT rev,z,d FROM shares WHERE sid=?').bind(sid).first(), nrev });
   }
   if (req.method === 'PUT') {
     if (Number(req.headers.get('Content-Length')) > MAX) return json({ error: 'troppo_grande' }, 413);
-    const d = await req.text(), base = q.get('base'), z = q.get('z') === '1' ? 1 : 0, nr = crypto.randomUUID();
+    const d = await req.text(), base = q.get('base'), z = q.get('z') === '1' ? 1 : 0, nr = crypto.randomUUID(), at = Date.now();
     if (d.length > MAX) return json({ error: 'troppo_grande' }, 413);
     if (d.length < 20 || !/^[A-Za-z0-9+/=]+$/.test(d)) return bad();
-    // scrive solo se nessun altro ha salvato nel frattempo
-    const res = base
-      ? home && await home.prepare('UPDATE shares SET rev=?,z=?,d=?,at=? WHERE sid=? AND rev=?').bind(nr, z, d, Date.now(), sid, base).run()
-      : !home && await dbs[dbs.length - 1].prepare('INSERT INTO shares (sid,rev,z,d,at) VALUES (?,?,?,?,?) ON CONFLICT(sid) DO NOTHING').bind(sid, nr, z, d, Date.now()).run();
-    if (!res || !res.meta.changes) return json({ error: home ? 'conflitto' : 'non_trovato' }, home || !base ? 409 : 404);
-    return json({ rev: nr });
+    const t = notes ? 'notes' : 'shares';
+    if (home && !notes) { const a = await access(); if (a && a.w !== await key('X-Write-Key')) return json({ error: 'permesso_negato' }, 403); }
+    let done = 0;
+    if (base) {
+      // scrive solo se nessun altro ha salvato nel frattempo
+      if (home) done = (await home.prepare(`UPDATE ${t} SET rev=?,z=?,d=?,at=? WHERE sid=? AND rev=?`).bind(nr, z, d, at, sid, base).run()).meta.changes;
+    } else if (notes || !home) {
+      const db = home || dbs[dbs.length - 1], w = await key('X-Write-Key'), n = await key('X-Note-Key');
+      const st = [db.prepare(`INSERT INTO ${t} (sid,rev,z,d,at) VALUES (?,?,?,?,?) ON CONFLICT(sid) DO NOTHING`).bind(sid, nr, z, d, at)];
+      // le chiavi si fissano solo insieme alla creazione
+      if (!notes && w && n) st.push(db.prepare('INSERT INTO access (sid,w,n) SELECT ?1,?2,?3 WHERE EXISTS (SELECT 1 FROM shares WHERE sid=?1 AND rev=?4) ON CONFLICT(sid) DO NOTHING').bind(sid, w, n, nr));
+      done = (await db.batch(st))[0].meta.changes;
+    }
+    if (!done) return json({ error: home ? 'conflitto' : 'non_trovato' }, home || !base ? 409 : 404);
+    return json({ rev: nr, nrev: notes ? nr : nrev });
   }
   return bad();
 }
@@ -85,8 +113,8 @@ export async function onRequest({ request: req, env }) {
     const o = req.headers.get('Origin'), s = req.headers.get('Sec-Fetch-Site');
     if ((o && o !== u.origin) || (s && s !== 'same-origin') || (req.method !== 'GET' && !o)) return json({ error: 'origine_non_ammessa' }, 403);
     if (path === 'config' && req.method === 'GET') return json({ clientId: env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.SEAL_KEY ? env.GOOGLE_CLIENT_ID : '', shares: !!env.DB });
-    const m = path.match(/^share\/([0-9a-f]{64})$/);
-    if (m) return await share(req, env, m[1], u.searchParams);
+    const m = path.match(/^share\/([0-9a-f]{64})(\/notes)?$/);
+    if (m) return await share(req, env, m[1], !!m[2], u.searchParams);
     if (req.method === 'POST' && ['token', 'refresh'].includes(path)) return await auth(req, env, path, u.origin);
     return bad();
   } catch (e) { console.error(e); return json({ error: 'errore_server' }, 500); }
