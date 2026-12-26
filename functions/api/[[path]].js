@@ -72,7 +72,7 @@ async function share(req, env, sid, notes, q) {
     if (r) { home = db; rev = r.rev; nrev = r.nrev || ''; own = r.own ? 1 : 0; break; }
   }
   // le chiavi restano anche dopo l'interruzione: il link non puo' tornare in vita
-  if (!home) for (const db of dbs) if (await db.prepare('SELECT 1 FROM access WHERE sid=?').bind(sid).first()) return json({ error: 'interrotta' }, 410);
+  if (!home) for (const db of dbs) { const a = await db.prepare('SELECT n FROM access WHERE sid=?').bind(sid).first(); if (a) return json({ error: 'interrotta', keep: a.n === 'keep' }, 410); }
   const key = async h => { const k = req.headers.get(h) || ''; return KEY.test(k) ? print(k) : ''; };
   const access = () => home.prepare('SELECT w,n FROM access WHERE sid=?').bind(sid).first();
   if (req.method === 'DELETE' && !notes) {
@@ -80,7 +80,8 @@ async function share(req, env, sid, notes, q) {
     const a = await access(), o = await home.prepare('SELECT o FROM owners WHERE sid=?').bind(sid).first();
     if (o ? o.o !== await key('X-Own-Key') : a && a.w !== await key('X-Write-Key')) return json({ error: 'permesso_negato' }, 403);
     await home.batch([
-      home.prepare("INSERT INTO access (sid,w,n) VALUES (?,'','') ON CONFLICT(sid) DO NOTHING").bind(sid),
+      // n='keep': chi ha gia' aperto il progetto puo' tenerne una copia
+      home.prepare("INSERT INTO access (sid,w,n) VALUES (?1,'',?2) ON CONFLICT(sid) DO UPDATE SET w='',n=?2").bind(sid, q.get('keep') === '1' ? 'keep' : ''),
       home.prepare('DELETE FROM shares WHERE sid=?').bind(sid), home.prepare('DELETE FROM notes WHERE sid=?').bind(sid)]);
     return json({ ok: true });
   }
