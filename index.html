@@ -1096,7 +1096,9 @@ async function peoplePanel(p){let sp=p.share?await mkSpace(p.share):null,people=
  const close=()=>m.remove(),bd=$('.bd',m),T=t=>$('h3',m).textContent=t;m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()};
  const fail=e=>e instanceof TypeError?'Serve la connessione: riprova':e.message;
  const list=()=>{const l=$('#shP',m);if(!l)return;l.innerHTML=people.length?`<span class="lb">Hai già condiviso con</span>${people.map((x,i)=>`<button class="prow" data-i="${i}"><span class="grow">${esc(x.name)}</span><span class="chip">${ROLE[x.role][0]}</span>${ic('chev')}</button>`).join('')}`:'';$$('.prow',l).forEach(b=>b.onclick=()=>person(people[b.dataset.i]))};
- const load=async()=>{if(!sp)return;try{people=await Shares.people(sp);list()}catch(e){const s=$('#shS',m);if(s)s.textContent=fail(e)}};
+ // tolta l'ultima persona il progetto torna privato
+ const alone=async()=>{try{if((await Shares.people(sp)).length)return false;await closeShare(p.id);if(cur?.id===p.id)p=cur;else p=await DB.get(p.id)||p;sp=null;return true}catch(e){return false}};
+ const load=async()=>{if(!sp)return;try{people=await Shares.people(sp);if(!people.length&&await alone())return m.isConnected&&form();list()}catch(e){const s=$('#shS',m);if(s)s.textContent=fail(e)}};
  const form=()=>{T('Condividi progetto');bd.innerHTML=`<label class="lb" for="shN" style="margin-top:0">Condividi con</label><input class="i" id="shN" maxlength="60" placeholder="Nome, per esempio Marco" value="${esc(name)}" aria-describedby="shE"><p class="small" id="shE" aria-live="polite" style="margin:4px 0 0;color:#d33"></p>
   <span class="lb">Permessi</span>${segHTML(['L','N','M'],role)}<div class="stack"><button class="btn pri" id="shGo">Crea link</button></div><p class="small muted" id="shS" aria-live="polite" style="margin:8px 0 0">${esc(msg)}</p><div id="shP"></div>
   <div class="stack">${p.share?'<button class="btn stop" id="shX">Interrompi condivisione</button>':''}<button class="btn" id="shC">Chiudi</button></div>`;msg='';
@@ -1117,17 +1119,21 @@ async function peoplePanel(p){let sp=p.share?await mkSpace(p.share):null,people=
   const copy=async()=>{try{await navigator.clipboard.writeText(url);S.textContent='Link copiato.'}catch(e){L.select();S.textContent='Tieni premuto sul link per copiarlo.'}};L.onclick=copy;
   $('#shGo',m).onclick=()=>navigator.share?navigator.share({title:p.title,text:x.role==='L'?`Leggi «${p.title}»`:x.role==='N'?`Leggi «${p.title}» e lascia le tue note`:`Collabora a «${p.title}»`,url}).catch(e=>{if(e.name!=='AbortError')copy()}):copy();
   $('#shC',m).onclick=form;$('#shX',m).onclick=async()=>{let how='del';const q=modal(`Togliere l’accesso a ${x.name}?`,`<p style="margin-top:0">Il suo link smette di funzionare, anche per chi l’ha ricevuto da ${esc(x.name)}. Gli altri link restano attivi.</p><p style="margin:0 0 8px"><b>E il file che ha già aperto?</b></p>${segHTML(['keep','del'],how)}`,[{label:'Annulla',value:false},{label:'Conferma',cls:'stop',value:true}]);bindSeg($$('.modal').pop(),r=>how=r);if(!await q)return;
-   try{await Shares.setRole(sp,x,how==='keep'?'K':'D');people=people.filter(y=>y!==x);msg=`Accesso tolto a ${x.name}.`;form()}catch(e){S.textContent=fail(e)}}};
+   try{await Shares.setRole(sp,x,how==='keep'?'K':'D');people=people.filter(y=>y!==x);msg=`Accesso tolto a ${x.name}.`;if(!people.length&&await alone())msg+=' Il progetto non è più condiviso.';form()}catch(e){S.textContent=fail(e)}}};
  form();load()}
 // chi ha creato il link lo spegne per tutti e tiene il progetto; gli altri possono solo uscire
 async function endShare(id){const get=async()=>cur?.id===id?cur:DB.get(id);let p=await get();if(!p?.share)return true;const code=p.share,mine=owns(p);
  let how='del';const q=modal(mine?'Interrompere la condivisione?':'Uscire dalla condivisione?',mine?`<p style="margin-top:0">I link smettono di funzionare per tutti. A te resta tutto.</p><p style="margin:0 0 8px"><b>E a chi ha già aperto il progetto?</b></p>${segHTML(['keep','del'],how)}`:'<p>Il progetto sparisce dai tuoi dispositivi. Gli altri continuano a vederlo.</p>',[{label:'Annulla',value:false},{label:'Conferma',cls:'stop',value:true}]);if(mine)bindSeg($$('.modal').pop(),r=>how=r);if(!await q)return false;
- const free=async()=>{while(Sync.busy)await new Promise(r=>setTimeout(r,150))};
- if(!mine){await free();await DB.del(id);Sync.mark(code,true);if(cur?.id===id)cur=null;go('home');Sync.run();toast('Sei uscito dalla condivisione');return true}
- if(!navigator.onLine){toast('Serve la connessione per interrompere la condivisione');return false}
+ if(!mine){while(Sync.busy)await new Promise(r=>setTimeout(r,150));await DB.del(id);Sync.mark(code,true);if(cur?.id===id)cur=null;go('home');Sync.run();toast('Sei uscito dalla condivisione');return true}
+ try{await closeShare(id,how==='keep')}catch(e){toast(e instanceof TypeError?'Serve la connessione: riprova':e.message);return false}
+ toast(how==='keep'?'Condivisione interrotta: agli altri resta una copia':'Condivisione interrotta');return true}
+// spegne la condivisione sul server; qui il progetto resta e torna privato
+async function closeShare(id,keep){if(!navigator.onLine)throw new TypeError();const get=async()=>cur?.id===id?cur:DB.get(id),free=async()=>{while(Sync.busy)await new Promise(r=>setTimeout(r,150))};const code=(await get())?.share;if(!code)return;
  await free();await Sync.run(true,code);await free();Sync.busy=true;
- try{await Shares.stop(await mkSpace(code),how==='keep');p=await get();if(p){delete p.share;p.updated=Math.max(Date.now(),p.updated+1);await DB.put(p);if(p===cur)curSig=sig(cur)}Sync.mark(code,true)}catch(e){toast(e instanceof TypeError?'Connessione assente: riprova':e.message);return false}finally{Sync.busy=false}
- render();Sync.run();toast(how==='keep'?'Condivisione interrotta: agli altri resta una copia':'Condivisione interrotta');return true}
+ try{await Shares.stop(await mkSpace(code),keep);const p=await get();if(p){delete p.share;p.updated=Math.max(Date.now(),p.updated+1);await DB.put(p);if(p===cur)curSig=sig(cur)}Sync.mark(code,true)}finally{Sync.busy=false}
+ if(view==='home'||cur?.id===id)render();Sync.run()}
+// progetti rimasti condivisi con nessuno: tornano privati all'avvio
+async function closeEmpty(known){for(const p of await DB.all())if(known.has(p.share))try{if(!(await Shares.people(await mkSpace(p.share))).length)await closeShare(p.id)}catch(e){}}
 async function joinShare(code){code=normCode(code);if(!okCode(code))return toast('Link non valido');
  // stesso progetto già aperto con un altro link: vale il permesso più alto
  const sid=(await mkSpace(code)).sid;for(const p of await DB.all()){if(!p.share||(await mkSpace(p.share)).sid!==sid)continue;
@@ -1584,9 +1590,10 @@ async function importFile(){const f=await pickFile('');if(!f)return;let t;try{t=
  catch(e){console.error(e);toast('File non valido')}}
 
 /* ---------- avvio ---------- */
-(async()=>{await DB.open();render();await Sync.init();Sync.badge();
+(async()=>{await DB.open();render();const known=new Set((await DB.all()).map(p=>p.share).filter(c=>c?.length===21&&c[0]==='Q'));await Sync.init();Sync.badge();
  const hs=location.hash.match(/^#s=([\w-]+)/),hk=location.hash.match(/^#k=([\w-]+)/);if(hs||hk)history.replaceState(null,'',location.pathname);
  if(await driveReturn())Sync.badge();else if(hs&&Sync.cfg.shares)await joinShare(hs[1]);else if(hk)legacyPanel(hk[1]);else Sync.run();
+ if(known.size&&Sync.cfg.shares)closeEmpty(known);
  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 window.__cp={get cur(){return cur},parseFountain,toFountain,toFDX,parseFDX,pages,scriptCharacters};
