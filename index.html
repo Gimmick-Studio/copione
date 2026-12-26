@@ -126,6 +126,8 @@ button.nq{cursor:pointer}
 .note{border-top:1px solid var(--line);padding:12px 0}.note.ok>div:not(:last-child),.note.ok .nq{color:var(--muted);text-decoration:line-through}
 .note .btn.small{min-height:36px;padding:6px 10px}
 .tb.rbar{display:flex;align-items:center;gap:10px;padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+.stack{display:flex;flex-direction:column;gap:8px;margin-top:14px}.stack .btn{width:100%;min-height:46px}
+.btn.stop{background:#b3132b;border-color:#b3132b;color:#fff}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{flex:1;min-height:44px;border:0;border-right:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:500;padding:6px 4px}
 .seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
@@ -418,16 +420,18 @@ function newCode(){const r=crypto.getRandomValues(new Uint8Array(20));return [..
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const unb64=t=>{const bin=atob(t);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
 const b64url=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-/* permessi dei link: M modifica, N solo note, L sola lettura. Da un codice si ricava solo quello più debole, mai il contrario;
+/* permessi dei link: P chi ha creato la condivisione, M modifica, N solo note, L sola lettura. Da un codice si ricava solo quello più debole, mai il contrario;
    il server accetta testo e note solo con la chiave giusta. I codici di 20 caratteri sono i vecchi link, senza permessi. */
-const RANK={L:0,N:1,M:2};
-const okCode=c=>c.length===20||/^[MNL].{20}$/.test(c);
+const RANK={L:0,N:1,M:2,P:3};
+const okCode=c=>c.length===20||/^[PMNL].{20}$/.test(c);
 const roleOf=p=>p?.share?.length===21?p.share[0]:'M';
-const ro=p=>roleOf(p)!=='M';
+const ro=p=>RANK[roleOf(p)]<2;
+// può interrompere per tutti chi ha creato il link; i link nati prima di questa regola non hanno un proprietario
+const owns=p=>roleOf(p)==='P'||!!(p?.share&&!ro(p)&&Sync.st.noOwn?.[p.share]);
 const canNote=p=>p?.share?.length===21&&p.share[0]!=='L';
 const sha=async x=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x)));
 const hex=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join('');
-async function linkCode(code,to){let r=code[0],x=code.slice(1);for(const [a,b,tag] of [['M','N','note'],['N','L','leggi']])if(r===a&&RANK[to]<RANK[a]){x=[...await sha('definidraft-'+tag+':'+x)].slice(0,20).map(v=>ALPH[v%32]).join('');r=b}return r===to?r+x:null}
+async function linkCode(code,to){let r=code[0],x=code.slice(1);for(const [a,b,tag] of [['P','M','modifica'],['M','N','note'],['N','L','leggi']])if(r===a&&RANK[to]<RANK[a]){x=[...await sha('definidraft-'+tag+':'+x)].slice(0,20).map(v=>ALPH[v%32]).join('');r=b}return r===to?r+x:null}
 async function streamBytes(u,ts){const st=new Blob([u]).stream().pipeThrough(ts);return new Uint8Array(await new Response(st).arrayBuffer())}
 const spaceCache=new Map();
 async function mkSpace(code){if(spaceCache.has(code))return spaceCache.get(code);
@@ -435,11 +439,12 @@ async function mkSpace(code){if(spaceCache.has(code))return spaceCache.get(code)
  const v2=code.length===21,L=v2?await linkCode(code,'L'):code,N=v2&&code[0]!=='L'?await linkCode(code,'N'):'';
  const sp={code,sid:hex(await sha('copione-spazio:'+L)),key:await keyOf(L)};
  if(N){sp.nkey=await keyOf(N);sp.nt=hex(await sha('definidraft-scrive-note:'+N))}
- if(v2&&code[0]==='M')sp.wt=hex(await sha('definidraft-scrive:'+code));
+ if(v2&&RANK[code[0]]>1)sp.wt=hex(await sha('definidraft-scrive:'+await linkCode(code,'M')));if(v2&&code[0]==='P')sp.ot=hex(await sha('definidraft-proprietario:'+code));
  spaceCache.set(code,sp);return sp}
 async function sealFor(sp,obj){let u=new TextEncoder().encode(JSON.stringify(obj));let z=false;if(window.CompressionStream){u=await streamBytes(u,new CompressionStream('gzip'));z=true}
  const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},sp.key,u));const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return{d:b64(out),z}}
 async function openFrom(sp,d,z){const u=unb64(d);let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},sp.key,u.slice(12)));if(z)pt=await streamBytes(pt,new DecompressionStream('gzip'));return JSON.parse(new TextDecoder().decode(pt))}
+class Gone extends Error{}
 class NeedLogin extends Error{constructor(){super('Ricollega Google Drive: tocca la nuvoletta')}}
 
 /* --- progetti condivisi: un pacchetto cifrato per ogni link --- */
@@ -447,13 +452,15 @@ const noPics=p=>{const c=JSON.parse(JSON.stringify(p));delete c.share;delete c.n
 // le immagini dei progetti condivisi restano sul dispositivo: rimettile dopo ogni scaricamento
 function keepPics(P,L){if(!L)return P;if(L.cm)P.cm=L.cm;for(const k of ['characters','locations']){const m=new Map((L[k]||[]).map(x=>[x.id,x.photo]));P[k].forEach(x=>{if(!x.photo&&m.get(x.id))x.photo=m.get(x.id)})}
  for(const k of ['logo','tpImg'])if(!P.tp[k]&&L.tp?.[k])P.tp[k]=L.tp[k];return P}
-const Shares={nr:undefined,
- async get(sp,rev){const r=await fetch(`api/share/${sp.sid}${rev?'?rev='+rev:''}`,{cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('Condivisione non disponibile ('+r.status+')');this.nr=r.headers.get('X-Nrev')||'';if(r.status===204)return{same:true};
+const Shares={nr:undefined,own:undefined,
+ keys:sp=>({...(sp.wt?{'X-Write-Key':sp.wt}:{}),...(sp.nt?{'X-Note-Key':sp.nt}:{}),...(sp.ot?{'X-Own-Key':sp.ot}:{})}),
+ async stop(sp){const r=await fetch(`api/share/${sp.sid}`,{method:'DELETE',headers:this.keys(sp)});if(!r.ok&&r.status!==404&&r.status!==410)throw new Error(r.status===403?'Solo chi ha creato il link può interrompere la condivisione':'Non riesco a interrompere ora: riprova')},
+ async get(sp,rev){const r=await fetch(`api/share/${sp.sid}${rev?'?rev='+rev:''}`,{cache:'no-store'});if(r.status===404)return null;if(r.status===410)throw new Gone();if(!r.ok)throw new Error('Condivisione non disponibile ('+r.status+')');this.nr=r.headers.get('X-Nrev')||'';this.own=r.headers.get('X-Own')==='1';if(r.status===204)return{same:true};
   return{p:fixProject(await openFrom(sp,await r.text(),r.headers.get('X-Z')==='1')),rev:r.headers.get('X-Rev')}},
- async send(sp,sub,sealed,base){const r=await fetch(`api/share/${sp.sid}${sub}?z=${sealed.z?1:0}${base?'&base='+base:''}`,{method:'PUT',headers:{'Content-Type':'text/plain',...(sp.wt?{'X-Write-Key':sp.wt}:{}),...(sp.nt?{'X-Note-Key':sp.nt}:{})},body:sealed.d});
-  if(r.status===409||r.status===404)return null;if(r.status===403)throw new Error('Questo link non permette di scrivere qui');if(r.status===413)throw new Error('troppo_grande');if(!r.ok)throw new Error('Condivisione non disponibile ('+r.status+')');const d=await r.json();this.nr=d.nrev;return d.rev},
+ async send(sp,sub,sealed,base){const r=await fetch(`api/share/${sp.sid}${sub}?z=${sealed.z?1:0}${base?'&base='+base:''}`,{method:'PUT',headers:{'Content-Type':'text/plain',...this.keys(sp)},body:sealed.d});
+  if(r.status===410)throw new Gone();if(r.status===409||r.status===404)return null;if(r.status===403)throw new Error('Questo link non permette di scrivere qui');if(r.status===413)throw new Error('troppo_grande');if(!r.ok)throw new Error('Condivisione non disponibile ('+r.status+')');const d=await r.json();this.nr=d.nrev;this.own=!!d.own;return d.rev},
  async put(sp,p,base){try{return await this.send(sp,'',await sealFor(sp,noPics(p)),base)}catch(e){throw e.message==='troppo_grande'?new Error('Il progetto condiviso «'+p.title+'» è troppo grande'):e}},
- async notes(sp){const r=await fetch(`api/share/${sp.sid}/notes`,{cache:'no-store',headers:{'X-Note-Key':sp.nt}});if(r.status===404)return{n:[],rev:''};if(!r.ok)throw new Error('Note non disponibili ('+r.status+')');return{n:(await openFrom({key:sp.nkey},await r.text(),r.headers.get('X-Z')==='1')).notes||[],rev:r.headers.get('X-Rev')}},
+ async notes(sp){const r=await fetch(`api/share/${sp.sid}/notes`,{cache:'no-store',headers:{'X-Note-Key':sp.nt}});if(r.status===410)throw new Gone();if(r.status===404)return{n:[],rev:''};if(!r.ok)throw new Error('Note non disponibili ('+r.status+')');return{n:(await openFrom({key:sp.nkey},await r.text(),r.headers.get('X-Z')==='1')).notes||[],rev:r.headers.get('X-Rev')}},
  async putNotes(sp,n,base){try{return await this.send(sp,'/notes',await sealFor({key:sp.nkey},{notes:n}),base)}catch(e){throw e.message==='troppo_grande'?new Error('Le note sono troppe'):e}}
 };
 // note: per ognuna vale la versione più recente; le eliminate restano come segnaposto
@@ -516,14 +523,18 @@ const Sync={
  async apply(P,L){if(cur&&cur.id===P.id){flush();if(L&&sig(cur)!==sig(L)){this.again=true;return false}if(cur.cm)P.cm=cur.cm;await DB.put(P);cur=P;curSig=sig(P);this.curNew=true}else await DB.put(P);this.changed=true;return true},
  // due versioni modificate: resta la più recente, l'altra va nei backup
  async merge(P,L,put){if(P.updated===L.updated&&sig(P)===sig(L))return'same';if(P.updated>=L.updated){await this.backup(L);return await this.apply(P,L)?'theirs':'retry'}await this.backup(P);return'mine'},
- async syncShare(code,all){Shares.nr=undefined;const r=await this.syncText(code,all);if(r!=='missing')await this.syncNotes(code);return r},
+ async syncShare(code,all){Shares.nr=Shares.own=undefined;try{const r=await this.syncText(code,all);if(Shares.own===false&&RANK[roleOf({share:code})]===2)(this.st.noOwn||(this.st.noOwn={}))[code]=1;if(r!=='missing')await this.syncNotes(code);return r}catch(e){if(!(e instanceof Gone))throw e;await this.gone(code);return'gone'}},
+ // condivisione interrotta: a chi l'ha creata resta il progetto, agli altri sparisce
+ async gone(code){this.mark(code,true);const p=cur?.share===code?cur:(await DB.all()).find(x=>x.share===code);if(!p)return;this.changed=true;
+  if(owns(p)){delete p.share;await DB.put(p);if(p===cur){curSig=sig(cur);render()}return}
+  await DB.del(p.id);if(p===cur){$$('.modal').forEach(m=>m.remove());cur=null;go('home')}toast(`«${p.title}» non è più condiviso con te`)},
  async syncNotes(code){const sp=await mkSpace(code);let nr=Shares.nr;if(!sp.nt||nr===undefined)return;const F=this.fs('s:'+sp.sid),nd=F.nd;if(!nd&&(F.n||'')===nr)return;
   let far=[];if(nr){const r=await Shares.notes(sp);far=r.n;nr=r.rev}
   const find=async()=>cur?.share===code?cur:(await DB.all()).find(p=>p.share===code);let p=await find();if(!p)return;const m=mergeNotes(p.cm,far);
   if(JSON.stringify(m)!==JSON.stringify(far)){nr=await Shares.putNotes(sp,m,nr);if(!nr){this.again=true;return}this.moved=Date.now()}
   p=await find();if(!p)return;const out=mergeNotes(p.cm,m),diff=JSON.stringify(out)!==JSON.stringify(p.cm||[]);if(diff){p.cm=out;await DB.put(p)}
   F.n=nr;if(F.nd===nd)delete F.nd;this.save();if(diff&&p===cur)markNotes()},
- async syncText(code,all){const sp=await mkSpace(code),F=this.fs('s:'+sp.sid),rd=code.length===21&&code[0]!=='M';let f=F.x;const L=all.find(p=>p.share===code);if(!L){f=undefined;F.n=''}
+ async syncText(code,all){const sp=await mkSpace(code),F=this.fs('s:'+sp.sid),rd=ro({share:code});let f=F.x;const L=all.find(p=>p.share===code);if(!L){f=undefined;F.n=''}
   const done=(rev,p)=>{F.x={rev,updated:p.updated};this.save()};const local=!rd&&L&&(!f||L.updated>f.updated);
   if(local&&f){const rev=await Shares.put(sp,L,f.rev);if(rev){this.moved=Date.now();return done(rev,L)}}
   let R=await Shares.get(sp,f?.rev);
@@ -568,13 +579,13 @@ const Sync={
   try{if(cur){touch();await DB.put(cur)}
    let drv=null,drvErr=null;if(this.linked()&&!only)try{drv=await this.syncDrive()}catch(e){drvErr=e}
    let all=await DB.all();
-   for(const p of all)if(p.share&&this.st.sh?.[p.share]?.x&&!(cur&&cur.id===p.id)){await DB.del(p.id);this.changed=true}
+   for(const p of all)if(p.share&&this.st.sh?.[p.share]?.x&&!(cur&&cur.id===p.id)){if(owns(p)){delete p.share;await DB.put(p)}else await DB.del(p.id);this.changed=true}
    all=all.filter(p=>!(p.share&&this.st.sh?.[p.share]?.x));
    if(this.cfg.shares)for(const p of all)if(p.share&&!this.st.sh?.[p.share])this.mark(p.share);
    for(const c of this.codes()){if(only&&c!==only)continue;const L=all.find(p=>p.share===c);const F=this.fs('s:'+(await mkSpace(c)).sid),f=F.x;
     // i progetti condivisi non aperti si controllano di rado, per non consumare il piano gratuito
     if(quiet&&L&&f&&!F.nd&&L.updated<=f.updated&&cur?.share!==c&&Date.now()-(this.seen[c]||0)<5*60e3)continue;
-    try{if(await this.syncShare(c,all)==='missing')missing.push(c);this.seen[c]=Date.now()}catch(e){if(e instanceof TypeError)throw e;this.err=this.err||e.message}}
+    try{const r=await this.syncShare(c,all);if(r==='missing'||r==='gone')missing.push(c);this.seen[c]=Date.now()}catch(e){if(e instanceof TypeError)throw e;this.err=this.err||e.message}}
    if(drv)await this.syncMine(drv,await DB.all());if(drvErr)throw drvErr;
    this.last=Date.now();if(!this.err&&!only)this.st.lastOk=this.last;this.save();
   }catch(e){console.warn(e);this.err=e instanceof TypeError?'Connessione assente o instabile':e.message||String(e);this.last=Date.now()}
@@ -643,7 +654,7 @@ async function renderHome(){await loadProjects();const list=projects.filter(p=>!
  <button class="ib" id="syncB" hidden title="Il tuo spazio" style="position:relative"><span class="sbadge" id="syncS"></span><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/></svg></button><button class="ib" id="hMenu" title="Menu">${ic('dots')}</button></header>
  <main><div class="wrap">
  <div style="text-align:center;padding:${list.length?'14px 0 22px':'50px 0 30px'}"><p style="font-family:'Courier Prime',monospace;font-size:20px;margin:0 0 18px">FADE IN:</p><button class="btn pri" id="hNew">+ Nuovo progetto</button></div>
- ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t" style="${['book','thesis','free'].includes(p.type)?'text-transform:none;font-family:Literata,Georgia,serif':''}">${esc(p.title||'Senza titolo')}</div><div><span class="chip">${KI(p).short}</span>${p.share?`<span class="chip" style="background:var(--sel)">${p.share.length===21&&p.share[0]!=='M'?ROLE[p.share[0]][0]:'Condiviso'}</span>`:''}</div>
+ ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t" style="${['book','thesis','free'].includes(p.type)?'text-transform:none;font-family:Literata,Georgia,serif':''}">${esc(p.title||'Senza titolo')}</div><div><span class="chip">${KI(p).short}</span>${p.share?`<span class="chip" style="background:var(--sel)">${ro(p)?ROLE[p.share[0]][0]:'Condiviso'}</span>`:''}</div>
  <div class="muted small">${pages(p)} pag.${p.type==='free'?'':` · ${sc} ${sc===1?KI(p).unit:KI(p).units}`}${['book','thesis','free'].includes(p.type)?' · '+wc(textOf(p)).toLocaleString('it')+' parole':' · '+(p.characters.length||scriptCharacters(p).length)+' personaggi'}</div><div class="muted small">Modificato ${fmtDate(p.updated)}</div>
  <button class="ib m" data-m="${p.id}">${ic('dots')}</button></div>`}).join('')}</div>`
  :''}
@@ -659,7 +670,7 @@ async function renderHome(){await loadProjects();const list=projects.filter(p=>!
   {label:'Duplica',fn:async()=>{const c=JSON.parse(JSON.stringify(p));c.id=uid();delete c.share;c.title+=' (copia)';c.created=c.updated=Date.now();await DB.put(c);Sync.schedule();render()}},
   {label:'Esporta Fountain',fn:()=>download(safeName(p.title)+'.fountain',toFountain(p))},
   {label:'Esporta backup progetto (.json)',fn:()=>download(safeName(p.title)+'.copione.json',JSON.stringify({app:'copione',v:1,projects:[p]}),'application/json')},
-  p.share?{label:'Esci dalla condivisione',dan:1,fn:async()=>{if(!await confirmBox('Uscire dalla condivisione?','Il progetto sparisce dai tuoi dispositivi. Gli altri collaboratori continuano ad averlo. Se vuoi tenerne una copia, prima usa Duplica.','Esci'))return;await DB.del(p.id);Sync.remove(p);render()}}
+  p.share?{label:owns(p)?'Interrompi condivisione':'Esci dalla condivisione',dan:1,fn:()=>endShare(p.id)}
   :{label:'Sposta nel cestino',dan:1,fn:async()=>{p.deleted=p.updated=Date.now();await DB.put(p);Sync.schedule();toast('Spostato nel cestino');render()}}])});
 }
 async function openProject(id){const p=await DB.get(id);if(!p)return;cur=fixProject(p);curSig=sig(cur);view='project';tab='script';undoS=[];redoS=[];render()}
@@ -1020,7 +1031,7 @@ async function viewExport(main){$('#hx').innerHTML='';const bs=(await DB.backups
  ${cur.type==='thesis'?'<p class="small muted">Nel PDF le note (scritte nel testo tra doppie parentesi, così: ((testo della nota))) compaiono in fondo a ogni capitolo, e l’indice non ha i numeri di pagina. Nel file Word (.docx) le note sono vere note a piè di pagina e l’indice ha i numeri di pagina: all’apertura Word chiede di aggiornarlo (in LibreOffice: Strumenti → Aggiorna → Aggiorna tutto).</p>':''}
  <p class="small muted">Il PDF si crea con la stampa del browser: scegli <b>Salva come PDF</b> e, su computer, disattiva «Intestazioni e piè di pagina». Formato, numeri di scena e frontespizio si cambiano nelle Impostazioni.</p></div>
  <h3>Filigrana</h3><div class="card row"><span class="grow small">${cur.wm?.on?`Attiva: «${esc(cur.wm.text)}» su tutte le pagine del PDF`:'Nessuna filigrana'}</span><button class="btn" id="xWm">Imposta filigrana</button></div>
- ${cur.type==='screenplay'?`<h3>Importa nel progetto</h3><div class="card"><p class="small muted" style="margin-top:0">Sostituisce il copione di questo progetto con un file Fountain, Final Draft o testo. Prima viene creato un backup.</p><button class="btn" id="xImp">Importa e sostituisci copione</button></div>`:''}
+ ${cur.type==='screenplay'?`<h3>Importa nel progetto</h3><div class="card"><p class="small muted" style="margin-top:0">Sostituisce il copione di questo progetto con un file Fountain, Final Draft, testo o backup (.json). Prima viene creato un backup.</p><button class="btn" id="xImp">Importa e sostituisci copione</button></div>`:''}
  <h3>Backup automatici</h3><div class="card"><p class="small muted" style="margin-top:0">Una copia ogni 10 minuti di lavoro, ultime 40 conservate.</p><button class="btn" id="xBk">Crea backup ora</button>
  <div style="margin-top:10px">${bs.length?bs.map(b=>`<div class="row" style="border-top:1px solid var(--line);padding:8px 0"><div class="grow small">${fmtDate(b.date)} · ${b.pages} pag.${b.manual?' · manuale':''}</div><button class="btn small" data-rs="${b.bid}">Ripristina</button></div>`).join(''):'<p class="muted small">Ancora nessun backup.</p>'}</div></div></div>`;
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
@@ -1030,7 +1041,7 @@ async function viewExport(main){$('#hx').innerHTML='';const bs=(await DB.backups
  on('#xFdx',()=>download(safeName(cur.title)+'.fdx',toFDX(cur),'application/xml'));
  $('#xJson').onclick=()=>download(safeName(cur.title)+'.copione.json',JSON.stringify({app:'copione',v:1,projects:[cur]}),'application/json');
  $('#xBk').onclick=async()=>{await autoBackup(true);toast('Backup creato');render()};
- on('#xImp',async()=>{const f=await pickFile('.fountain,.spmd,.txt,.fdx,text/plain');if(!f)return;const t=await readText(f);const r=/\.fdx$/i.test(f.name)?parseFDX(t):parseFountain(t);if(!r.blocks.length)return toast('Nessun contenuto riconosciuto');
+ on('#xImp',async()=>{const f=await pickFile('');if(!f)return;const t=await readText(f);let r;if(/\.json$/i.test(f.name)){try{const p=fixProject(projectsIn(t)[0]);if(p.type!=='screenplay')return toast('Il backup non è una sceneggiatura');r={blocks:p.blocks,tp:p.tp}}catch(e){return toast('File non valido')}}else r=/\.fdx$/i.test(f.name)?parseFDX(t):parseFountain(t);if(!r.blocks.length)return toast('Nessun contenuto riconosciuto');
   if(!await confirmBox('Sostituire il copione?',`Verranno importati ${r.blocks.length} blocchi. Il copione attuale finisce in un backup.`,'Importa',false))return;await autoBackup(true);cur.blocks=r.blocks;Object.entries(r.tp).forEach(([k,v])=>{if(v)cur.tp[k]=v});undoS=[];await saveNow();toast('Copione importato');tab='script';render()});
  $$('[data-rs]').forEach(b=>b.onclick=async()=>{const bk=bs.find(x=>x.bid==b.dataset.rs);if(!await confirmBox('Ripristinare questo backup?',`Il progetto torna alla versione del ${fmtDate(bk.date)}. Lo stato attuale viene salvato in un nuovo backup.`,'Ripristina',false))return;await autoBackup(true);const p=fixProject(JSON.parse(bk.data));p.id=cur.id;for(const k of ['share','cm'])if(cur[k])p[k]=cur[k];else delete p[k];cur=p;undoS=[];await saveNow();toast('Ripristinato');render()})}
 
@@ -1042,28 +1053,41 @@ const ROLE={L:['Sola lettura','Chi apre il link legge tutto il progetto, ma non 
 const segHTML=(rs,on)=>`<div class="seg" role="group" aria-label="Permesso">${rs.map(r=>`<button type="button" data-r="${r}" aria-pressed="${r===on}">${ROLE[r][0]}</button>`).join('')}</div><p class="small" id="rDesc" aria-live="polite" style="margin:8px 0 0">${ROLE[on][1]}</p>`;
 function bindSeg(m,fn){$$('.seg button',m).forEach(b=>b.onclick=()=>{$$('.seg button',m).forEach(x=>x.setAttribute('aria-pressed',x===b));$('#rDesc',m).textContent=ROLE[b.dataset.r][1];fn(b.dataset.r)})}
 async function sharePanel(){if(!Sync.cfg.shares)return toast('Spazio online non disponibile');
- if(tab==='script'&&$('#ed'))syncFromDOM();let pick='L';
- if(!cur.share){const q=modal('Condividi progetto',`<p class="small" style="margin-top:0">Verrà creato un link segreto per <b>${esc(cur.title)}</b>. Chi lo riceve lo apre senza registrarsi; gli altri tuoi copioni restano privati. Cosa può fare?</p>${segHTML(['L','N','M'],pick)}<p class="small muted">Chi ha il link vede tutto il progetto, comprese le schede e gli appunti. Foto, logo e frontespizio importato restano solo su questo dispositivo.</p>`,[{label:'Annulla',value:false},{label:'Crea link',cls:'pri',value:true}]);
-  bindSeg($$('.modal').pop(),r=>pick=r);if(!await q)return;const c='M'+newCode();Sync.mark(c);cur.share=c;if(cur.cm?.length)Sync.fs('s:'+(await mkSpace(c)).sid).nd=Date.now();await saveNow();await Sync.run(false);if(!cur)return;markNotes()}
- const v2=cur.share.length===21,mine=roleOf(cur),rs=v2?['L','N','M'].filter(r=>RANK[r]<=RANK[mine]):['M'];if(!rs.includes(pick))pick=rs[0];
- const links={};for(const r of rs)links[r]=shareLink(v2?await linkCode(cur.share,r):cur.share);
- const q=modal('Progetto condiviso',`${segHTML(rs,pick)}
- <div id="shQ" style="background:#fff;border-radius:12px;padding:8px;max-width:200px;margin:12px auto"></div>
- <input class="i" id="shL" readonly data-nofocus style="font-size:13px">
- ${v2?(mine==='M'?'<p class="small muted" style="margin-bottom:0">Ogni permesso ha un link diverso: manda quello giusto a ciascuno. Un link già mandato non cambia permesso.</p>':''):'<p class="small muted" style="margin-bottom:0">Questo è un link di vecchio tipo, che permette sempre di modificare. Per avere anche «Solo note» e «Sola lettura» esci dalla condivisione tenendo una copia, e condividi la copia.</p>'}`,
- [{label:'Esci dalla condivisione',value:'leave'},{label:'Copia link',value:m=>({copy:$('#shL',m).value})},...(navigator.share?[{label:'Invia…',value:m=>({send:$('#shL',m).value})}]:[]),{label:'Chiudi',cls:'pri',value:null}]);
- const m=$$('.modal').pop();const show=async r=>{pick=r;$('#shL',m).value=links[r];const svg=await qrSVG(links[r]);if(pick===r)$('#shQ',m).innerHTML=svg};bindSeg(m,show);show(pick);const r=await q;
- if(r?.copy){try{await navigator.clipboard.writeText(r.copy);toast('Link copiato: '+ROLE[pick][0].toLowerCase())}catch(e){toast('Copia il link dal campo')}}
- if(r?.send){try{await navigator.share({title:cur.title,text:pick==='L'?`Leggi «${cur.title}»`:pick==='N'?`Leggi «${cur.title}» e lascia le tue note`:`Collabora a «${cur.title}»`,url:r.send})}catch(e){}}
- if(r==='leave'){const k=await modal('Esci dalla condivisione',`<p class="small">Gli altri collaboratori continuano ad avere il progetto. Su questo dispositivo puoi tenerne una copia privata.</p>`,[{label:'Annulla',value:null},{label:'Elimina da qui',value:'del'},{label:'Tieni una copia',cls:'pri',value:'copy'}]);
-  if(!k)return;const old=cur;if(k==='copy'){const c=JSON.parse(JSON.stringify(old));c.id=uid();delete c.share;c.updated=Date.now();await DB.put(c)}
-  await DB.del(old.id);Sync.mark(old.share,true);cur=null;go('home');Sync.run();toast(k==='copy'?'Copia privata creata':'Rimosso')}}
+ if(tab==='script'&&$('#ed'))syncFromDOM();const p=cur;let pick='L';
+ // un solo pannello: dopo «Crea link» resta aperto e mostra link e QR
+ const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="box" role="dialog" aria-modal="true"><h3></h3><div class="bd"></div></div>';document.body.appendChild(m);
+ const close=()=>m.remove(),bd=$('.bd',m),T=t=>$('h3',m).textContent=t;m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()};
+ const draw=async st=>{const v2=p.share.length===21,mine=roleOf(p),rs=v2?['L','N','M'].filter(r=>RANK[r]<=RANK[mine]):['M'];if(!rs.includes(pick))pick=rs[0];
+  const links={};for(const r of rs)links[r]=shareLink(v2?await linkCode(p.share,r):p.share);T('Progetto condiviso');
+  bd.innerHTML=`${rs.length>1?segHTML(rs,pick):`<p class="small" style="margin:0"><b>${ROLE[pick][0]}</b>. ${ROLE[pick][1]}</p>`}
+  <div id="shQ" style="background:#fff;border-radius:12px;padding:8px;width:200px;min-height:200px;max-width:100%;margin:12px auto"></div>
+  <input class="i" id="shL" readonly aria-label="Link" style="font-size:13px"><p class="small muted" id="shS" aria-live="polite" style="margin:8px 0 0">${st||(rs.length>1?'Ogni permesso ha un link diverso: manda a ciascuno quello giusto.':'')}</p>
+  <div class="stack"><button class="btn pri" id="shGo">${navigator.share?'Condividi':'Copia link'}</button><button class="btn stop" id="shX">${owns(p)?'Interrompi condivisione':'Esci dalla condivisione'}</button><button class="btn" id="shC">Chiudi</button></div>`;
+  const L=$('#shL',m);const show=async r=>{pick=r;L.value=links[r];const svg=await qrSVG(links[r]);if(pick===r&&m.isConnected)$('#shQ',m).innerHTML=svg};if(rs.length>1)bindSeg(m,show);show(pick);
+  const copy=async()=>{try{await navigator.clipboard.writeText(L.value);toast('Link copiato: '+ROLE[pick][0].toLowerCase())}catch(e){L.select();toast('Tieni premuto sul link per copiarlo')}};L.onclick=copy;
+  $('#shGo',m).onclick=()=>navigator.share?navigator.share({title:p.title,text:pick==='L'?`Leggi «${p.title}»`:pick==='N'?`Leggi «${p.title}» e lascia le tue note`:`Collabora a «${p.title}»`,url:L.value}).catch(e=>{if(e.name!=='AbortError')copy()}):copy();
+  $('#shX',m).onclick=async()=>{if(await endShare(p.id))close()};$('#shC',m).onclick=close};
+ if(p.share)return draw();
+ T('Condividi progetto');bd.innerHTML=`<p class="small" style="margin-top:0">Chi riceve il link di <b>${esc(p.title)}</b> lo apre senza registrarsi. Cosa può fare?</p>${segHTML(['L','N','M'],pick)}<p class="small muted">Chi ha il link vede tutto il progetto, comprese le schede e gli appunti. Foto, logo e frontespizio importato restano solo su questo dispositivo.</p><div class="stack"><button class="btn pri" id="shN">Crea link</button><button class="btn" id="shC">Annulla</button></div>`;
+ bindSeg(m,r=>pick=r);$('#shC',m).onclick=close;
+ $('#shN',m).onclick=async e=>{e.target.disabled=true;const c='P'+newCode(),F=Sync.fs('s:'+(await mkSpace(c)).sid);Sync.mark(c);p.share=c;if(p.cm?.length)F.nd=Date.now();if(cur===p)await saveNow();else await DB.put(p);await draw('Metto online il progetto…');if(cur===p)markNotes();
+  for(let i=0;i<3&&!F.x;i++){while(Sync.busy)await new Promise(r=>setTimeout(r,150));if(!F.x)await Sync.run(true,c)}
+  const s=$('#shS',m);if(s)s.textContent=F.x?'Pronto. Ogni permesso ha un link diverso: manda a ciascuno quello giusto.':'Non ancora online: il link funzionerà appena torna la connessione.';Sync.run()}}
+// chi ha creato il link lo spegne per tutti e tiene il progetto; gli altri possono solo uscire
+async function endShare(id){const get=async()=>cur?.id===id?cur:DB.get(id);let p=await get();if(!p?.share)return true;const code=p.share,mine=owns(p);
+ const ok=await modal(mine?'Interrompere la condivisione?':'Uscire dalla condivisione?',mine?'<p>Le persone con cui hai condiviso il progetto non lo vedranno più. A te resta tutto.</p><p class="small muted">Se qualcuno ha già scaricato o duplicato il testo, quella copia gli rimane.</p>':'<p>Il progetto sparisce dai tuoi dispositivi. Gli altri continuano a vederlo.</p>',[{label:'Annulla',value:false},{label:'Conferma',cls:'stop',value:true}]);if(!ok)return false;
+ const free=async()=>{while(Sync.busy)await new Promise(r=>setTimeout(r,150))};
+ if(!mine){await free();await DB.del(id);Sync.mark(code,true);if(cur?.id===id)cur=null;go('home');Sync.run();toast('Sei uscito dalla condivisione');return true}
+ if(!navigator.onLine){toast('Serve la connessione per interrompere la condivisione');return false}
+ await free();await Sync.run(true,code);await free();Sync.busy=true;
+ try{await Shares.stop(await mkSpace(code));p=await get();if(p){delete p.share;p.updated=Math.max(Date.now(),p.updated+1);await DB.put(p);if(p===cur)curSig=sig(cur)}Sync.mark(code,true)}catch(e){toast(e instanceof TypeError?'Connessione assente: riprova':e.message);return false}finally{Sync.busy=false}
+ render();Sync.run();toast('Condivisione interrotta');return true}
 async function joinShare(code){code=normCode(code);if(!okCode(code))return toast('Link non valido');
  // stesso progetto già aperto con un altro link: vale il permesso più alto
  const sid=(await mkSpace(code)).sid;for(const p of await DB.all()){if(!p.share||(await mkSpace(p.share)).sid!==sid)continue;
   if(RANK[roleOf({share:code})]<=RANK[roleOf(p)])return openProject(p.id);while(Sync.busy)await new Promise(r=>setTimeout(r,200));Sync.mark(p.share,true);Sync.mark(code);p.share=code;await DB.put(p);await openProject(p.id);return Sync.run(true,code)}
  Sync.mark(code);toast('Apro il progetto condiviso…');while(Sync.busy)await new Promise(r=>setTimeout(r,200));await Sync.run(true,code);const p=(await DB.all()).find(p=>p.share===code);
- if(p){openProject(p.id)}else{const gone=(Sync.missing||[]).includes(code);if(gone){delete Sync.st.sh[code];Sync.save()}toast(gone?'Progetto non trovato: il link potrebbe non essere più valido':'Non riesco ad aprirlo ora: riprovo appena possibile')}}
+ if(p){openProject(p.id)}else{const gone=(Sync.missing||[]).includes(code);if(gone){delete Sync.st.sh[code];Sync.save()}toast(gone?'Questo progetto non è più condiviso, o il link non è completo':'Non riesco ad aprirlo ora: riprovo appena possibile')}}
 
 /* ---------- lettura e note dei collaboratori ---------- */
 function viewRead(main){const free=cur.type==='free',N=canNote(cur);
@@ -1090,7 +1114,7 @@ async function noteForm(pt,old){const p=cur;const r=await modal(old?'Modifica no
 async function putNote(n){n.t=Math.max(Date.now(),(n.t||0)+1);cur.cm=mergeNotes([n],(cur.cm||[]).filter(x=>x.id!==n.id));markNotes();const c=cur.share;if(!c)return save();
  await DB.put(cur);Sync.fs('s:'+(await mkSpace(c)).sid).nd=n.t;Sync.save();Sync.run(true,c)}
 function notesDrawer(){$$('.drawer').forEach(e=>e.remove());const pt=notePoint();const d=document.createElement('div');d.className='drawer';const add=canNote(cur);
- const list=liveNotes().sort((x,y)=>(x.ok?1:0)-(y.ok?1:0)||x.a-y.a);const own=n=>!cur.share||roleOf(cur)==='M'||n.u===S.me?.id;
+ const list=liveNotes().sort((x,y)=>(x.ok?1:0)-(y.ok?1:0)||x.a-y.a);const own=n=>!cur.share||!ro(cur)||n.u===S.me?.id;
  d.innerHTML=`<div class="sh"></div><div class="pn"><div class="row"><h2 class="grow" style="margin:0">Note</h2><button class="ib" data-x title="Chiudi">✕</button></div>
  ${add?'<button class="btn pri" data-add style="width:100%;margin:10px 0">+ Aggiungi nota</button>':''}
  ${list.length?list.map(n=>`<div class="note ${n.ok?'ok':''}" data-nid="${esc(n.id)}"><div class="row small"><b class="grow">${esc(n.w)}</b><span class="muted">${fmtDate(n.a)}</span></div>${n.q?`<button class="nq" data-go title="Vai al punto">${esc(n.q)}</button>`:''}<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(n.x)}</div>
@@ -1489,10 +1513,24 @@ function printDoc(html){if(view==='project'&&tab==='script')syncFromDOM();printH
 
 /* ---------- import / backup ---------- */
 async function exportAll(){await loadProjects();download(`definidraft-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'copione',v:1,date:Date.now(),projects}),'application/json')}
-async function importFile(){const f=await pickFile('.fountain,.spmd,.txt,.fdx,.json,application/json,text/plain');if(!f)return;let t;try{t=await readText(f)}catch(e){return toast('Impossibile leggere il file')}
- try{if(/\.json$/i.test(f.name)||/^\s*\{/.test(t)){const d=JSON.parse(t);const list=d.projects||(d.blocks?[d]:[]);if(!list.length)throw 0;let n=0;
-   for(const p0 of list){const p=fixProject(p0);const ex=await DB.get(p.id);if(ex&&ex.updated>=p.updated)continue;if(ex){await DB.addBackup({pid:ex.id,date:Date.now(),pages:pages(fixProject(ex)),manual:true,data:JSON.stringify(ex)})}await DB.put(p);n++}
-   toast(n?`Importati ${n} progetti`:'Già aggiornati');go('home');return}
+// contenuto senza i dati che dipendono dal dispositivo
+const bare=p=>JSON.stringify({...p,updated:0,created:0,deleted:0,share:0,noSync:0,cm:0});
+async function importProjects(list){const single=list.length===1;const neu=[],older=[];let same=0;
+ for(const p0 of list){if(!p0||typeof p0!=='object')continue;const p=fixProject(p0);p.id=p.id||uid();delete p.share;delete p.noSync;if(single)p.deleted=false;const ex=await DB.get(p.id);
+  if(!ex)neu.push(p);else if(!ex.deleted&&bare(fixProject(JSON.parse(JSON.stringify(ex))))===bare(p))same++;
+  else if(ro(ex)||(!ex.deleted&&ex.updated>=p.updated))older.push([p,ex]);else if(ex.deleted&&p.deleted)same++;else neu.push(Object.assign(p,{old:ex}))}
+ let how='copy';
+ if(older.length){const can=older.every(([,ex])=>!ro(ex));const names=older.slice(0,6).map(([p,ex])=>`<li>${esc(ex.title)}<br><span class="muted">backup del ${fmtDate(p.updated)}, qui ${fmtDate(ex.updated)}</span></li>`).join('');
+  how=await modal(older.length===1?'Hai già questo progetto':'Hai già questi progetti',`<div class="small"><p style="margin-top:0">Sul dispositivo c’è una versione più recente di quella del backup:</p><ul style="padding-left:18px">${names}${older.length>6?`<li>e altri ${older.length-6}</li>`:''}</ul><p class="muted">«Importa come copia» le tiene entrambe.${can?' «Sostituisci» torna al backup; la versione attuale resta nei backup del progetto, nella scheda Esporta.':''}</p></div>`,[{label:'Annulla',value:null},...(can?[{label:'Sostituisci',value:'replace'}]:[]),{label:'Importa come copia',cls:'pri',value:'copy'}]);
+  if(!how&&!neu.length)return}
+ let last='',n=0;const over=async(p,ex)=>{await DB.addBackup({pid:ex.id,date:Date.now(),pages:pages(fixProject(ex)),manual:true,data:JSON.stringify(ex)});if(ex.share)p.share=ex.share;if(ex.cm)p.cm=ex.cm;p.updated=Math.max(Date.now(),ex.updated+1);await DB.put(p)};
+ for(const p of neu){const ex=p.old;delete p.old;if(ex)await over(p,ex);else await DB.put(p);last=p.id;n++}
+ if(how)for(const [p,ex] of older){if(how==='replace')await over(p,ex);else{p.id=uid();p.title+=' (backup)';p.deleted=false;p.updated=Date.now();await DB.put(p)}last=p.id;n++}
+ if(!n)return toast(same?'Questo backup è già presente, identico':'Nessun progetto nel file');
+ Sync.schedule();toast(n===1?'Progetto importato':`Importati ${n} progetti`);if(n===1&&!(await DB.get(last)).deleted)return openProject(last);go('home')}
+const projectsIn=t=>{const d=JSON.parse(t);return Array.isArray(d)?d:d.projects||(d.blocks?[d]:[])};
+async function importFile(){const f=await pickFile('');if(!f)return;let t;try{t=await readText(f)}catch(e){return toast('Impossibile leggere il file')}
+ try{if(/\.json$/i.test(f.name)||/^\s*[\[{]/.test(t)&&(()=>{try{JSON.parse(t);return true}catch(e){return false}})()){const list=projectsIn(t);if(!list.length)return toast('Nel file non ci sono progetti di DefiniDraft');return await importProjects(list)}
   const r=/\.fdx$/i.test(f.name)||/<FinalDraft/.test(t)?parseFDX(t):parseFountain(t);if(!r.blocks.length)return toast('Nessun contenuto riconosciuto');
   const p=newProject(r.tp.title||f.name.replace(/\.[^.]+$/,''));p.blocks=r.blocks;Object.entries(r.tp).forEach(([k,v])=>{if(v)p.tp[k]=v});p.title=p.tp.title||p.title;await DB.put(p);toast('Importato');openProject(p.id)}
  catch(e){console.error(e);toast('File non valido')}}

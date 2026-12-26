@@ -53,24 +53,37 @@ const TABLES = [
   'CREATE TABLE IF NOT EXISTS shares (sid TEXT PRIMARY KEY, rev TEXT NOT NULL, z INTEGER NOT NULL, d TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID',
   // impronte delle chiavi di scrittura: w per il testo, n per le note. Senza riga (vecchi link) chi ha il link puo' scrivere
   'CREATE TABLE IF NOT EXISTS access (sid TEXT PRIMARY KEY, w TEXT NOT NULL, n TEXT NOT NULL) WITHOUT ROWID',
+  // chiave di chi ha creato il link: solo lui puo' interrompere la condivisione
+  'CREATE TABLE IF NOT EXISTS owners (sid TEXT PRIMARY KEY, o TEXT NOT NULL) WITHOUT ROWID',
   'CREATE TABLE IF NOT EXISTS notes (sid TEXT PRIMARY KEY, rev TEXT NOT NULL, z INTEGER NOT NULL, d TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID',
 ];
 const KEY = /^[0-9a-f]{64}$/;
 const print = async k => [...new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(k)))].map(x => x.toString(16).padStart(2, '0')).join('');
-const packet = r => new Response(r.d, { headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store', 'X-Rev': r.rev, 'X-Z': String(r.z), 'X-Nrev': r.nrev || '' } });
+const packet = r => new Response(r.d, { headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store', 'X-Rev': r.rev, 'X-Z': String(r.z), 'X-Nrev': r.nrev || '', 'X-Own': r.own ? '1' : '0' } });
 
 async function share(req, env, sid, notes, q) {
   const dbs = [env.DB, env.DB2, env.DB3, env.DB4, env.DB5, env.DB6, env.DB7, env.DB8, env.DB9, env.DB10].filter(Boolean);
   if (!dbs.length) return json({ error: 'database_non_configurato' }, 503);
   // le tabelle si creano da sole al primo uso
   const run = async (db, f) => { try { return await f(db); } catch (e) { if (!/no such table/i.test(String(e))) throw e; await db.batch(TABLES.map(t => db.prepare(t))); return f(db); } };
-  let home = null, rev = null, nrev = '';
+  let home = null, rev = null, nrev = '', own = 0;
   for (const db of dbs) {
-    const r = await run(db, x => x.prepare('SELECT rev,(SELECT rev FROM notes WHERE sid=?1) nrev FROM shares WHERE sid=?1').bind(sid).first());
-    if (r) { home = db; rev = r.rev; nrev = r.nrev || ''; break; }
+    const r = await run(db, x => x.prepare('SELECT rev,(SELECT rev FROM notes WHERE sid=?1) nrev,(SELECT 1 FROM owners WHERE sid=?1) own FROM shares WHERE sid=?1').bind(sid).first());
+    if (r) { home = db; rev = r.rev; nrev = r.nrev || ''; own = r.own ? 1 : 0; break; }
   }
+  // le chiavi restano anche dopo l'interruzione: il link non puo' tornare in vita
+  if (!home) for (const db of dbs) if (await db.prepare('SELECT 1 FROM access WHERE sid=?').bind(sid).first()) return json({ error: 'interrotta' }, 410);
   const key = async h => { const k = req.headers.get(h) || ''; return KEY.test(k) ? print(k) : ''; };
   const access = () => home.prepare('SELECT w,n FROM access WHERE sid=?').bind(sid).first();
+  if (req.method === 'DELETE' && !notes) {
+    if (!home) return json({ error: 'non_trovato' }, 404);
+    const a = await access(), o = await home.prepare('SELECT o FROM owners WHERE sid=?').bind(sid).first();
+    if (o ? o.o !== await key('X-Own-Key') : a && a.w !== await key('X-Write-Key')) return json({ error: 'permesso_negato' }, 403);
+    await home.batch([
+      home.prepare("INSERT INTO access (sid,w,n) VALUES (?,'','') ON CONFLICT(sid) DO NOTHING").bind(sid),
+      home.prepare('DELETE FROM shares WHERE sid=?').bind(sid), home.prepare('DELETE FROM notes WHERE sid=?').bind(sid)]);
+    return json({ ok: true });
+  }
   if (notes) {
     if (!home) return json({ error: 'non_trovato' }, 404);
     const a = await access();
@@ -79,8 +92,8 @@ async function share(req, env, sid, notes, q) {
   if (req.method === 'GET') {
     if (!home || (notes && !nrev)) return json({ error: 'non_trovato' }, 404);
     if (notes) return packet(await home.prepare('SELECT rev,z,d FROM notes WHERE sid=?').bind(sid).first());
-    if (q.get('rev') === rev) return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store', 'X-Nrev': nrev } });
-    return packet({ ...await home.prepare('SELECT rev,z,d FROM shares WHERE sid=?').bind(sid).first(), nrev });
+    if (q.get('rev') === rev) return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store', 'X-Nrev': nrev, 'X-Own': String(own) } });
+    return packet({ ...await home.prepare('SELECT rev,z,d FROM shares WHERE sid=?').bind(sid).first(), nrev, own });
   }
   if (req.method === 'PUT') {
     if (Number(req.headers.get('Content-Length')) > MAX) return json({ error: 'troppo_grande' }, 413);
@@ -94,14 +107,15 @@ async function share(req, env, sid, notes, q) {
       // scrive solo se nessun altro ha salvato nel frattempo
       if (home) done = (await home.prepare(`UPDATE ${t} SET rev=?,z=?,d=?,at=? WHERE sid=? AND rev=?`).bind(nr, z, d, at, sid, base).run()).meta.changes;
     } else if (notes || !home) {
-      const db = home || dbs[dbs.length - 1], w = await key('X-Write-Key'), n = await key('X-Note-Key');
+      const db = home || dbs[dbs.length - 1], w = await key('X-Write-Key'), n = await key('X-Note-Key'), o = await key('X-Own-Key');
       const st = [db.prepare(`INSERT INTO ${t} (sid,rev,z,d,at) VALUES (?,?,?,?,?) ON CONFLICT(sid) DO NOTHING`).bind(sid, nr, z, d, at)];
       // le chiavi si fissano solo insieme alla creazione
       if (!notes && w && n) st.push(db.prepare('INSERT INTO access (sid,w,n) SELECT ?1,?2,?3 WHERE EXISTS (SELECT 1 FROM shares WHERE sid=?1 AND rev=?4) ON CONFLICT(sid) DO NOTHING').bind(sid, w, n, nr));
+      if (!notes && w && n && o) { st.push(db.prepare('INSERT INTO owners (sid,o) SELECT ?1,?2 WHERE EXISTS (SELECT 1 FROM shares WHERE sid=?1 AND rev=?3) ON CONFLICT(sid) DO NOTHING').bind(sid, o, nr)); own = 1; }
       done = (await db.batch(st))[0].meta.changes;
     }
     if (!done) return json({ error: home ? 'conflitto' : 'non_trovato' }, home || !base ? 409 : 404);
-    return json({ rev: nr, nrev: notes ? nr : nrev });
+    return json({ rev: nr, nrev: notes ? nr : nrev, own });
   }
   return bad();
 }
