@@ -126,6 +126,8 @@ button.nq{cursor:pointer}
 .note{border-top:1px solid var(--line);padding:12px 0}.note.ok>div:not(:last-child),.note.ok .nq{color:var(--muted);text-decoration:line-through}
 .note .btn.small{min-height:36px;padding:6px 10px}
 .tb.rbar{display:flex;align-items:center;gap:10px;padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+.lb{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.prow{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;border:0;border-top:1px solid var(--line);background:none;color:inherit;text-align:left;font-size:15px;padding:6px 0;overflow-wrap:anywhere}.prow svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:1.8;flex:none}
 .stack{display:flex;flex-direction:column;gap:8px;margin-top:14px}.stack .btn{width:100%;min-height:46px}
 .btn.stop{background:#b3132b;border-color:#b3132b;color:#fff}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -298,6 +300,7 @@ const I={
  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
  up:'<path d="M18 15l-6-6-6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',go:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ chev:'<path d="M9 6l6 6-6 6"/>',
  note:'<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
  imp:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'
 };
@@ -420,31 +423,36 @@ function newCode(){const r=crypto.getRandomValues(new Uint8Array(20));return [..
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const unb64=t=>{const bin=atob(t);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
 const b64url=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-/* permessi dei link: P chi ha creato la condivisione, M modifica, N solo note, L sola lettura. Da un codice si ricava solo quello più debole, mai il contrario;
+/* codici: Q chi condivide con link personali, G il link personale di qualcuno (il permesso lo tiene il server e può cambiare).
+   Link generici della prima versione: P chi ha creato la condivisione, M modifica, N solo note, L sola lettura. Da un codice si ricava solo quello più debole, mai il contrario;
    il server accetta testo e note solo con la chiave giusta. I codici di 20 caratteri sono i vecchi link, senza permessi. */
-const RANK={L:0,N:1,M:2,P:3};
-const okCode=c=>c.length===20||/^[PMNL].{20}$/.test(c);
-const roleOf=p=>p?.share?.length===21?p.share[0]:'M';
+const RANK={L:0,N:1,M:2,P:3,Q:3};
+const okCode=c=>c.length===20||/^[QGPMNL].{20}$/.test(c);
+const roleOf=p=>p?.share?.length===21?(p.share[0]==='G'?Sync.st.role?.[p.share]||'L':p.share[0]):'M';
 const ro=p=>!!p?.rdonly||RANK[roleOf(p)]<2;
 // può interrompere per tutti chi ha creato il link; i link nati prima di questa regola non hanno un proprietario
-const owns=p=>roleOf(p)==='P'||!!(p?.share&&!ro(p)&&Sync.st.noOwn?.[p.share]);
-const canNote=p=>p?.share?.length===21&&p.share[0]!=='L';
+const owns=p=>RANK[roleOf(p)]>2||!!(p?.share&&!ro(p)&&Sync.st.noOwn?.[p.share]);
+const canNote=p=>p?.share?.length===21&&roleOf(p)!=='L';
 const sha=async x=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x)));
 const hex=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join('');
-async function linkCode(code,to){let r=code[0],x=code.slice(1);for(const [a,b,tag] of [['P','M','modifica'],['M','N','note'],['N','L','leggi']])if(r===a&&RANK[to]<RANK[a]){x=[...await sha('definidraft-'+tag+':'+x)].slice(0,20).map(v=>ALPH[v%32]).join('');r=b}return r===to?r+x:null}
+async function linkCode(code,to){let r=code[0],x=code.slice(1);for(const [a,b,tag] of [['Q','M','persone'],['P','M','modifica'],['M','N','note'],['N','L','leggi']])if(r===a&&RANK[to]<RANK[a]){x=[...await sha('definidraft-'+tag+':'+x)].slice(0,20).map(v=>ALPH[v%32]).join('');r=b}return r===to?r+x:null}
 async function streamBytes(u,ts){const st=new Blob([u]).stream().pipeThrough(ts);return new Uint8Array(await new Response(st).arrayBuffer())}
 const spaceCache=new Map();
 async function mkSpace(code){if(spaceCache.has(code))return spaceCache.get(code);
  const keyOf=async c=>crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('copione-chiave-v1'),iterations:150000,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ if(code[0]==='G'&&code.length===21){const lid=hex(await sha('definidraft-link:'+code)),sp={code,lid,sid:'g'+lid,url:'api/link/'+lid,gkey:await keyOf(code),keyOf};spaceCache.set(code,sp);return sp}
  const v2=code.length===21,L=v2?await linkCode(code,'L'):code,N=v2&&code[0]!=='L'?await linkCode(code,'N'):'';
- const sp={code,sid:hex(await sha('copione-spazio:'+L)),key:await keyOf(L)};
+ const sp={code,sid:hex(await sha('copione-spazio:'+L)),key:await keyOf(L)};sp.url='api/share/'+sp.sid;
  if(N){sp.nkey=await keyOf(N);sp.nt=hex(await sha('definidraft-scrive-note:'+N))}
- if(v2&&RANK[code[0]]>1)sp.wt=hex(await sha('definidraft-scrive:'+await linkCode(code,'M')));if(v2&&code[0]==='P')sp.ot=hex(await sha('definidraft-proprietario:'+code));
+ if(v2&&RANK[code[0]]>1)sp.wt=hex(await sha('definidraft-scrive:'+await linkCode(code,'M')));if(v2&&RANK[code[0]]>2)sp.ot=hex(await sha('definidraft-proprietario:'+code));if(v2&&code[0]==='Q'){sp.okey=await keyOf(code);sp.pack={l:L,n:N}}
  spaceCache.set(code,sp);return sp}
-async function sealFor(sp,obj){let u=new TextEncoder().encode(JSON.stringify(obj));let z=false;if(window.CompressionStream){u=await streamBytes(u,new CompressionStream('gzip'));z=true}
+// il link personale porta le chiavi del progetto, cifrate con il codice del link
+async function unlock(sp,k){if(sp.key||!k)return;const {l,n}=await openFrom({key:sp.gkey},k,false);sp.key=await sp.keyOf(l);sp.nkey=await sp.keyOf(n)}
+async function sealFor(sp,obj,zip=true){let u=new TextEncoder().encode(JSON.stringify(obj));let z=false;if(zip&&window.CompressionStream){u=await streamBytes(u,new CompressionStream('gzip'));z=true}
  const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},sp.key,u));const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return{d:b64(out),z}}
 async function openFrom(sp,d,z){const u=unb64(d);let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},sp.key,u.slice(12)));if(z)pt=await streamBytes(pt,new DecompressionStream('gzip'));return JSON.parse(new TextDecoder().decode(pt))}
 class Gone extends Error{}
+class NewRole extends Error{}
 const gone410=async r=>{const e=new Gone();try{e.keep=!!(await r.json()).keep}catch(x){}return e};
 class NeedLogin extends Error{constructor(){super('Ricollega Google Drive: tocca la nuvoletta')}}
 
@@ -453,15 +461,21 @@ const noPics=p=>{const c=JSON.parse(JSON.stringify(p));delete c.share;delete c.n
 // le immagini dei progetti condivisi restano sul dispositivo: rimettile dopo ogni scaricamento
 function keepPics(P,L){if(!L)return P;if(L.cm)P.cm=L.cm;for(const k of ['characters','locations']){const m=new Map((L[k]||[]).map(x=>[x.id,x.photo]));P[k].forEach(x=>{if(!x.photo&&m.get(x.id))x.photo=m.get(x.id)})}
  for(const k of ['logo','tpImg'])if(!P.tp[k]&&L.tp?.[k])P.tp[k]=L.tp[k];return P}
-const Shares={nr:undefined,own:undefined,
- keys:sp=>({...(sp.wt?{'X-Write-Key':sp.wt}:{}),...(sp.nt?{'X-Note-Key':sp.nt}:{}),...(sp.ot?{'X-Own-Key':sp.ot}:{})}),
- async stop(sp,keep){const r=await fetch(`api/share/${sp.sid}${keep?'?keep=1':''}`,{method:'DELETE',headers:this.keys(sp)});if(!r.ok&&r.status!==404&&r.status!==410)throw new Error(r.status===403?'Solo chi ha creato il link può interrompere la condivisione':'Non riesco a interrompere ora: riprova')},
- async get(sp,rev){const r=await fetch(`api/share/${sp.sid}${rev?'?rev='+rev:''}`,{cache:'no-store'});if(r.status===404)return null;if(r.status===410)throw await gone410(r);if(!r.ok)throw new Error('Condivisione non disponibile ('+r.status+')');this.nr=r.headers.get('X-Nrev')||'';this.own=r.headers.get('X-Own')==='1';if(r.status===204)return{same:true};
+const Shares={nr:undefined,own:undefined,role:'',
+ keys:sp=>({...(sp.wt?{'X-Write-Key':sp.wt}:{}),...(sp.nt?{'X-Note-Key':sp.nt}:{}),...(sp.ot?{'X-Own-Key':sp.ot}:{}),...(sp.okey?{'X-Closed':'1'}:{})}),
+ async stop(sp,keep){const r=await fetch(`${sp.url}${keep?'?keep=1':''}`,{method:'DELETE',headers:this.keys(sp)});if(!r.ok&&r.status!==404&&r.status!==410)throw new Error(r.status===403?'Solo chi ha creato il link può interrompere la condivisione':'Non riesco a interrompere ora: riprova')},
+ async get(sp,rev){const r=await fetch(`${sp.url}${rev?'?rev='+rev:''}`,{cache:'no-store',headers:sp.ot?this.keys(sp):{}});this.role=r.headers.get('X-Role')||'';if(r.status===404)return null;if(r.status===410)throw await gone410(r);if(!r.ok)throw new Error('Condivisione non disponibile ('+r.status+')');this.nr=r.headers.get('X-Nrev')||'';this.own=r.headers.get('X-Own')==='1';if(r.status===204)return{same:true};
+  if(sp.lid){const k=r.headers.get('X-Keys');await unlock(sp,k);Sync.fs('s:'+sp.sid).k=k}
   return{p:fixProject(await openFrom(sp,await r.text(),r.headers.get('X-Z')==='1')),rev:r.headers.get('X-Rev')}},
- async send(sp,sub,sealed,base){const r=await fetch(`api/share/${sp.sid}${sub}?z=${sealed.z?1:0}${base?'&base='+base:''}`,{method:'PUT',headers:{'Content-Type':'text/plain',...this.keys(sp)},body:sealed.d});
-  if(r.status===410)throw await gone410(r);if(r.status===409||r.status===404)return null;if(r.status===403)throw new Error('Questo link non permette di scrivere qui');if(r.status===413)throw new Error('troppo_grande');if(!r.ok)throw new Error('Condivisione non disponibile ('+r.status+')');const d=await r.json();this.nr=d.nrev;this.own=!!d.own;return d.rev},
+ async send(sp,sub,sealed,base){const r=await fetch(`${sp.url}${sub}?z=${sealed.z?1:0}${base?'&base='+base:''}`,{method:'PUT',headers:{'Content-Type':'text/plain',...this.keys(sp)},body:sealed.d});
+  if(r.status===410)throw await gone410(r);if(r.status===409||r.status===404)return null;if(r.status===403&&r.headers.get('X-Role')){this.role=r.headers.get('X-Role');throw new NewRole()}if(r.status===403)throw new Error('Questo link non permette di scrivere qui');if(r.status===413)throw new Error('troppo_grande');if(!r.ok)throw new Error('Condivisione non disponibile ('+r.status+')');const d=await r.json();this.nr=d.nrev;this.own=!!d.own;this.role=d.role||'';return d.rev},
  async put(sp,p,base){try{return await this.send(sp,'',await sealFor(sp,noPics(p)),base)}catch(e){throw e.message==='troppo_grande'?new Error('Il progetto condiviso «'+p.title+'» è troppo grande'):e}},
- async notes(sp){const r=await fetch(`api/share/${sp.sid}/notes`,{cache:'no-store',headers:{'X-Note-Key':sp.nt}});if(r.status===410)throw await gone410(r);if(r.status===404)return{n:[],rev:''};if(!r.ok)throw new Error('Note non disponibili ('+r.status+')');return{n:(await openFrom({key:sp.nkey},await r.text(),r.headers.get('X-Z')==='1')).notes||[],rev:r.headers.get('X-Rev')}},
+ async notes(sp){const r=await fetch(`${sp.url}/notes`,{cache:'no-store',headers:this.keys(sp)});if(r.status===403)return null;if(r.status===410)throw await gone410(r);if(r.status===404)return{n:[],rev:''};if(!r.ok)throw new Error('Note non disponibili ('+r.status+')');return{n:(await openFrom({key:sp.nkey},await r.text(),r.headers.get('X-Z')==='1')).notes||[],rev:r.headers.get('X-Rev')}},
+ // persone: nome e codice viaggiano cifrati, solo chi condivide li legge
+ async people(sp){const r=await fetch(sp.url+'/links',{cache:'no-store',headers:this.keys(sp)});if(!r.ok)throw new Error('Elenco non disponibile ('+r.status+')');const out=[];for(const x of (await r.json()).links)try{out.push({...await openFrom({key:sp.okey},x.m,false),role:x.role})}catch(e){}return out},
+ async person(sp,b){const r=await fetch(sp.url+'/links',{method:'PUT',headers:{...this.keys(sp),'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status===409?'Hai raggiunto il massimo di 200 link per questo progetto':'Modifica non riuscita: riprova')},
+ async invite(sp,name,role){const code='G'+newCode(),g=await mkSpace(code);await this.person(sp,{id:g.lid,role,k:(await sealFor({key:g.gkey},sp.pack,false)).d,m:(await sealFor({key:sp.okey},{name,code},false)).d});return{name,code,role}},
+ async setRole(sp,p,role){await this.person(sp,{id:(await mkSpace(p.code)).lid,role})},
  async putNotes(sp,n,base){try{return await this.send(sp,'/notes',await sealFor({key:sp.nkey},{notes:n}),base)}catch(e){throw e.message==='troppo_grande'?new Error('Le note sono troppe'):e}}
 };
 // note: per ognuna vale la versione più recente; le eliminate restano come segnaposto
@@ -524,20 +538,24 @@ const Sync={
  async apply(P,L){if(cur&&cur.id===P.id){flush();if(L&&sig(cur)!==sig(L)){this.again=true;return false}if(cur.cm)P.cm=cur.cm;await DB.put(P);cur=P;curSig=sig(P);this.curNew=true}else await DB.put(P);this.changed=true;return true},
  // due versioni modificate: resta la più recente, l'altra va nei backup
  async merge(P,L,put){if(P.updated===L.updated&&sig(P)===sig(L))return'same';if(P.updated>=L.updated){await this.backup(L);return await this.apply(P,L)?'theirs':'retry'}await this.backup(P);return'mine'},
- async syncShare(code,all){Shares.nr=Shares.own=undefined;try{const r=await this.syncText(code,all);if(Shares.own===false&&RANK[roleOf({share:code})]===2)(this.st.noOwn||(this.st.noOwn={}))[code]=1;if(r!=='missing')await this.syncNotes(code);return r}catch(e){if(!(e instanceof Gone))throw e;await this.gone(code,e.keep);return'gone'}},
+ async syncShare(code,all){Shares.nr=Shares.own=undefined;try{const r=await this.syncText(code,all);this.newRole(code);if(Shares.own===false&&RANK[roleOf({share:code})]===2)(this.st.noOwn||(this.st.noOwn={}))[code]=1;if(r!=='missing')await this.syncNotes(code);return r}catch(e){if(e instanceof NewRole){this.newRole(code);this.again=true;return}if(!(e instanceof Gone))throw e;await this.gone(code,e.keep);return'gone'}},
+ // chi condivide ha cambiato il permesso di questo link
+ newRole(code){const r=Shares.role;if(code[0]!=='G'||code.length!==21||!r)return;const m=this.st.role||(this.st.role={}),old=m[code];if(old===r)return;const p=cur?.share===code?cur:null;if(p)flush();m[code]=r;
+  if(old){const F=this.fs('s:g'+(spaceCache.get(code)?.lid||''));if(old==='M'){delete F.x;this.again=true}if(r==='L')this.dropNotes=code;F.n='';if(p){$$('.modal,.drawer').forEach(x=>x.remove());curSig=sig(p);render()}else this.changed=true;toast('Il tuo permesso è cambiato: '+ROLE[r][0].toLowerCase())}this.save()},
  // condivisione interrotta: a chi l'ha creata resta il progetto; agli altri sparisce, o resta una copia ferma con lo stesso permesso
  async gone(code,keep){this.mark(code,true);const p=cur?.share===code?cur:(await DB.all()).find(x=>x.share===code);if(!p)return;this.changed=true;
   if(owns(p)){delete p.share;await DB.put(p);if(p===cur){curSig=sig(cur);render()}return}
   if(keep){if(ro(p))p.rdonly=1;delete p.share;await DB.put(p);if(p===cur){$$('.modal').forEach(m=>m.remove());curSig=sig(cur);render()}toast(`«${p.title}» non è più condiviso: ti resta la tua copia`);return}
   await DB.del(p.id);if(p===cur){$$('.modal').forEach(m=>m.remove());cur=null;go('home')}toast(`«${p.title}» non è più condiviso con te`)},
- async syncNotes(code){const sp=await mkSpace(code);let nr=Shares.nr;if(!sp.nt||nr===undefined)return;const F=this.fs('s:'+sp.sid),nd=F.nd;if(!nd&&(F.n||'')===nr)return;
-  let far=[];if(nr){const r=await Shares.notes(sp);far=r.n;nr=r.rev}
+ async syncNotes(code){const sp=await mkSpace(code);let nr=Shares.nr;if(this.dropNotes===code){this.dropNotes='';const p=cur?.share===code?cur:(await DB.all()).find(p=>p.share===code);if(p?.cm){delete p.cm;await DB.put(p);if(p===cur)markNotes()}}
+  if(!(sp.lid?roleOf({share:code})!=='L':sp.nt)||nr===undefined)return;const F=this.fs('s:'+sp.sid),nd=F.nd;if(!nd&&(F.n||'')===nr)return;
+  let far=[];if(nr){const r=await Shares.notes(sp);if(!r)return;far=r.n;nr=r.rev}
   const find=async()=>cur?.share===code?cur:(await DB.all()).find(p=>p.share===code);let p=await find();if(!p)return;const m=mergeNotes(p.cm,far);
   if(JSON.stringify(m)!==JSON.stringify(far)){nr=await Shares.putNotes(sp,m,nr);if(!nr){this.again=true;return}this.moved=Date.now()}
   p=await find();if(!p)return;const out=mergeNotes(p.cm,m),diff=JSON.stringify(out)!==JSON.stringify(p.cm||[]);if(diff){p.cm=out;await DB.put(p)}
   F.n=nr;if(F.nd===nd)delete F.nd;this.save();if(diff&&p===cur)markNotes()},
- async syncText(code,all){const sp=await mkSpace(code),F=this.fs('s:'+sp.sid),rd=ro({share:code});let f=F.x;const L=all.find(p=>p.share===code);if(!L){f=undefined;F.n=''}
-  const done=(rev,p)=>{F.x={rev,updated:p.updated};this.save()};const local=!rd&&L&&(!f||L.updated>f.updated);
+ async syncText(code,all){const sp=await mkSpace(code),F=this.fs('s:'+sp.sid),rd=ro({share:code});if(sp.lid)await unlock(sp,F.k);let f=sp.key?F.x:undefined;const L=all.find(p=>p.share===code);if(!L){f=undefined;F.n=''}
+  const done=(rev,p)=>{F.x={rev,updated:p.updated};this.save()};const local=!rd&&L&&(sp.lid?f&&L.updated>f.updated:!f||L.updated>f.updated);
   if(local&&f){const rev=await Shares.put(sp,L,f.rev);if(rev){this.moved=Date.now();return done(rev,L)}}
   let R=await Shares.get(sp,f?.rev);
   if(R?.same){if(local){const rev=await Shares.put(sp,L,f.rev);if(rev)done(rev,L);else this.again=true}return}
@@ -656,7 +674,7 @@ async function renderHome(){await loadProjects();const list=projects.filter(p=>!
  <button class="ib" id="syncB" hidden title="Il tuo spazio" style="position:relative"><span class="sbadge" id="syncS"></span><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-.5 9z"/></svg></button><button class="ib" id="hMenu" title="Menu">${ic('dots')}</button></header>
  <main><div class="wrap">
  <div style="text-align:center;padding:${list.length?'14px 0 22px':'50px 0 30px'}"><p style="font-family:'Courier Prime',monospace;font-size:20px;margin:0 0 18px">FADE IN:</p><button class="btn pri" id="hNew">+ Nuovo progetto</button></div>
- ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t" style="${['book','thesis','free'].includes(p.type)?'text-transform:none;font-family:Literata,Georgia,serif':''}">${esc(p.title||'Senza titolo')}</div><div><span class="chip">${KI(p).short}</span>${p.share?`<span class="chip" style="background:var(--sel)">${ro(p)?ROLE[p.share[0]][0]:'Condiviso'}</span>`:''}</div>
+ ${list.length?`<div class="grid">${list.map(p=>{const sc=scenes(p).length;return`<div class="card proj" data-id="${p.id}"><div class="t" style="${['book','thesis','free'].includes(p.type)?'text-transform:none;font-family:Literata,Georgia,serif':''}">${esc(p.title||'Senza titolo')}</div><div><span class="chip">${KI(p).short}</span>${p.share?`<span class="chip" style="background:var(--sel)">${ro(p)?ROLE[roleOf(p)][0]:'Condiviso'}</span>`:''}</div>
  <div class="muted small">${pages(p)} pag.${p.type==='free'?'':` · ${sc} ${sc===1?KI(p).unit:KI(p).units}`}${['book','thesis','free'].includes(p.type)?' · '+wc(textOf(p)).toLocaleString('it')+' parole':' · '+(p.characters.length||scriptCharacters(p).length)+' personaggi'}</div><div class="muted small">Modificato ${fmtDate(p.updated)}</div>
  <button class="ib m" data-m="${p.id}">${ic('dots')}</button></div>`}).join('')}</div>`
  :''}
@@ -1052,34 +1070,58 @@ async function viewExport(main){$('#hx').innerHTML='';const bs=(await DB.backups
 const shareLink=code=>location.origin+location.pathname+'#s='+code;
 async function qrSVG(text){try{const q=(await loadQR())(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){return'<p class="small muted">QR non disponibile offline.</p>'}}
 const ROLE={L:['Sola lettura','Chi apre il link legge tutto il progetto, ma non può cambiare niente.'],N:['Solo note','Chi apre il link legge tutto e può aggiungere note, senza toccare il testo.'],M:['Può modificare','Chi apre il link può cambiare tutto, come te.']};
-ROLE.del=['Elimina il file','Il progetto sparisce anche dai loro dispositivi, appena si collegano.'];
-ROLE.keep=['Lascia una copia','Chi l’ha già aperto tiene l’ultima versione ricevuta, senza altri aggiornamenti. Chi non poteva modificare continua a non poterlo fare.'];
+ROLE.del=['Elimina anche il file','Il progetto sparisce anche dai dispositivi di chi l’ha aperto, appena si collegano.'];
+ROLE.keep=['Togli solo l’accesso','Chi l’ha già aperto tiene l’ultima versione ricevuta, senza altri aggiornamenti. Chi non poteva modificare continua a non poterlo fare.'];
 const segHTML=(rs,on)=>`<div class="seg" role="group" aria-label="Permesso">${rs.map(r=>`<button type="button" data-r="${r}" aria-pressed="${r===on}">${ROLE[r][0]}</button>`).join('')}</div><p class="small" id="rDesc" aria-live="polite" style="margin:8px 0 0">${ROLE[on][1]}</p>`;
 function bindSeg(m,fn){$$('.seg button',m).forEach(b=>b.onclick=()=>{$$('.seg button',m).forEach(x=>x.setAttribute('aria-pressed',x===b));$('#rDesc',m).textContent=ROLE[b.dataset.r][1];fn(b.dataset.r)})}
 async function sharePanel(){if(!Sync.cfg.shares)return toast('Spazio online non disponibile');
- if(tab==='script'&&$('#ed'))syncFromDOM();const p=cur;let pick='L';
+ if(tab==='script'&&$('#ed'))syncFromDOM();const p=cur;let pick='L';if(!p.share||(p.share.length===21&&p.share[0]==='Q'))return peoplePanel(p);
  // un solo pannello: dopo «Crea link» resta aperto e mostra link e QR
  const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="box" role="dialog" aria-modal="true"><h3></h3><div class="bd"></div></div>';document.body.appendChild(m);
  const close=()=>m.remove(),bd=$('.bd',m),T=t=>$('h3',m).textContent=t;m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()};
- const draw=async st=>{const v2=p.share.length===21,mine=roleOf(p),rs=v2?['L','N','M'].filter(r=>RANK[r]<=RANK[mine]):['M'];if(!rs.includes(pick))pick=rs[0];
-  const links={};for(const r of rs)links[r]=shareLink(v2?await linkCode(p.share,r):p.share);T('Progetto condiviso');
+ const draw=async st=>{const mine=roleOf(p),G=p.share[0]==='G'&&p.share.length===21;if(G)pick=mine;const v2=p.share.length===21&&!G,rs=G?[mine]:v2?['L','N','M'].filter(r=>RANK[r]<=RANK[mine]):['M'];if(!rs.includes(pick))pick=rs[0];
+  const links={};for(const r of rs)links[r]=shareLink(v2?await linkCode(p.share,r):p.share);T(G?'Il tuo accesso':'Progetto condiviso');
   bd.innerHTML=`${rs.length>1?segHTML(rs,pick):`<p class="small" style="margin:0"><b>${ROLE[pick][0]}</b>. ${ROLE[pick][1]}</p>`}
   <div id="shQ" style="background:#fff;border-radius:12px;padding:8px;width:200px;min-height:200px;max-width:100%;margin:12px auto"></div>
-  <input class="i" id="shL" readonly aria-label="Link" style="font-size:13px"><p class="small muted" id="shS" aria-live="polite" style="margin:8px 0 0">${st||(rs.length>1?'Ogni permesso ha un link diverso: manda a ciascuno quello giusto.':'')}</p>
+  <input class="i" id="shL" readonly aria-label="Link" style="font-size:13px"><p class="small muted" id="shS" aria-live="polite" style="margin:8px 0 0">${G?'Questo è il tuo link: chi lo riceve da te ha il tuo stesso accesso.':owns(p)?'Questo progetto usa i link di prima, uguali per tutti. Per condividere con nome e permessi di ciascuno, interrompi la condivisione e condividi di nuovo.':''}</p>
   <div class="stack"><button class="btn pri" id="shGo">${navigator.share?'Condividi':'Copia link'}</button><button class="btn stop" id="shX">${owns(p)?'Interrompi condivisione':'Esci dalla condivisione'}</button><button class="btn" id="shC">Chiudi</button></div>`;
   const L=$('#shL',m);const show=async r=>{pick=r;L.value=links[r];const svg=await qrSVG(links[r]);if(pick===r&&m.isConnected)$('#shQ',m).innerHTML=svg};if(rs.length>1)bindSeg(m,show);show(pick);
   const copy=async()=>{try{await navigator.clipboard.writeText(L.value);toast('Link copiato: '+ROLE[pick][0].toLowerCase())}catch(e){L.select();toast('Tieni premuto sul link per copiarlo')}};L.onclick=copy;
   $('#shGo',m).onclick=()=>navigator.share?navigator.share({title:p.title,text:pick==='L'?`Leggi «${p.title}»`:pick==='N'?`Leggi «${p.title}» e lascia le tue note`:`Collabora a «${p.title}»`,url:L.value}).catch(e=>{if(e.name!=='AbortError')copy()}):copy();
   $('#shX',m).onclick=async()=>{if(await endShare(p.id))close()};$('#shC',m).onclick=close};
- if(p.share)return draw();
- T('Condividi progetto');bd.innerHTML=`<p class="small" style="margin-top:0">Chi riceve il link di <b>${esc(p.title)}</b> lo apre senza registrarsi. Cosa può fare?</p>${segHTML(['L','N','M'],pick)}<p class="small muted">Chi ha il link vede tutto il progetto, comprese le schede e gli appunti. Foto, logo e frontespizio importato restano solo su questo dispositivo.</p><div class="stack"><button class="btn pri" id="shN">Crea link</button><button class="btn" id="shC">Annulla</button></div>`;
- bindSeg(m,r=>pick=r);$('#shC',m).onclick=close;
- $('#shN',m).onclick=async e=>{e.target.disabled=true;const c='P'+newCode(),F=Sync.fs('s:'+(await mkSpace(c)).sid);Sync.mark(c);p.share=c;if(p.cm?.length)F.nd=Date.now();if(cur===p)await saveNow();else await DB.put(p);await draw('Metto online il progetto…');if(cur===p)markNotes();
+ return draw()}
+// condivisione con nome: un link per persona, con il suo permesso
+async function peoplePanel(p){let sp=p.share?await mkSpace(p.share):null,people=[],name='',role='L',msg='';
+ const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="box" role="dialog" aria-modal="true"><h3></h3><div class="bd"></div></div>';document.body.appendChild(m);
+ const close=()=>m.remove(),bd=$('.bd',m),T=t=>$('h3',m).textContent=t;m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()};
+ const fail=e=>e instanceof TypeError?'Serve la connessione: riprova':e.message;
+ const list=()=>{const l=$('#shP',m);if(!l)return;l.innerHTML=people.length?`<span class="lb">Hai già condiviso con</span>${people.map((x,i)=>`<button class="prow" data-i="${i}"><span class="grow">${esc(x.name)}</span><span class="chip">${ROLE[x.role][0]}</span>${ic('chev')}</button>`).join('')}`:'';$$('.prow',l).forEach(b=>b.onclick=()=>person(people[b.dataset.i]))};
+ const load=async()=>{if(!sp)return;try{people=await Shares.people(sp);list()}catch(e){const s=$('#shS',m);if(s)s.textContent=fail(e)}};
+ const form=()=>{T('Condividi progetto');bd.innerHTML=`<label class="lb" for="shN" style="margin-top:0">Condividi con</label><input class="i" id="shN" maxlength="60" placeholder="Nome, per esempio Marco" value="${esc(name)}" aria-describedby="shE"><p class="small" id="shE" aria-live="polite" style="margin:4px 0 0;color:#d33"></p>
+  <span class="lb">Permessi</span>${segHTML(['L','N','M'],role)}<div class="stack"><button class="btn pri" id="shGo">Crea link</button></div><p class="small muted" id="shS" aria-live="polite" style="margin:8px 0 0">${esc(msg)}</p><div id="shP"></div>
+  <div class="stack">${p.share?'<button class="btn stop" id="shX">Interrompi condivisione</button>':''}<button class="btn" id="shC">Chiudi</button></div>`;msg='';
+  bindSeg(m,r=>role=r);const N=$('#shN',m),E=$('#shE',m),go=$('#shGo',m);noAuto(m);list();
+  N.oninput=()=>{name=N.value;E.textContent=''};N.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go.click()}};
+  go.onclick=async()=>{const n=N.value.trim();if(!n){E.textContent='Scrivi prima un nome';return N.focus()}if(people.some(x=>x.name.toLowerCase()===n.toLowerCase())){E.textContent=`Hai già condiviso con ${n}: tocca il suo nome qui sotto`;return}
+   go.disabled=true;go.textContent='Creo il link…';try{await start();const x=await Shares.invite(sp,n,role);people.push(x);name='';role='L';person(x,'Link pronto.')}catch(e){go.disabled=false;go.textContent='Crea link';E.textContent=fail(e)}};
+  const X=$('#shX',m);if(X)X.onclick=async()=>{if(await endShare(p.id))close()};$('#shC',m).onclick=close};
+ // la prima volta mette il progetto online
+ const start=async()=>{if(sp)return;if(!navigator.onLine)throw new TypeError();const c='Q'+newCode(),s2=await mkSpace(c),F=Sync.fs('s:'+s2.sid);Sync.mark(c);p.share=c;if(p.cm?.length)F.nd=Date.now();if(cur===p)await saveNow();else await DB.put(p);
   for(let i=0;i<3&&!F.x;i++){while(Sync.busy)await new Promise(r=>setTimeout(r,150));if(!F.x)await Sync.run(true,c)}
-  const s=$('#shS',m);if(s)s.textContent=F.x?'Pronto. Ogni permesso ha un link diverso: manda a ciascuno quello giusto.':'Non ancora online: il link funzionerà appena torna la connessione.';Sync.run()}}
+  if(!F.x){delete p.share;await DB.put(p);Sync.mark(c,true);throw new Error('Non riesco a mettere online il progetto: riprova')}
+  sp=s2;if(cur===p)markNotes();Sync.run()};
+ const person=async(x,st='')=>{T('Link per '+x.name);const url=shareLink(x.code);bd.innerHTML=`<div id="shQ" style="background:#fff;border-radius:12px;padding:8px;width:180px;min-height:180px;max-width:100%;margin:0 auto 12px"></div><input class="i" id="shL" readonly aria-label="Link" value="${esc(url)}" style="font-size:13px">
+  <span class="lb">Permessi</span>${segHTML(['L','N','M'],x.role)}<div class="stack"><button class="btn pri" id="shGo">${navigator.share?'Condividi':'Copia link'}</button></div><p class="small muted" id="shS" aria-live="polite" style="margin:8px 0 0">${esc(st)}</p><div class="stack"><button class="btn stop" id="shX">Togli accesso</button><button class="btn" id="shC">Indietro</button></div>`;
+  qrSVG(url).then(v=>{const q=$('#shQ',m);if(q&&$('#shL',m)?.value===url)q.innerHTML=v});const S=$('#shS',m),L=$('#shL',m);
+  bindSeg(m,async r=>{const old=x.role;if(r===old)return;const bs=$$('.seg button',m);bs.forEach(b=>b.disabled=true);S.textContent='Salvo il permesso…';try{await Shares.setRole(sp,x,r);x.role=r;S.textContent='Permesso cambiato. Il link resta lo stesso.'}catch(e){S.textContent=fail(e);bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===old));$('#rDesc',m).textContent=ROLE[old][1]}bs.forEach(b=>b.disabled=false)});
+  const copy=async()=>{try{await navigator.clipboard.writeText(url);S.textContent='Link copiato.'}catch(e){L.select();S.textContent='Tieni premuto sul link per copiarlo.'}};L.onclick=copy;
+  $('#shGo',m).onclick=()=>navigator.share?navigator.share({title:p.title,text:x.role==='L'?`Leggi «${p.title}»`:x.role==='N'?`Leggi «${p.title}» e lascia le tue note`:`Collabora a «${p.title}»`,url}).catch(e=>{if(e.name!=='AbortError')copy()}):copy();
+  $('#shC',m).onclick=form;$('#shX',m).onclick=async()=>{let how='del';const q=modal(`Togliere l’accesso a ${x.name}?`,`<p style="margin-top:0">Il suo link smette di funzionare, anche per chi l’ha ricevuto da ${esc(x.name)}. Gli altri link restano attivi.</p><p style="margin:0 0 8px"><b>E il file che ha già aperto?</b></p>${segHTML(['keep','del'],how)}`,[{label:'Annulla',value:false},{label:'Conferma',cls:'stop',value:true}]);bindSeg($$('.modal').pop(),r=>how=r);if(!await q)return;
+   try{await Shares.setRole(sp,x,how==='keep'?'K':'D');people=people.filter(y=>y!==x);msg=`Accesso tolto a ${x.name}.`;form()}catch(e){S.textContent=fail(e)}}};
+ form();load()}
 // chi ha creato il link lo spegne per tutti e tiene il progetto; gli altri possono solo uscire
 async function endShare(id){const get=async()=>cur?.id===id?cur:DB.get(id);let p=await get();if(!p?.share)return true;const code=p.share,mine=owns(p);
- let how='del';const q=modal(mine?'Interrompere la condivisione?':'Uscire dalla condivisione?',mine?`<p style="margin-top:0">I link smettono di funzionare per tutti. A te resta tutto.</p><p style="margin:0 0 8px"><b>E a chi ha già aperto il progetto?</b></p>${segHTML(['del','keep'],how)}`:'<p>Il progetto sparisce dai tuoi dispositivi. Gli altri continuano a vederlo.</p>',[{label:'Annulla',value:false},{label:'Conferma',cls:'stop',value:true}]);if(mine)bindSeg($$('.modal').pop(),r=>how=r);if(!await q)return false;
+ let how='del';const q=modal(mine?'Interrompere la condivisione?':'Uscire dalla condivisione?',mine?`<p style="margin-top:0">I link smettono di funzionare per tutti. A te resta tutto.</p><p style="margin:0 0 8px"><b>E a chi ha già aperto il progetto?</b></p>${segHTML(['keep','del'],how)}`:'<p>Il progetto sparisce dai tuoi dispositivi. Gli altri continuano a vederlo.</p>',[{label:'Annulla',value:false},{label:'Conferma',cls:'stop',value:true}]);if(mine)bindSeg($$('.modal').pop(),r=>how=r);if(!await q)return false;
  const free=async()=>{while(Sync.busy)await new Promise(r=>setTimeout(r,150))};
  if(!mine){await free();await DB.del(id);Sync.mark(code,true);if(cur?.id===id)cur=null;go('home');Sync.run();toast('Sei uscito dalla condivisione');return true}
  if(!navigator.onLine){toast('Serve la connessione per interrompere la condivisione');return false}
@@ -1090,6 +1132,8 @@ async function joinShare(code){code=normCode(code);if(!okCode(code))return toast
  // stesso progetto già aperto con un altro link: vale il permesso più alto
  const sid=(await mkSpace(code)).sid;for(const p of await DB.all()){if(!p.share||(await mkSpace(p.share)).sid!==sid)continue;
   if(RANK[roleOf({share:code})]<=RANK[roleOf(p)])return openProject(p.id);while(Sync.busy)await new Promise(r=>setTimeout(r,200));Sync.mark(p.share,true);Sync.mark(code);p.share=code;await DB.put(p);await openProject(p.id);return Sync.run(true,code)}
+ // link personale di un progetto che ho già con un altro link
+ if(code[0]==='G'&&code.length===21)try{Shares.role='';const R=await Shares.get(await mkSpace(code)),ex=R&&await DB.get(R.p.id);if(ex?.share){(Sync.st.role||(Sync.st.role={}))[code]=Shares.role;if(RANK[Shares.role]<RANK[roleOf(ex)])return openProject(ex.id);while(Sync.busy)await new Promise(r=>setTimeout(r,200));Sync.mark(ex.share,true);Sync.mark(code);ex.share=code;delete Sync.fs('s:'+(await mkSpace(code)).sid).x;await DB.put(ex);await openProject(ex.id);return Sync.run(true,code)}}catch(e){}
  Sync.mark(code);toast('Apro il progetto condiviso…');while(Sync.busy)await new Promise(r=>setTimeout(r,200));await Sync.run(true,code);const p=(await DB.all()).find(p=>p.share===code);
  if(p){openProject(p.id)}else{const gone=(Sync.missing||[]).includes(code);if(gone){delete Sync.st.sh[code];Sync.save()}toast(gone?'Questo progetto non è più condiviso, o il link non è completo':'Non riesco ad aprirlo ora: riprovo appena possibile')}}
 
