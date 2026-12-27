@@ -798,7 +798,7 @@ function help(){modal('Guida rapida',`<div class="small">
 /* ---------- progetto ---------- */
 const TABS=[['toc','Indice'],['footer','Piè di pagina'],['script','Copione'],['outline','Scaletta'],['story','Soggetto'],['chars','Personaggi'],['locs','Luoghi'],['title','Frontespizio'],['stats','Statistiche'],['report','Riepilogo'],['export','Esporta']];
 function tabsFor(p){const k=KI(p);const T=Object.fromEntries(TABS);T.script=k.textTab;T.outline=k.outlineTab;if(p.type==='stage')T.locs='Ambienti';return k.tabs.map(t=>[t,T[t]])}
-function renderProject(){if(!KI(cur).tabs.includes(tab))tab='script';
+function renderProject(){if(!KI(cur).tabs.includes(tab))tab='script';const tabX=$('.tabs')?.scrollLeft;
  app.innerHTML=`<header class="top"><button class="ib" id="bk" title="Progetti">${ic('back')}</button><h1 id="ptitle">${esc(cur.title)}</h1><span id="hx" class="row" style="gap:0"></span><button class="ib" id="pMenu" title="Opzioni progetto">${ic('dots')}</button></header>
  <nav class="tabs">${tabsFor(cur).map(([k,l])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</nav><main id="main"></main>`;
  $('#bk').onclick=()=>{if(subId){subId=null;return render()}const sv=saveNow();cur=null;go('home');sv.then(()=>Sync.run())};
@@ -808,7 +808,9 @@ function renderProject(){if(!KI(cur).tabs.includes(tab))tab='script';
  if(tab==='script')markNotes();
  if(ro(cur)&&!['script','stats','report','export'].includes(tab))$$('input,textarea,select',$('#main')).forEach(e=>{if(e.matches('textarea,input:not([type=checkbox])'))e.readOnly=true;else e.disabled=true});
  $('#pMenu').onclick=e=>popMenu(e.currentTarget,[...(cur.rdonly?[]:[{label:cur.share?'Condivisione (attiva)':'Condividi progetto',fn:sharePanel}]),...(ro(cur)?[]:[{label:'Filigrana PDF…',fn:wmPanel}]),...(KI(cur).tabs.includes('report')?[{label:'Riepilogo scene, personaggi, luoghi',fn:()=>{if(tab==='script'&&$('#ed'))syncFromDOM();tab='report';subId=null;render()}}]:[]),{label:'Esporta PDF',fn:()=>printProject(cur)},...(cur.type!=='screenplay'?[{label:'Esporta Word (.docx)',fn:()=>exportDoc(cur)}]:[]),...(ro(cur)?[]:[{label:'Rinomina',fn:()=>$('#ptitle').click()}])]);
- $('.tabs .on')?.scrollIntoView({inline:'nearest',block:'nearest'});
+ // la riga delle sezioni resta dov'era; scorre, piano, solo se la sezione scelta è tagliata dal bordo
+ {const n=$('.tabs'),o=$('.tabs .on');if(n&&o){n.scrollLeft=tabX||0;const v=n.getBoundingClientRect(),r=o.getBoundingClientRect(),pk=48;const dx=r.left<v.left-1?r.left-v.left-pk:r.right>v.right+1?r.right-v.right+pk:0;
+  if(dx)n.scrollTo({left:n.scrollLeft+dx,behavior:tabX===undefined||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
 }
 
 /* ---------- EDITOR ---------- */
