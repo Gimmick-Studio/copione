@@ -1,5 +1,6 @@
 import json,re,sys
-EX={'DefiniDraft è gratuito. Se ti è utile, puoi sostenerlo.':dict(en='DefiniDraft is free. If you find it useful, you can support it.',es='DefiniDraft es gratis. Si te resulta útil, puedes apoyarlo.',fr='DefiniDraft est gratuit. S’il vous est utile, vous pouvez le soutenir.',de='DefiniDraft ist kostenlos. Wenn es dir hilft, kannst du es unterstützen.',pt='O DefiniDraft é gratuito. Se for útil para você, pode apoiá-lo.'),
+EX={'Annulla|undo':dict(en='Undo',es='Deshacer',fr='Annuler',de='Rückgängig',pt='Desfazer'),
+'DefiniDraft è gratuito. Se ti è utile, puoi sostenerlo.':dict(en='DefiniDraft is free. If you find it useful, you can support it.',es='DefiniDraft es gratis. Si te resulta útil, puedes apoyarlo.',fr='DefiniDraft est gratuit. S’il vous est utile, vous pouvez le soutenir.',de='DefiniDraft ist kostenlos. Wenn es dir hilft, kannst du es unterstützen.',pt='O DefiniDraft é gratuito. Se for útil para você, pode apoiá-lo.'),
 'Offrimi un caffè su Ko-fi':dict(en='Buy me a coffee on Ko-fi',es='Invítame a un café en Ko-fi',fr='Offrez-moi un café sur Ko-fi',de='Spendier mir einen Kaffee auf Ko-fi',pt='Me pague um café no Ko-fi'),
 'Cambia Drive':dict(en='Change Drive',es='Cambiar Drive',fr='Changer de Drive',de='Drive wechseln',pt='Trocar de Drive'),
 'Ho un vecchio codice':dict(en='I have an old code',es='Tengo un código antiguo',fr='J’ai un ancien code',de='Ich habe einen alten Code',pt='Tenho um código antigo'),
